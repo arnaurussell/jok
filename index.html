@@ -744,12 +744,33 @@ function fit(){const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;dpr=Mat
  setCam(camT.x,camT.y);draw()}
 {const ro=new ResizeObserver(fit);ro.observe(stage);ro.observe(cv)}
 
+/* ---- pavellons ---- */
+const FLOORS=[{n:'blau',a:'#2a6cbd',b:'#1f5aa3',ln:'rgba(255,255,255,.9)'},{n:'parquet clar',a:'#dcb683',b:'#cba068',ln:'rgba(28,28,34,.85)',wood:'rgba(120,80,40,.28)'},
+ {n:'parquet fosc',a:'#a8703f',b:'#8f5c30',ln:'rgba(255,255,255,.9)',wood:'rgba(50,28,10,.35)'},{n:'terratzo',a:'#cfc9bd',b:'#bdb6a8',ln:'rgba(28,28,34,.85)',dots:['#7d776c','#4a4640','#a39888','#e8e3d8','#8a4a3a']},
+ {n:'gris',a:'#66717e',b:'#55606c',ln:'rgba(255,255,255,.9)'},{n:'verd',a:'#3f8a64',b:'#2f7453',ln:'rgba(255,255,255,.9)'},
+ {n:'blau fosc',a:'#24508f',b:'#1b4077',ln:'rgba(255,255,255,.9)'},{n:'terratzo fosc',a:'#6d6a66',b:'#5c5955',ln:'rgba(255,255,255,.9)',dots:['#9a958c','#3b3936','#b8b1a3','#4f6a7a']},
+ {n:'teula',a:'#b0574a',b:'#984a3e',ln:'rgba(255,255,255,.9)'}];
+const APRONS=['#2a2e35','#34302a','#2b332f','#302e38','#363636'];
+/* aquí es podran posar els colors reals de cada pavelló: VENO['Nom equip']={floor:1,rail:'#...',seat:'#...'} */
+const VENO={};
+function hsh(t){let h=2166136261;for(const ch of String(t))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+function rngS(a){a=a||1;return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+let VEN=null,VENK='',DPV=3;
+function curVen(){const hi=STM?(STM.home?0:1):0,h=TT(hi)||{name:'',col:'blanc'},own=!!TUT||(STM?STM.home:!String(h.col).includes('_'));
+ const key=(own?'own':'away')+'|'+h.name+'|'+h.col+'|'+PAV+'|'+hi;if(key===VENK&&VEN)return VEN;
+ const ck=String(h.col).replace(/_1$/,'_0'),C=COL[ck]||COL[h.col]||COL.blanc,A=C.s,B=C.s2||C.t||'#ffffff',o=VENO[h.name]||{};
+ const R=rngS(Math.imul(hsh(h.name||'jok'),2654435761)>>>0);R();R();let fl,pav=PAV,ap='#2a2e35';
+ if(own){fl=FLOORS[0]}else{const mm=String(ck).match(/^(?:eq|sc)(\d+)(?:_(\d+))?_/),nx=mm?(+mm[1])*(mm[2]!=null?10:1)+(+mm[2]||0)+(mm[2]!=null?20:0):Math.floor(R()*97);R();let i=1+(nx*5)%(FLOORS.length-1);fl=FLOORS[o.floor??i];ap=APRONS[Math.floor(R()*APRONS.length)];pav=STM?Math.max(0,PAV-(R()<.35?1:0)):(R()<.5?2:3)}
+ const dots=[];if(fl.dots)for(let i=0;i<520;i++)dots.push([R()*L,R()*WD,fl.dots[Math.floor(R()*fl.dots.length)]]);
+ VEN={own,hi,fl,ap,pav,rail:o.rail||A,seat:o.seat||(lumH(A)>.8?B:A),acc:B,dots};VENK=key;return VEN}
 const PAVR=[2,3,5,6],PAVD=[.25,.45,.78,1];
+function fanT(c){return c.team<0?-1:(((c.ph*13)%1)<.72?VEN.hi:1-VEN.hi)}
 function drawCrowd(){
- for(let r=PAVR[PAV]-1;r>=0;r--){const y=-1.6-r*1.05,z=1.5+r*.72;path([[-4,y,z-.75],[L+4,y,z-.75],[L+4,y-1.05,z],[-4,y-1.05,z]]);ctx.closePath();ctx.fillStyle=r%2?'#262a31':'#2b3038';ctx.fill()}
- for(const c of CROWD){if(c.r>=PAVR[PAV]||c.k>PAVD[PAV])continue;const jump=(c.team>=0&&flash&&flash.team===c.team?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph);
+ const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5);
+ for(let r=PAVR[DPV]-1;r>=0;r--){const y=-1.6-r*1.05,z=1.5+r*.72;path([[-4,y,z-.75],[L+4,y,z-.75],[L+4,y-1.05,z],[-4,y-1.05,z]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
+ for(const c of CROWD){if(c.r>=PAVR[DPV]||c.k>PAVD[DPV])continue;const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph);
   const b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
-  ctx.fillStyle=c.team>=0?COL[TT(c.team).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);
+  ctx.fillStyle=ft>=0?COL[TT(ft).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);
   ctx.fillStyle=c.sk;ctx.beginPath();ctx.arc(h[0],h[1],.12*s,0,7);ctx.fill()}}
 /* ---- publicitat ---- */
 const BH=1.3;
@@ -778,38 +799,40 @@ function texPlane(tex,W,H,P,nu,nv=1){const TW=tex.width,TH=tex.height,cs=[P(0,0)
  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=W*i/nu,u1=W*(i+1)/nu,v0=H*j/nv,v1=H*(j+1)/nv,A=pr(...P(u0,v0)),B=pr(...P(u1,v0)),C=pr(...P(u1,v1)),D=pr(...P(u0,v1)),s0=TW*i/nu,s1=TW*(i+1)/nu,t0=TH*j/nv,t1=TH*(j+1)/nv;
   texTri(tex,[[s0,t0],[s1,t0],[s1,t1]],[A,B,C]);texTri(tex,[[s0,t0],[s1,t1],[s0,t1]],[A,C,D])}}
 function adPlane(a,W,H,P,nu,nm=1,crop=false){if(!a.ok)return;texPlane(adTex(a,W/H,nm,crop),W,H,P,nu)}
-function drawBoardAds(){if(PAV<1)return;const ph=BH-.18;for(let i=0;i<8;i++){const x0=1.8+i*4.6,w=4.4;
+function drawBoardAds(){const ph=BH-.18;for(let i=0;i<8;i++){const x0=1.8+i*4.6,w=4.4;
   adPlane(ADS[i%2],w,ph,(u,v)=>[x0+u,.03,BH-.08-v],3,1,true)}}
 /* grades de darrere les porteries amb pancarta */
 const ENDC=[];{const pal=['#d8d2c4','#3b4252','#8a2f2f','#2f5f8a','#c7a24a','#5a3d6b','#2b2b2b','#e6e1d8','#7a8a4a','#b55d2a'];
  for(const sd of [-1,1])for(let r=0;r<6;r++)for(let y=.8+(r%2)*.3;y<WD-.6;y+=.62+Math.random()*.1){if(r<3&&y>3.2&&y<16.8)continue;const d=1.3+r*.95+.45;ENDC.push({sd,r,x:sd<0?-d:L+d,y,z:1.45+r*.62+.05,c:pal[Math.random()*pal.length|0],team:Math.random()<.35?(sd<0?0:1):-1,ph:Math.random()*6.28,sk:Math.random()<.5?'#e6bb93':'#a8754f'})}}
 const EX=(sd,d)=>sd<0?-d:L+d;
 function drawEnd(sd){
- for(let r=5;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?'#262a31':'#2d323a';ctx.fill()}
+ const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5);for(let r=5;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
  path([[EX(sd,1.3),.4,0],[EX(sd,1.3),WD-.4,0],[EX(sd,1.3),WD-.4,1.45],[EX(sd,1.3),.4,1.45]]);ctx.closePath();ctx.fillStyle='#1f2228';ctx.fill();
- const cs=ENDC.filter(c=>c.sd===sd&&(PAV>=3||c.r<4&&((c.ph*7)%1)<.6)).sort((a,b)=>b.r-a.r);
- for(const c of cs){const jump=(c.team>=0&&flash&&flash.team===c.team?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph),b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
-  ctx.fillStyle=c.team>=0?COL[TT(c.team).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);ctx.fillStyle=c.sk;ctx.beginPath();ctx.arc(h[0],h[1],.12*s,0,7);ctx.fill()}
- const a=ADS[sd<0?0:1];if(!a.ok||PAV<3)return;const W=13.2,H=3.25,y0=3.4,P=(u,v)=>{const k=v/H,d=lerp(4.15,1.38,k),z=lerp(3.36,1.5,k)+.06*Math.sin(u/W*Math.PI*6)*(1-Math.abs(.5-k)*2);return[EX(sd,d),sd<0?y0+W-u:y0+u,z]};
+ const cs=ENDC.filter(c=>c.sd===sd&&(DPV>=3||c.r<[1,2,4][DPV]&&((c.ph*7)%1)<.6)).sort((a,b)=>b.r-a.r);
+ for(const c of cs){const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph),b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
+  ctx.fillStyle=ft>=0?COL[TT(ft).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);ctx.fillStyle=c.sk;ctx.beginPath();ctx.arc(h[0],h[1],.12*s,0,7);ctx.fill()}
+ const a=ADS[sd<0?0:1];if(!a.ok)return;const W=13.2,H=3.25,y0=3.4,P=(u,v)=>{const k=v/H,d=lerp(4.15,1.38,k),z=lerp(3.36,1.5,k)+.06*Math.sin(u/W*Math.PI*6)*(1-Math.abs(.5-k)*2);return[EX(sd,d),sd<0?y0+W-u:y0+u,z]};
  path([P(0,H),P(W,H),[EX(sd,1.38),sd<0?y0:y0+W,1.42],[EX(sd,1.38),sd<0?y0+W:y0,1.42]].map(v=>[v[0],v[1],v[2]]));ctx.closePath();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();
  texPlane(bannerTex(a),W,H,P,10,2);
  ctx.strokeStyle='#b9bec7';ctx.lineWidth=Math.max(1,pr(EX(sd,1.3),CYW,1.5)[2]*.05);ctx.beginPath();line3([EX(sd,1.3),.4,1.5],[EX(sd,1.3),WD-.4,1.5]);ctx.stroke();
  ctx.strokeStyle='rgba(230,230,230,.7)';ctx.lineWidth=1;ctx.beginPath();for(const u of [0,W/2,W]){const q=P(u,0);line3(q,[q[0]+(sd<0?-.6:.6),q[1],q[2]+.45])}ctx.stroke()}
-function drawBanners(){if(PAV>=2){drawEnd(-1);drawEnd(1)}}
+function drawBanners(){drawEnd(-1);drawEnd(1)}
 function drawRink(){
  const s=pr(CXW,CYW,0)[2];
- path(APRON,0);ctx.fillStyle='#2a2e35';ctx.fill();drawBanners();
- path(OUT0,0);const a=pr(0,0,0),b=pr(0,WD,0),g=ctx.createLinearGradient(0,a[1],0,b[1]);g.addColorStop(0,'#2a6cbd');g.addColorStop(1,'#1f5aa3');ctx.fillStyle=g;ctx.fill();
+ path(APRON,0);ctx.fillStyle=VEN.ap;ctx.fill();drawBanners();
+ path(OUT0,0);const a=pr(0,0,0),b=pr(0,WD,0),g=ctx.createLinearGradient(0,a[1],0,b[1]);const FL=VEN.fl;g.addColorStop(0,FL.a);g.addColorStop(1,FL.b);ctx.fillStyle=g;ctx.fill();
  ctx.save();ctx.clip();const cy=pr(CXW,CYW,0)[1],sh=ctx.createRadialGradient(OX+PAN,cy,10,OX+PAN,cy,K*.6);sh.addColorStop(0,'rgba(255,255,255,.14)');sh.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sh;ctx.fillRect(0,0,CW,CH);
+ if(FL.wood){ctx.strokeStyle=FL.wood;ctx.lineWidth=1;ctx.beginPath();for(let y=0,r=0;y<WD;y+=.55,r++){line3([0,y,0],[L,y,0]);for(let x=(r%3)*1.1;x<L;x+=3.3)line3([x,y,0],[x,y+.55,0])}ctx.stroke()}
+ if(VEN.dots.length){const d=Math.max(1,.05*s);for(const q of VEN.dots){const p=pr(q[0],q[1],0);ctx.fillStyle=q[2];ctx.fillRect(p[0],p[1],d,d*.7)}}
  if(showEsc())texPlane(ESC,5.4,5.4,(u,v)=>[CXW-2.7+u,CYW-2.7+v,.004],6,6);
- ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1,.09*s);ctx.lineJoin='round';
+ ctx.strokeStyle=FL.ln;ctx.lineWidth=Math.max(1,.09*s);ctx.lineJoin='round';
  ctx.beginPath();line3([CXW,0,0],[CXW,WD,0]);ctx.stroke();path(circ(CXW,CYW,3),0);ctx.stroke();
  ctx.setLineDash([Math.max(3,.4*s),Math.max(3,.4*s)]);ctx.beginPath();line3([18,0,0],[18,WD,0]);line3([22,0,0],[22,WD,0]);ctx.stroke();ctx.setLineDash([]);
  for(const [xg,d] of [[XL,1],[XR,-1]]){
   path([[xg,CYW-4.5],[xg+d*5.4,CYW-4.5],[xg+d*5.4,CYW+4.5],[xg,CYW+4.5],[xg,CYW-4.5]],0);ctx.stroke();
   path(circ(xg,CYW,1.5,-Math.PI/2,Math.PI/2,24).map(([x,y])=>[xg+(x-xg)*d,y]),0);ctx.stroke();
-  for(const [off,c] of [[5.4,'#fff'],[7.4,'#5fb7ff']]){path(circ(xg+d*off,CYW,.14,0,7,10),0);ctx.fillStyle=c;ctx.fill()}}
- path(circ(CXW,CYW,.14,0,7,10),0);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  for(const [off,c] of [[5.4,FL.ln],[7.4,'#5fb7ff']]){path(circ(xg+d*off,CYW,.14,0,7,10),0);ctx.fillStyle=c;ctx.fill()}}
+ path(circ(CXW,CYW,.14,0,7,10),0);ctx.fillStyle=FL.ln;ctx.fill();ctx.restore();
  const n=OUT0.length;
  for(const inner of [true,false]){const pts=inner?OUT0:OUT1;
   for(let i=0;i<n-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],mx=(ax+bx)/2,my=(ay+by)/2;let nx=by-ay,ny=-(bx-ax);if(nx*(mx-CXW)+ny*(my-CYW)<0){nx=-nx;ny=-ny}
@@ -818,7 +841,7 @@ function drawRink(){
 }}
  drawBoardAds();
  ctx.beginPath();OUT0.forEach((p,i)=>{const q=pr(p[0],p[1],BH);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});
- [...OUT1].reverse().forEach(p=>{const q=pr(p[0],p[1],BH);ctx.lineTo(q[0],q[1])});ctx.closePath();ctx.fillStyle='#c8322a';ctx.fill('evenodd');
+ [...OUT1].reverse().forEach(p=>{const q=pr(p[0],p[1],BH);ctx.lineTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=VEN.rail;ctx.fill('evenodd');
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;path(OUT0,0);ctx.stroke()}
 function drawGoal(xg,d){
  const xb=xg+d*GDB,xt=xg+d*GDT,s=pr(xg,CYW,0)[2];
@@ -952,7 +975,7 @@ let MYP=null,MYCH=0,MYT=0;
 function draw(){
  if(!CW)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,CW,CH);
  if(shake>0)ctx.translate((Math.random()-.5)*shake*6,(Math.random()-.5)*shake*6);
- drawCrowd();drawRink();
+ VEN=curVen();DPV=VEN.pav;drawCrowd();drawRink();
  const act=P.filter(p=>!p.off);
  for(const p of act)ground(p.x,p.y,.42*FIG,'rgba(0,0,0,.3)');
  ground(ball.x,ball.y,BV*Math.max(.5,1-ball.z/4),'rgba(0,0,0,.38)');
