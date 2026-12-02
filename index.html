@@ -130,7 +130,7 @@ body.touch #hint{display:none}
 .team.mini{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:8px 10px}
 .team.mini .lb{grid-column:1}.team.mini input{grid-column:2;min-height:40px}.team.mini .sws{grid-column:1/-1;gap:6px}.team.mini .swb{width:30px;height:30px}.team.mini .cpuNote{grid-column:1/-1;padding:0}
 .cpuNote{font-size:13px;color:var(--mut);padding:6px 0}
-.card.home{width:min(520px,100%);gap:14px}.bigm button.hist{border-color:#ffd23f80}.bigm button.sm{min-height:62px}.bigm button.sm b{font-size:26px}#ajust .seg{margin-bottom:6px}
+.card.home{width:min(520px,100%);gap:14px}.bigm .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bigm button.sm{min-height:52px}.bigm button.sm b{font-size:22px}.bigm button.sm small{display:none}#ajust .seg{margin-bottom:6px}
 #palm .tc{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}#palm .tc div{display:grid;justify-items:center;font-size:13px;color:var(--mut)}#palm .tc b{font:600 26px/1 Teko,sans-serif;color:#fff}
 .sea{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:#14161a;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:15px;color:inherit}.sea .ic{margin-left:auto;display:flex;gap:2px}.sea small{color:var(--mut)}
 .sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin-bottom:8px}.sumg div{background:#14161a;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;display:grid;gap:2px}.sumg b{font:600 24px/1 Teko,sans-serif}.sumg span{font-size:12px;color:var(--mut)}
@@ -212,9 +212,8 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <div class="bigm" id="bigm">
       <button data-v="cpu"><b>1 vs màquina</b><small>Partit amistós o campionat</small></button>
       <button data-v="online"><b>Online</b><small>1 vs 1, 2 vs 2 o 2 vs 1 amb amics</small></button>
-      <button data-v="hist" class="hist"><b>Mode història</b><small>Crea el teu club i puja de Tercera a la Nacional</small></button>
-      <button data-v="tut"><b>Tutorial</b><small>Aprèn les jugades bàsiques</small></button>
-      <button data-v="ajust" class="sm"><b>Ajustos</b><small>Idioma, so i reiniciar el mode història</small></button>
+      <button data-v="hist"><b>Mode història</b><small>Crea el teu club i puja de Tercera a la Nacional</small></button>
+      <div class="row2"><button data-v="tut" class="sm"><b>Tutorial</b></button><button data-v="ajust" class="sm"><b>Ajustos</b></button></div>
     </div>
     <button class="alt" id="contCh" hidden>Continua el campionat</button>
   </div></div>
@@ -786,19 +785,19 @@ function curVen(){const hi=STM?(STM.home?0:1):0,h=TT(hi)||{name:'',col:'blanc'},
  const R=rngS(Math.imul(hsh(h.name||'jok'),2654435761)>>>0);R();R();let fl,pav=PAV,ap='#2a2e35';
  if(own){fl=FLOORS[pv?pv.fl|0:0]||FLOORS[0];if(pv&&pv.ln&&COL[pv.ln])fl=Object.assign({},fl,{ln:COL[pv.ln].s})}else{const mm=String(ck).match(/^(?:eq|sc)(\d+)(?:_(\d+))?_/),nx=mm?(+mm[1])*(mm[2]!=null?10:1)+(+mm[2]||0)+(mm[2]!=null?20:0):Math.floor(R()*97);R();let i=1+(nx*5)%(FLOORS.length-1);fl=FLOORS[o.floor??i];ap=APRONS[Math.floor(R()*APRONS.length)];pav=STM?Math.max(0,PAV-(R()<.35?1:0)):(R()<.5?2:3)}
  const dots=[];if(fl.dots)for(let i=0;i<520;i++)dots.push([R()*L,R()*WD,fl.dots[Math.floor(R()*fl.dots.length)]]);
- const cp=k=>pv&&pv[k]&&COL[pv[k]]?COL[pv[k]].s:null;VEN={own,hi,fl,ap,pav,rail:cp('rail')||o.rail||A,seat:cp('seat')||o.seat||(lumH(A)>.8?B:A),acc:B,dots};VENK=key;return VEN}
+ const cp=k=>pv&&pv[k]&&COL[pv[k]]?COL[pv[k]].s:null,rail=cp('rail')||o.rail||A,seat=cp('seat')||o.seat||(lumH(A)>.8?B:A);if(own&&!TUT)ap=shade(A,-.72);VEN={own,hi,fl,ap,pav,rail,seat,acc:B,band:own&&!TUT?(B&&B!==A?B:rail):rail,sk:own&&!TUT?[-.4,-.28]:[-.62,-.5],dots};VENK=key;return VEN}
 const PAVR=[1,2,4,6],PAVD=[.8,.75,.85,1],PAVE=[1,2,4,6];
 const sideX=()=>DPV>=3?4:1.3+PAVE[DPV]*.95,sideY=()=>1.6+PAVR[DPV]*1.05;
 const WALLC=[['#d8ceb6','#c8bca2'],['#c3c7cd','#b0b5bc'],['#4a505a','#3d424b']];
 function drawWalls(){if(DPV>=3)return;const [w1,w2]=WALLC[DPV],xe=sideX(),yb=-sideY(),zs=1.5+(PAVR[DPV]-1)*.72,ze=1.45+PAVE[DPV]*.62,H=9;
  path([[-xe,yb,zs],[L+xe,yb,zs],[L+xe,yb,zs+H],[-xe,yb,zs+H]]);ctx.closePath();ctx.fillStyle=w1;ctx.fill();
- path([[-xe,yb,zs+.5],[L+xe,yb,zs+.5],[L+xe,yb,zs+1],[-xe,yb,zs+1]]);ctx.closePath();ctx.fillStyle=VEN.rail;ctx.fill();
+ path([[-xe,yb,zs+.5],[L+xe,yb,zs+.5],[L+xe,yb,zs+1],[-xe,yb,zs+1]]);ctx.closePath();ctx.fillStyle=VEN.band;ctx.fill();
  if(DPV<2){ctx.fillStyle='rgba(225,238,250,.85)';for(let x=1;x<L-1;x+=4){path([[x,yb,zs+2.6],[x+2.6,yb,zs+2.6],[x+2.6,yb,zs+3.6],[x,yb,zs+3.6]]);ctx.closePath();ctx.fill()}}
  for(const sd of [-1,1]){path([[EX(sd,xe),yb,ze],[EX(sd,xe),WD+8,ze],[EX(sd,xe),WD+8,ze+H],[EX(sd,xe),yb,ze+H]]);ctx.closePath();ctx.fillStyle=w2;ctx.fill();
-  path([[EX(sd,xe),yb,ze+.15],[EX(sd,xe),WD+8,ze+.15],[EX(sd,xe),WD+8,ze+.55],[EX(sd,xe),yb,ze+.55]]);ctx.closePath();ctx.fillStyle=VEN.rail;ctx.fill()}}
+  path([[EX(sd,xe),yb,ze+.15],[EX(sd,xe),WD+8,ze+.15],[EX(sd,xe),WD+8,ze+.55],[EX(sd,xe),yb,ze+.55]]);ctx.closePath();ctx.fillStyle=VEN.band;ctx.fill()}}
 function fanT(c){return c.team<0?-1:(((c.ph*13)%1)<.72?VEN.hi:1-VEN.hi)}
 function drawCrowd(){
- const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5);
+ const sc=shade(VEN.seat,VEN.sk[0]),sc2=shade(VEN.seat,VEN.sk[1]);
  const xe=sideX();for(let r=PAVR[DPV]-1;r>=0;r--){const y=-1.6-r*1.05,z=1.5+r*.72;path([[-xe,y,z-.75],[L+xe,y,z-.75],[L+xe,y-1.05,z],[-xe,y-1.05,z]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
  for(const c of CROWD){if(c.r>=PAVR[DPV]||c.k>PAVD[DPV]||c.x<-xe+.3||c.x>L+xe-.3)continue;const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph);
   const b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
@@ -838,7 +837,7 @@ const ENDC=[];{const pal=['#d8d2c4','#3b4252','#8a2f2f','#2f5f8a','#c7a24a','#5a
  for(const sd of [-1,1])for(let r=0;r<6;r++)for(let y=.8+(r%2)*.3;y<WD-.6;y+=.62+Math.random()*.1){if(r<3&&y>3.2&&y<16.8)continue;const d=1.3+r*.95+.45;ENDC.push({sd,r,x:sd<0?-d:L+d,y,z:1.45+r*.62+.05,c:pal[Math.random()*pal.length|0],team:Math.random()<.35?(sd<0?0:1):-1,ph:Math.random()*6.28,sk:Math.random()<.5?'#e6bb93':'#a8754f'})}}
 const EX=(sd,d)=>sd<0?-d:L+d;
 function drawEnd(sd){
- const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5),RE=PAVE[DPV];for(let r=RE-1;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
+ const sc=shade(VEN.seat,VEN.sk[0]),sc2=shade(VEN.seat,VEN.sk[1]),RE=PAVE[DPV];for(let r=RE-1;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
  path([[EX(sd,1.3),.4,0],[EX(sd,1.3),WD-.4,0],[EX(sd,1.3),WD-.4,1.45],[EX(sd,1.3),.4,1.45]]);ctx.closePath();ctx.fillStyle='#1f2228';ctx.fill();
  const cs=ENDC.filter(c=>c.sd===sd&&c.r<RE&&((c.ph*7)%1)<PAVD[DPV]).sort((a,b)=>b.r-a.r);
  for(const c of cs){const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph),b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
