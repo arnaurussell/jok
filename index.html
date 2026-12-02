@@ -645,7 +645,8 @@ function startMatch(){MST={};if(mode==='cpu'){fixMine();randRival();save()}
  audio();if(isTouch()&&document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
  swap=0;half=1;score=[0,0];golden=false;clock=120;t=0;parts=[];flash=null;banner=null;rec=[];rep=null;teamFouls=[0,0];stats=newStats();for(const p of P)p.off=0;
  assign();buildCtl();applyTeams();if(TUT)for(const p of TM[1].f){p.off=1e9;benchPos(p)}for(const id of ['menu','lobby','half','pause'])$(id).hidden=true;updBoard();kickFirst=Math.random()<.5?0:1;if(role==='local'){place(kickFirst);state='prestart';$('readyOv').hidden=false}else kickoff(kickFirst)}
-function updBoard(){$('s0').textContent=score[0];$('s1').textContent=score[1];const c=Math.ceil(clock);
+const DSP=()=>STM&&!STM.home?[1,0]:[0,1];
+function updBoard(){const D=DSP();$('s0').textContent=score[D[0]];$('s1').textContent=score[D[1]];const c=Math.ceil(clock);
  $('ck').textContent=golden?"GOL D'OR":`${Math.floor(c/60)}:${String(c%60).padStart(2,'0')}`;$('hf').textContent=golden?'pròrroga':half===1?'1a part':'2a part';
  const sub=[];if(possTeam>=0&&possT>30&&['play','shot'].includes(state))sub.push(`<span class="ps">Possessió ${Math.max(0,45-Math.floor(possT))}"</span>`);
  for(const p of F)if(p.off>0&&p.off<1e6)sub.push(`<span class="bl">Blava ${p.num} · ${Math.ceil(p.off)}"</span>`);const h=sub.join('');if($('sub').innerHTML!==h)$('sub').innerHTML=h}
@@ -1163,10 +1164,10 @@ function leaveNet(){if(NET.keep){cfg.t=NET.keep.t;cfg.sq=NET.keep.sq;NET.keep=nu
 /* ================= descans / final ================= */
 function showHalf(){const end=state==='end',mine=role==='guest'?(NET.mySlot<0?-1:NET.view.team):(myCtl?myCtl.team:0);let ti='Descans';
  if(end)ti=score[0]===score[1]?(CHM?'Empat':'Final del partit'):mine<0?'Final del partit':score[mine]>score[1-mine]?'Has guanyat!':'Has perdut';$('hfT').textContent=ti;
- $('hfS').textContent=`${TT(0).name} ${score[0]} – ${score[1]} ${TT(1).name}`;
+ const [A0,A1]=DSP();$('hfS').textContent=`${TT(A0).name} ${score[A0]} – ${score[A1]} ${TT(A1).name}`;
  const rows=[['Gols','g'],['Xuts','sh'],['Passades','pa'],['Possessió','po'],['Robatoris','rb']],tot=(stats[0].po+stats[1].po)||1;
- const tb=$('hfTab');tb.textContent='';const hr=tb.insertRow();for(const v of [TT(0).name,'',TT(1).name])hr.insertCell().textContent=v;
- for(const [lab,k] of rows){const r=tb.insertRow();const f=T=>k==='po'?Math.round(stats[T].po/tot*100)+'%':String(stats[T][k]);r.insertCell().textContent=f(0);r.insertCell().textContent=lab;r.insertCell().textContent=f(1)}
+ const tb=$('hfTab');tb.textContent='';const hr=tb.insertRow();for(const v of [TT(A0).name,'',TT(A1).name])hr.insertCell().textContent=v;
+ for(const [lab,k] of rows){const r=tb.insertRow();const f=T=>k==='po'?Math.round(stats[T].po/tot*100)+'%':String(stats[T][k]);r.insertCell().textContent=f(A0);r.insertCell().textContent=lab;r.insertCell().textContent=f(A1)}
  const ctrl=role!=='guest';$('hfGo').hidden=!ctrl;$('hfGo').textContent=end?(CHM?'Continua':'Revenja'):'Segona part';$('hfMsg').textContent=ctrl?'':(end?"":"Esperant que es comenci la segona part…");$('half').hidden=false}
 
 /* ================= campionat ================= */
@@ -1589,7 +1590,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&role==='lo
 addEventListener('resize',()=>{if(role==='local'&&isTouch()&&innerHeight>innerWidth&&SIM.includes(state))togglePause()});
 
 /* ================= menú ================= */
-function applyTeams(){for(const T of [0,1]){$('n'+T).textContent=TT(T).name;$('c'+T).style.background=COL[TT(T).col].s}}
+function applyTeams(){const D=DSP();for(const T of [0,1]){$('n'+T).textContent=TT(D[T]).name;$('c'+T).style.background=COL[TT(D[T]).col].s}}
 const cpuMenu=()=>cfg.mode==='cpu';
 function randRival(){if(!cpuMenu())return;const H2=0,me=cfg.sq[H2],rest=[0,1,2,3,4,5,6,7].filter(i=>!me.f.includes(i)).sort(()=>Math.random()-.5);cfg.sq[1-H2]={gk:1-me.gk,f:rest.slice(0,2)}}
 let pvOver=null,pvWave=null;
