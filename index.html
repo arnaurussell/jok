@@ -131,8 +131,12 @@ body.touch #hint{display:none}
 .team.mini .lb{grid-column:1}.team.mini input{grid-column:2;min-height:40px}.team.mini .sws{grid-column:1/-1;gap:6px}.team.mini .swb{width:30px;height:30px}.team.mini .cpuNote{grid-column:1/-1;padding:0}
 .cpuNote{font-size:13px;color:var(--mut);padding:6px 0}
 .card.home{width:min(520px,100%);gap:14px}.bigm button.hist{border-color:#ffd23f80}.bigm button.sm{min-height:62px}.bigm button.sm b{font-size:26px}#ajust .seg{margin-bottom:6px}
-#tutHud{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(560px,88%);background:#0b0d12e6;border:1px solid var(--line);border-radius:10px;padding:8px 14px;z-index:4;pointer-events:none;text-align:center;display:grid;gap:3px}#tutHud[hidden]{display:none}
-#tutHud b{font:600 22px/1 Teko,sans-serif;padding-top:3px}#tutHud span{font-size:14px;color:#d8dbe2;line-height:1.35}#tutHud i{font-style:normal;color:#ffd23f;letter-spacing:5px;font-size:18px}
+#palm .tc{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}#palm .tc div{display:grid;justify-items:center;font-size:13px;color:var(--mut)}#palm .tc b{font:600 26px/1 Teko,sans-serif;color:#fff}
+.sea{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:#14161a;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:15px;color:inherit}.sea .ic{margin-left:auto;display:flex;gap:2px}.sea small{color:var(--mut)}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin-bottom:8px}.sumg div{background:#14161a;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;display:grid;gap:2px}.sumg b{font:600 24px/1 Teko,sans-serif}.sumg span{font-size:12px;color:var(--mut)}
+.pvsw{display:flex;flex-wrap:wrap;gap:6px}.pvsw button{width:auto;min-width:64px;height:40px;border-radius:8px;border:2px solid #0000;font-size:12px;color:#111;font-weight:600;padding:0 8px}.pvsw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #ffd23f}
+#tutHud{position:absolute;top:8px;left:8px;width:min(280px,29%);background:#0b0d12e6;border:1px solid var(--line);border-radius:10px;padding:6px 10px;z-index:4;pointer-events:none;text-align:left;display:grid;gap:2px}#tutHud[hidden]{display:none}
+#tutHud b{font:600 18px/1 Teko,sans-serif;padding-top:3px}#tutHud span{font-size:12px;color:#d8dbe2;line-height:1.35}#tutHud i{font-style:normal;color:#ffd23f;letter-spacing:5px;font-size:18px}
 #stT,#lnVs{font-size:clamp(24px,7vw,40px);line-height:1.05}#stBody{display:grid;gap:10px}.brk{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
 .stb{display:flex;gap:8px;flex-wrap:wrap}.stb .alt{flex:1 1 120px;width:auto}
 .sq{display:flex;flex-wrap:wrap;gap:6px}.sq figure{margin:0;text-align:center;width:96px;font-size:13px}.sq figure.new{width:150px}.sq small{color:#ffd23f}.sq figure.new small{color:var(--mut)}
@@ -174,8 +178,8 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
 @keyframes jump{from{transform:translateY(0)}to{transform:translateY(-9px)}}@keyframes wave2{from{transform:rotate(-120deg)}to{transform:rotate(-155deg)}}
 #tro.hold .cap .lift{display:block}#tro.hold .cap .stk,#tro.hold .cap .arml{display:none}
 #tro.lift .cap .lift{animation:pump .6s ease-in-out infinite alternate}@keyframes pump{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-#trCup{position:absolute;left:50%;top:-30%;width:min(16vw,90px);aspect-ratio:3/4;transform:translateX(-50%);transition:top 1.4s ease-in,opacity .3s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -48 60 80'%3E%3Cpath d='M-20 -44h40v8q0 26-20 30q-20-4-20-30z' fill='%23ffd23f' stroke='%23a3770a' stroke-width='2'/%3E%3Cpath d='M-20 -38q-10 0-10 10t12 12M20 -38q10 0 10 10t-12 12' fill='none' stroke='%23ffd23f' stroke-width='4'/%3E%3Crect x='-4' y='-6' width='8' height='16' fill='%23e6b52a'/%3E%3Crect x='-14' y='10' width='28' height='8' rx='2' fill='%23e6b52a' stroke='%23a3770a'/%3E%3Crect x='-17' y='18' width='34' height='10' rx='2' fill='%233b2a14'/%3E%3C/svg%3E")}
-#tro.give #trCup{top:34%}#tro.hold #trCup{opacity:0}
+#trCup,#trCup2{position:absolute;left:50%;top:-30%;width:min(16vw,90px);aspect-ratio:3/4;transform:translateX(-50%);transition:top 1.4s ease-in,opacity .3s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -48 60 80'%3E%3Cpath d='M-20 -44h40v8q0 26-20 30q-20-4-20-30z' fill='%23ffd23f' stroke='%23a3770a' stroke-width='2'/%3E%3Cpath d='M-20 -38q-10 0-10 10t12 12M20 -38q10 0 10 10t-12 12' fill='none' stroke='%23ffd23f' stroke-width='4'/%3E%3Crect x='-4' y='-6' width='8' height='16' fill='%23e6b52a'/%3E%3Crect x='-14' y='10' width='28' height='8' rx='2' fill='%23e6b52a' stroke='%23a3770a'/%3E%3Crect x='-17' y='18' width='34' height='10' rx='2' fill='%233b2a14'/%3E%3C/svg%3E")}
+#tro.hold #trCup,#tro.hold #trCup2{opacity:0}#trCup.no,#trCup2.no{display:none}
 #conf i{position:absolute;top:-4%;width:8px;height:13px;opacity:0}#tro.lift #conf i{animation:fall linear infinite}@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(112vh) rotate(720deg)}}
 #trGo{position:absolute;right:16px;bottom:16px;width:auto;padding:6px 24px 0;opacity:0;pointer-events:none;transition:opacity .4s}#tro.end #trGo{opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){#tro .tsky,#tro.lift .trow .fig,#tro.lift .trow .stk,#tro.lift #conf i,.trow figure,#tro.lift .cap .lift{animation:none!important;opacity:1}#tro .ttl{opacity:1;transform:none}#trCup{transition:none}}
@@ -256,6 +260,7 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <button class="go" id="resume">Continua</button>
     <button class="alt" id="snd">So: sí</button>
     <button class="alt" id="camB">Càmera: propera</button>
+    <button class="alt" id="fsB" hidden>Pantalla completa</button>
     <button class="alt" id="quit">Abandona el partit</button>
   </div></div>
 
@@ -266,13 +271,14 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <button class="go" id="cpGo"></button>
     <button class="alt" id="cpQuit">Surt al menú (el campionat queda desat)</button>
   </div></div>
-  <div id="tro" hidden><div class="tsky"></div><div id="conf"></div><div class="ttl"><b id="troB">CAMPIONS!</b><span id="troN"></span></div><div class="trow" id="trRow"></div><div id="trCup"></div><button class="go" id="trGo">Continua</button></div>
+  <div id="tro" hidden><div class="tsky"></div><div id="conf"></div><div class="ttl"><b id="troB">CAMPIONS!</b><span id="troN"></span></div><div class="trow" id="trRow"></div><div id="trCup"></div><div id="trCup2"></div><button class="go" id="trGo">Continua</button></div>
   <div class="ov" id="story" hidden><div class="card wide">
     <div class="mhead"><button class="back" id="stBack" aria-label="Torna a l'inici">‹</button><h2 id="stT">Mode història</h2></div>
     <p class="msg" id="shMsg" role="status"></p>
     <button class="go" id="stGo">Continua</button>
+    <button class="alt" id="stSim" hidden>Simula el partit</button>
     <div id="stBody"></div>
-    <div class="stb"><button class="alt" id="stKit">Equipació</button><button class="alt" id="stEsc" hidden>Escut</button></div>
+    <div class="stb"><button class="alt" id="stKit">Equipació</button><button class="alt" id="stPav">Pavelló</button><button class="alt" id="stPal">Palmarès</button><button class="alt" id="stEsc" hidden>Escut</button></div>
     <input type="file" id="escIn" accept="image/*" hidden>
   </div></div>
   <div class="ov" id="ajust" hidden><div class="card">
@@ -281,8 +287,10 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <div class="lb">So</div><div class="seg" id="ajSnd"><button data-v="1">Sí</button><button data-v="0">No</button></div>
     <div class="lb">Mode història</div><button class="alt" id="ajReset">Reinicia el mode història</button><p class="how" style="margin:0">Esborra el club, la plantilla, les copes i l'escut.</p><div class="lb">Còpia de seguretat</div><div class="seg"><button class="alt" id="ajExp">Desa la partida</button><button class="alt" id="ajImp">Carrega una partida</button></div><input type="file" id="ajFile" accept=".json,application/json" hidden><p class="how" style="margin:0">Guarda un fitxer amb tot el progrés per passar-lo a un altre mòbil o a una altra adreça.</p><p class="msg" id="ajMsg" role="status"></p>
   </div></div>
+  <div class="ov" id="palm" hidden><div class="card wide"><div class="mhead"><button class="back" id="pmBack" aria-label="Torna">‹</button><h2>Palmarès</h2></div><div id="pmBody"></div></div></div>
+  <div class="ov" id="pavEd" hidden><div class="card"><h2>El teu pavelló</h2><div id="pvPv"></div><div id="pvCtl"></div><button class="go" id="pvOk">Fet</button></div></div>
   <div class="ov" id="kitEd" hidden><div class="card"><h2>Equipació del club</h2><div class="ke"><div id="kePv"></div><div id="keCtl"></div></div><button class="go" id="keOk">Fet</button></div></div>
-  <div class="ov" id="tutEnd" hidden><div class="card" style="text-align:center"><h2>Tutorial completat!</h2><p class="how">Ja saps passar, fer el ganxo, l'aixeca i pica i el segon pal. Ara prova el mode història.</p><button class="go" id="tutOk">Torna al menú</button></div></div>
+  <div class="ov" id="tutEnd" hidden><div class="card" style="text-align:center"><h2>Tutorial completat!</h2><p class="how">Ja saps passar, fer el ganxo, l'aixeca i pica, el segon pal i treure de porter. Ara prova el mode història.</p><button class="go" id="tutOk">Torna al menú</button></div></div>
   <div id="tutHud" hidden><b id="tuT"></b><span id="tuD"></span><i id="tuN"></i></div>
   <div class="ov" id="half" hidden><div class="card">
     <h2 id="hfT">Descans</h2>
@@ -430,7 +438,7 @@ function segDist(q,a,b){const dx=b.x-a.x,dy=b.y-a.y,k=clamp(((q.x-a.x)*dx+(q.y-a
 const canTake=p=>!p.off&&(ball.lock.get(p)||0)<t;
 const teamHas=T=>ball.owner&&ball.owner.team===T;
 const ctlOf=p=>CTL.find(c=>c.active&&c.cur===p);
-function take(p){if(TUT&&TUT.s==='pass'&&state==='play'&&p.team===0&&!p.gk&&ball.by&&ball.by.team===0&&ball.by!==p&&!ball.by.gk&&!ball.owner)tutCount();if(ball.lt!==p){ball.lt2=ball.lt;ball.lt=p}ball.ng=false;ball.dbl=false;ball.hiPass=false;for(const q of F)q.supT=0;ball.owner=p;ball.ownT=t;ball.passTo=null;ball.z=0;ball.vz=0;ball.shot=false;p.lane=(Math.random()*2-1)*3;p.think=.15;p.pend=0;
+function take(p){if(TUT&&TUT.s==='gk'&&state==='play'&&p.team===0&&!p.gk&&ball.by&&ball.by.gk&&ball.by.team===0&&!ball.owner)tutCount();if(TUT&&TUT.s==='pass'&&state==='play'&&p.team===0&&!p.gk&&ball.by&&ball.by.team===0&&ball.by!==p&&!ball.by.gk&&!ball.owner)tutCount();if(ball.lt!==p){ball.lt2=ball.lt;ball.lt=p}ball.ng=false;ball.dbl=false;ball.hiPass=false;for(const q of F)q.supT=0;ball.owner=p;ball.ownT=t;ball.passTo=null;ball.z=0;ball.vz=0;ball.shot=false;p.lane=(Math.random()*2-1)*3;p.think=.15;p.pend=0;
  if(p.team!==possTeam){possTeam=p.team;possT=0}
  if(!p.gk)for(const c of CTL)if(c.active&&c.fixed==null&&c.team===p.team)c.cur=p;
  ev('tap')}
@@ -544,7 +552,7 @@ function aiField(p,dt){
   if(ch===p){if(recv===p){[tx,ty]=intercept(p)}else{const lt=ball.z>.3?Math.max(.1,ball.vz/G):.2;tx=ball.x+ball.vx*lt;ty=ball.y+ball.vy*lt}}else{tx=(ball.x+defX(T))/2;ty=ball.y+(CYW-ball.y)*.5}}
  moveTo(p,tx,ty,sp*(p.spr>0?1.35*ab(p,'spr'):1)*(o===p?ab(p,'drib'):ab(p,'off')),dt)}
 function gkAI(g,dt){g.glv=Math.max(0,(g.glv||0)-dt);const T=g.team,d=dirOf(T),line=defX(T)+d*.55,Lg=lvl(g);g.fx=d;g.fy=0;g.gkT=Math.max(0,g.gkT-dt);if(g.gkT<=0)g.gkA=0;
- if(ball.owner===g){g.vx*=.8;g.vy*=.8;if(state==='play'&&t-ball.ownT<5&&CTL.some(c=>c.active&&c.team===T))return;if(t-ball.ownT>.8&&state==='play'){const mates=TM[T].f.filter(q=>!q.off&&(q.x-g.x)*d>1.5&&!crossOwn(g,q,T));
+ if(ball.owner===g){g.vx*=.8;g.vy*=.8;if(state==='play'&&t-ball.ownT<(TUT?600:5)&&CTL.some(c=>c.active&&c.team===T))return;if(t-ball.ownT>.8&&state==='play'){const mates=TM[T].f.filter(q=>!q.off&&(q.x-g.x)*d>1.5&&!crossOwn(g,q,T));
    if(!mates.length){if(t-ball.ownT>3){const a=(Math.random()-.5)*.9;g.swing=.22;kick(g,d*Math.cos(a),Math.sin(a),13,0,null);ball.lock.set(g,t+.7)}return}
    const opp=TM[1-T].f.filter(q=>!q.off),open=q=>opp.length?Math.min(...opp.map(o=>dist(o,q))):9,q=mates.reduce((a,b)=>open(a)>=open(b)?a:b);
    g.swing=.22;pass(g,q,opp.some(o=>segDist(o,g,q)<1));ball.lock.set(g,t+.7)}return}
@@ -627,8 +635,10 @@ function startMatch(){MST={};if(mode==='cpu'){fixMine();randRival();save()}
 function updBoard(){$('s0').textContent=score[0];$('s1').textContent=score[1];const c=Math.ceil(clock);
  $('ck').textContent=golden?"GOL D'OR":`${Math.floor(c/60)}:${String(c%60).padStart(2,'0')}`;$('hf').textContent=golden?'pròrroga':half===1?'1a part':'2a part';
  const sub=[];if(possTeam>=0&&possT>30&&['play','shot'].includes(state))sub.push(`<span class="ps">Possessió ${Math.max(0,45-Math.floor(possT))}"</span>`);
- for(const p of F)if(p.off>0)sub.push(`<span class="bl">Blava ${p.num} · ${Math.ceil(p.off)}"</span>`);const h=sub.join('');if($('sub').innerHTML!==h)$('sub').innerHTML=h}
-function togglePause(){if(role!=='local'){const h=$('pause').hidden;$('pause').hidden=!h;$('resume').textContent='Torna al partit';$('snd').textContent='So: '+(cfg.snd?'sí':'no');$('camB').textContent='Càmera: '+(cfg.cam==='far'?'pista sencera':'propera');return}$('resume').textContent='Continua';
+ for(const p of F)if(p.off>0&&p.off<1e6)sub.push(`<span class="bl">Blava ${p.num} · ${Math.ceil(p.off)}"</span>`);const h=sub.join('');if($('sub').innerHTML!==h)$('sub').innerHTML=h}
+function goFS(){const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+function fsSync(){$('fsB').hidden=!document.documentElement.requestFullscreen||!!document.fullscreenElement}
+function togglePause(){fsSync();if(role!=='local'){const h=$('pause').hidden;$('pause').hidden=!h;$('resume').textContent='Torna al partit';$('snd').textContent='So: '+(cfg.snd?'sí':'no');$('camB').textContent='Càmera: '+(cfg.cam==='far'?'pista sencera':'propera');return}$('resume').textContent='Continua';
  if(state==='pause'){state=prevState;$('pause').hidden=true}
  else if(['play','ready','goal','set','shot','replay','faceoff'].includes(state)){prevState=state;state='pause';for(const c of CTL)c.charging=false;$('snd').textContent='So: '+(cfg.snd?'sí':'no');$('camB').textContent='Càmera: '+(cfg.cam==='far'?'pista sencera':'propera');$('pause').hidden=false}}
 
@@ -757,18 +767,26 @@ function hsh(t){let h=2166136261;for(const ch of String(t))h=Math.imul(h^ch.char
 function rngS(a){a=a||1;return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 let VEN=null,VENK='',DPV=3;
 function curVen(){const hi=STM?(STM.home?0:1):0,h=TT(hi)||{name:'',col:'blanc'},own=!!TUT||(STM?STM.home:!String(h.col).includes('_'));
- const key=(own?'own':'away')+'|'+h.name+'|'+h.col+'|'+PAV+'|'+hi;if(key===VENK&&VEN)return VEN;
+ const pv=own&&!TUT&&ST&&ST.pv&&(STM?STM.home:h.col==='club')?ST.pv:null,key=(own?'own':'away')+'|'+h.name+'|'+h.col+'|'+PAV+'|'+hi+'|'+JSON.stringify(pv);if(key===VENK&&VEN)return VEN;
  const ck=String(h.col).replace(/_1$/,'_0'),C=COL[ck]||COL[h.col]||COL.blanc,A=C.s,B=C.s2||C.t||'#ffffff',o=VENO[h.name]||{};
  const R=rngS(Math.imul(hsh(h.name||'jok'),2654435761)>>>0);R();R();let fl,pav=PAV,ap='#2a2e35';
- if(own){fl=FLOORS[0]}else{const mm=String(ck).match(/^(?:eq|sc)(\d+)(?:_(\d+))?_/),nx=mm?(+mm[1])*(mm[2]!=null?10:1)+(+mm[2]||0)+(mm[2]!=null?20:0):Math.floor(R()*97);R();let i=1+(nx*5)%(FLOORS.length-1);fl=FLOORS[o.floor??i];ap=APRONS[Math.floor(R()*APRONS.length)];pav=STM?Math.max(0,PAV-(R()<.35?1:0)):(R()<.5?2:3)}
+ if(own){fl=FLOORS[pv?pv.fl|0:0]||FLOORS[0];if(pv&&pv.ln&&COL[pv.ln])fl=Object.assign({},fl,{ln:COL[pv.ln].s})}else{const mm=String(ck).match(/^(?:eq|sc)(\d+)(?:_(\d+))?_/),nx=mm?(+mm[1])*(mm[2]!=null?10:1)+(+mm[2]||0)+(mm[2]!=null?20:0):Math.floor(R()*97);R();let i=1+(nx*5)%(FLOORS.length-1);fl=FLOORS[o.floor??i];ap=APRONS[Math.floor(R()*APRONS.length)];pav=STM?Math.max(0,PAV-(R()<.35?1:0)):(R()<.5?2:3)}
  const dots=[];if(fl.dots)for(let i=0;i<520;i++)dots.push([R()*L,R()*WD,fl.dots[Math.floor(R()*fl.dots.length)]]);
- VEN={own,hi,fl,ap,pav,rail:o.rail||A,seat:o.seat||(lumH(A)>.8?B:A),acc:B,dots};VENK=key;return VEN}
-const PAVR=[2,3,5,6],PAVD=[.25,.45,.78,1];
+ const cp=k=>pv&&pv[k]&&COL[pv[k]]?COL[pv[k]].s:null;VEN={own,hi,fl,ap,pav,rail:cp('rail')||o.rail||A,seat:cp('seat')||o.seat||(lumH(A)>.8?B:A),acc:B,dots};VENK=key;return VEN}
+const PAVR=[1,2,4,6],PAVD=[.8,.75,.85,1],PAVE=[1,2,4,6];
+const sideX=()=>DPV>=3?4:1.3+PAVE[DPV]*.95,sideY=()=>1.6+PAVR[DPV]*1.05;
+const WALLC=[['#d8ceb6','#c8bca2'],['#c3c7cd','#b0b5bc'],['#4a505a','#3d424b']];
+function drawWalls(){if(DPV>=3)return;const [w1,w2]=WALLC[DPV],xe=sideX(),yb=-sideY(),zs=1.5+(PAVR[DPV]-1)*.72,ze=1.45+PAVE[DPV]*.62,H=9;
+ path([[-xe,yb,zs],[L+xe,yb,zs],[L+xe,yb,zs+H],[-xe,yb,zs+H]]);ctx.closePath();ctx.fillStyle=w1;ctx.fill();
+ path([[-xe,yb,zs+.5],[L+xe,yb,zs+.5],[L+xe,yb,zs+1],[-xe,yb,zs+1]]);ctx.closePath();ctx.fillStyle=VEN.rail;ctx.fill();
+ if(DPV<2){ctx.fillStyle='rgba(225,238,250,.85)';for(let x=1;x<L-1;x+=4){path([[x,yb,zs+2.6],[x+2.6,yb,zs+2.6],[x+2.6,yb,zs+3.6],[x,yb,zs+3.6]]);ctx.closePath();ctx.fill()}}
+ for(const sd of [-1,1]){path([[EX(sd,xe),yb,ze],[EX(sd,xe),WD+8,ze],[EX(sd,xe),WD+8,ze+H],[EX(sd,xe),yb,ze+H]]);ctx.closePath();ctx.fillStyle=w2;ctx.fill();
+  path([[EX(sd,xe),yb,ze+.15],[EX(sd,xe),WD+8,ze+.15],[EX(sd,xe),WD+8,ze+.55],[EX(sd,xe),yb,ze+.55]]);ctx.closePath();ctx.fillStyle=VEN.rail;ctx.fill()}}
 function fanT(c){return c.team<0?-1:(((c.ph*13)%1)<.72?VEN.hi:1-VEN.hi)}
 function drawCrowd(){
  const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5);
- for(let r=PAVR[DPV]-1;r>=0;r--){const y=-1.6-r*1.05,z=1.5+r*.72;path([[-4,y,z-.75],[L+4,y,z-.75],[L+4,y-1.05,z],[-4,y-1.05,z]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
- for(const c of CROWD){if(c.r>=PAVR[DPV]||c.k>PAVD[DPV])continue;const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph);
+ const xe=sideX();for(let r=PAVR[DPV]-1;r>=0;r--){const y=-1.6-r*1.05,z=1.5+r*.72;path([[-xe,y,z-.75],[L+xe,y,z-.75],[L+xe,y-1.05,z],[-xe,y-1.05,z]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
+ for(const c of CROWD){if(c.r>=PAVR[DPV]||c.k>PAVD[DPV]||c.x<-xe+.3||c.x>L+xe-.3)continue;const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph);
   const b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
   ctx.fillStyle=ft>=0?COL[TT(ft).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);
   ctx.fillStyle=c.sk;ctx.beginPath();ctx.arc(h[0],h[1],.12*s,0,7);ctx.fill()}}
@@ -799,19 +817,19 @@ function texPlane(tex,W,H,P,nu,nv=1){const TW=tex.width,TH=tex.height,cs=[P(0,0)
  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=W*i/nu,u1=W*(i+1)/nu,v0=H*j/nv,v1=H*(j+1)/nv,A=pr(...P(u0,v0)),B=pr(...P(u1,v0)),C=pr(...P(u1,v1)),D=pr(...P(u0,v1)),s0=TW*i/nu,s1=TW*(i+1)/nu,t0=TH*j/nv,t1=TH*(j+1)/nv;
   texTri(tex,[[s0,t0],[s1,t0],[s1,t1]],[A,B,C]);texTri(tex,[[s0,t0],[s1,t1],[s0,t1]],[A,C,D])}}
 function adPlane(a,W,H,P,nu,nm=1,crop=false){if(!a.ok)return;texPlane(adTex(a,W/H,nm,crop),W,H,P,nu)}
-function drawBoardAds(){const ph=BH-.18;for(let i=0;i<8;i++){const x0=1.8+i*4.6,w=4.4;
-  adPlane(ADS[i%2],w,ph,(u,v)=>[x0+u,.03,BH-.08-v],3,1,true)}}
+function drawBoardAds(){const ph=BH-.5;for(let i=0;i<8;i++){const x0=1.8+i*4.6,w=4.4;
+  adPlane(ADS[i%2],w,ph,(u,v)=>[x0+u,.03,BH-.24-v],3,1,true)}}
 /* grades de darrere les porteries amb pancarta */
 const ENDC=[];{const pal=['#d8d2c4','#3b4252','#8a2f2f','#2f5f8a','#c7a24a','#5a3d6b','#2b2b2b','#e6e1d8','#7a8a4a','#b55d2a'];
  for(const sd of [-1,1])for(let r=0;r<6;r++)for(let y=.8+(r%2)*.3;y<WD-.6;y+=.62+Math.random()*.1){if(r<3&&y>3.2&&y<16.8)continue;const d=1.3+r*.95+.45;ENDC.push({sd,r,x:sd<0?-d:L+d,y,z:1.45+r*.62+.05,c:pal[Math.random()*pal.length|0],team:Math.random()<.35?(sd<0?0:1):-1,ph:Math.random()*6.28,sk:Math.random()<.5?'#e6bb93':'#a8754f'})}}
 const EX=(sd,d)=>sd<0?-d:L+d;
 function drawEnd(sd){
- const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5);for(let r=5;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
+ const sc=shade(VEN.seat,-.62),sc2=shade(VEN.seat,-.5),RE=PAVE[DPV];for(let r=RE-1;r>=0;r--){const f=1.3+r*.95,z=1.45+r*.62;path([[EX(sd,f),.4,z],[EX(sd,f),WD-.4,z],[EX(sd,f+.95),WD-.4,z+.62],[EX(sd,f+.95),.4,z+.62]]);ctx.closePath();ctx.fillStyle=r%2?sc:sc2;ctx.fill()}
  path([[EX(sd,1.3),.4,0],[EX(sd,1.3),WD-.4,0],[EX(sd,1.3),WD-.4,1.45],[EX(sd,1.3),.4,1.45]]);ctx.closePath();ctx.fillStyle='#1f2228';ctx.fill();
- const cs=ENDC.filter(c=>c.sd===sd&&(DPV>=3||c.r<[1,2,4][DPV]&&((c.ph*7)%1)<.6)).sort((a,b)=>b.r-a.r);
+ const cs=ENDC.filter(c=>c.sd===sd&&c.r<RE&&((c.ph*7)%1)<PAVD[DPV]).sort((a,b)=>b.r-a.r);
  for(const c of cs){const ft=fanT(c),jump=(ft>=0&&flash&&flash.team===ft?.35:excite*.2)*Math.max(0,Math.sin(t*11+c.ph)),bob=.03*Math.sin(t*2.2+c.ph),b=pr(c.x,c.y,c.z+bob+jump),h=pr(c.x,c.y,c.z+.42+bob+jump),s=b[2];
   ctx.fillStyle=ft>=0?COL[TT(ft).col].s:c.c;ctx.fillRect(b[0]-.17*s,h[1]+.1*s,.34*s,b[1]-h[1]-.1*s);ctx.fillStyle=c.sk;ctx.beginPath();ctx.arc(h[0],h[1],.12*s,0,7);ctx.fill()}
- const a=ADS[sd<0?0:1];if(!a.ok)return;const W=13.2,H=3.25,y0=3.4,P=(u,v)=>{const k=v/H,d=lerp(4.15,1.38,k),z=lerp(3.36,1.5,k)+.06*Math.sin(u/W*Math.PI*6)*(1-Math.abs(.5-k)*2);return[EX(sd,d),sd<0?y0+W-u:y0+u,z]};
+ const a=ADS[sd<0?0:1];if(!a.ok)return;if(DPV<2){const xe=sideX()-.03,ze=1.45+RE*.62,Wv=10.4,Hv=2.56,yv=(WD-Wv)/2;texPlane(bannerTex(a),Wv,Hv,(u,v)=>[EX(sd,xe),sd<0?yv+Wv-u:yv+u,ze+.75+Hv-v],10,2);return}const W=13.2,H=3.25,y0=3.4,P=(u,v)=>{const k=v/H,d=lerp(4.15,1.38,k),z=lerp(3.36,1.5,k)+.06*Math.sin(u/W*Math.PI*6)*(1-Math.abs(.5-k)*2);return[EX(sd,d),sd<0?y0+W-u:y0+u,z]};
  path([P(0,H),P(W,H),[EX(sd,1.38),sd<0?y0:y0+W,1.42],[EX(sd,1.38),sd<0?y0+W:y0,1.42]].map(v=>[v[0],v[1],v[2]]));ctx.closePath();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();
  texPlane(bannerTex(a),W,H,P,10,2);
  ctx.strokeStyle='#b9bec7';ctx.lineWidth=Math.max(1,pr(EX(sd,1.3),CYW,1.5)[2]*.05);ctx.beginPath();line3([EX(sd,1.3),.4,1.5],[EX(sd,1.3),WD-.4,1.5]);ctx.stroke();
@@ -833,11 +851,12 @@ function drawRink(){
   path(circ(xg,CYW,1.5,-Math.PI/2,Math.PI/2,24).map(([x,y])=>[xg+(x-xg)*d,y]),0);ctx.stroke();
   for(const [off,c] of [[5.4,FL.ln],[7.4,'#5fb7ff']]){path(circ(xg+d*off,CYW,.14,0,7,10),0);ctx.fillStyle=c;ctx.fill()}}
  path(circ(CXW,CYW,.14,0,7,10),0);ctx.fillStyle=FL.ln;ctx.fill();ctx.restore();
- const n=OUT0.length;
- for(const inner of [true,false]){const pts=inner?OUT0:OUT1;
+ const n=OUT0.length+1;
+ for(const inner of [true,false]){const pts=[...(inner?OUT0:OUT1),(inner?OUT0:OUT1)[0]];
   for(let i=0;i<n-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],mx=(ax+bx)/2,my=(ay+by)/2;let nx=by-ay,ny=-(bx-ax);if(nx*(mx-CXW)+ny*(my-CYW)<0){nx=-nx;ny=-ny}
    if(inner){nx=-nx;ny=-ny}if(nx*(CAM.x-mx)+ny*(CAM.y-my)<=0)continue;
    path([[ax,ay,0],[bx,by,0],[bx,by,BH],[ax,ay,BH]]);const sh2=.85+.15*Math.abs(ny)/(Math.hypot(nx,ny)||1);ctx.fillStyle=inner?`hsl(40 15% ${80*sh2}%)`:`hsl(40 12% ${88*sh2}%)`;ctx.fill();
+   if(inner){path([[ax,ay,BH-.14],[bx,by,BH-.14],[bx,by,BH],[ax,ay,BH]]);ctx.fillStyle=VEN.rail;ctx.fill()}
 }}
  drawBoardAds();
  ctx.beginPath();OUT0.forEach((p,i)=>{const q=pr(p[0],p[1],BH);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});
@@ -975,7 +994,7 @@ let MYP=null,MYCH=0,MYT=0;
 function draw(){
  if(!CW)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,CW,CH);
  if(shake>0)ctx.translate((Math.random()-.5)*shake*6,(Math.random()-.5)*shake*6);
- VEN=curVen();DPV=VEN.pav;drawCrowd();drawRink();
+ VEN=curVen();DPV=VEN.pav;drawWalls();drawCrowd();drawRink();
  const act=P.filter(p=>!p.off);
  for(const p of act)ground(p.x,p.y,.42*FIG,'rgba(0,0,0,.3)');
  ground(ball.x,ball.y,BV*Math.max(.5,1-ball.z/4),'rgba(0,0,0,.38)');
@@ -1171,18 +1190,22 @@ function showCup(shown,draw){MTN=null;for(const id of ['menu','home','half','pau
 function openLineup(){const m=chMine(CP.r);if(!m)return;const rv=m.a===CP.me?m.b:m.a;MTN=[{name:tn(CP.me),col:CP.col},{name:tn(rv),col:kitFor(rv,CP.col)}];
  cfg.mode='cpu';mode='cpu';$('cup').hidden=true;const mn=$('menu');mn.classList.add('lineup');mn.hidden=false;mn.scrollTop=0;
  $('lnRound').textContent=m.r<=3?`Jornada ${m.r} · Grup ${m.k}`:KN[m.k];$('lnVs').textContent=`${tn(CP.me)} – ${tn(rv)}`;$('tc0').style.setProperty('--tc',COL[CP.col].s);randRival();picks()}
-const CUPG=`<g transform="translate(0,-122) scale(.55)"><path d="M-20 -44h40v8q0 26-20 30q-20-4-20-30z" fill="#ffd23f" stroke="#a3770a" stroke-width="2"/><path d="M-20 -38q-10 0-10 10t12 12M20 -38q10 0 10 10t-12 12" fill="none" stroke="#ffd23f" stroke-width="4"/><rect x="-4" y="-6" width="8" height="16" fill="#e6b52a"/><rect x="-14" y="10" width="28" height="8" rx="2" fill="#e6b52a" stroke="#a3770a"/><rect x="-17" y="18" width="34" height="10" rx="2" fill="#3b2a14"/></g>`;
+const TRSVG={copa:`<path d="M-20 -44h40v8q0 26-20 30q-20-4-20-30z" fill="#ffd23f" stroke="#a3770a" stroke-width="2"/><path d="M-20 -38q-10 0-10 10t12 12M20 -38q10 0 10 10t-12 12" fill="none" stroke="#ffd23f" stroke-width="4"/><rect x="-4" y="-6" width="8" height="16" fill="#e6b52a"/><rect x="-14" y="10" width="28" height="8" rx="2" fill="#e6b52a" stroke="#a3770a"/><rect x="-17" y="18" width="34" height="10" rx="2" fill="#3b2a14"/>`,
+ lliga:`<circle cx="0" cy="-27" r="19" fill="#e4e8ee" stroke="#7d8692" stroke-width="2"/><circle cx="0" cy="-27" r="13" fill="none" stroke="#b3bac4" stroke-width="2"/><path d="M0 -37l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 -22.1l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ffd23f" stroke="#a3770a" stroke-width="1"/><path d="M-6 -8h12l-2 10h-8z" fill="#c9ced6" stroke="#7d8692"/><rect x="-12" y="2" width="24" height="8" rx="2" fill="#c9ced6" stroke="#7d8692"/><rect x="-17" y="10" width="34" height="12" rx="2" fill="#1d3f74"/><rect x="-10" y="13" width="20" height="5" rx="1" fill="#ffd23f"/>`};
+const trSvg=(k,w=34)=>`<svg viewBox="-30 -48 60 80" width="${w}" aria-hidden="true">${TRSVG[k]}</svg>`;
+const trUri=k=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -48 60 80'>${TRSVG[k]}</svg>`)}")`;
+const CUPG=k=>`<g transform="translate(0,-122) scale(.55)">${TRSVG[k]}</g>`;
 let trDone=null;
 function trophy(){trophyGen(CP.col,tn(CP.me)+' · Campionat Nacional Catalana','CAMPIONS!',()=>{CP.cup=true;chSave();showCup([])})}
-function trophyGen(col,line,title,done){trDone=done;const c=COL[col],el=$('tro'),row=$('trRow'),cup=$('trCup');for(const id of trT)clearTimeout(id);trT=[];
- for(const id of ['cup','story'])$(id).hidden=true;el.className='';el.hidden=false;cup.style.left='50%';cup.style.top='-30%';$('troN').textContent=line;$('troB').textContent=title;
+function trophyGen(col,line,title,done,kinds=['copa']){trDone=done;const c=COL[col],el=$('tro'),row=$('trRow'),cup=$('trCup'),cup2=$('trCup2');for(const id of trT)clearTimeout(id);trT=[];
+ for(const id of ['cup','story'])$(id).hidden=true;el.className='';el.hidden=false;[cup,cup2].forEach((u,k)=>{u.style.left=k?'60%':'40%';u.style.top='-30%';u.classList.toggle('no',!kinds[k]);if(kinds[k])u.style.backgroundImage=trUri(kinds[k])});$('troN').textContent=line;$('troB').textContent=title;
  const fig=(inner,cls='',i=0)=>`<figure class="${cls}" style="animation-delay:${(i%5)*.12}s"><svg viewBox="-36 -150 72 158" aria-hidden="true"><g class="fig">${inner}</g></svg></figure>`;
- const lift=`<g class="lift"><line x1="-11" y1="-58" x2="-10" y2="-104" stroke="${c.s}" stroke-width="6" stroke-linecap="round"/><line x1="11" y1="-58" x2="10" y2="-104" stroke="${c.s}" stroke-width="6" stroke-linecap="round"/>${CUPG}<circle cx="-10" cy="-104" r="3.5" fill="#1e2025"/><circle cx="10" cy="-104" r="3.5" fill="#1e2025"/></g>`;
+const lift=k=>`<g class="lift"><line x1="-11" y1="-58" x2="-10" y2="-104" stroke="${c.s}" stroke-width="6" stroke-linecap="round"/><line x1="11" y1="-58" x2="10" y2="-104" stroke="${c.s}" stroke-width="6" stroke-linecap="round"/>${CUPG(k)}<circle cx="-10" cy="-104" r="3.5" fill="#1e2025"/><circle cx="10" cy="-104" r="3.5" fill="#1e2025"/></g>`;
  const ord=[[1,0],[0,1],[0,2],[0,3],[0,0],[0,4],[0,5],[0,6],[0,7],[1,1]];
- const O=col==='club'?ord.filter(([g,i])=>(g?unlG():unlF()).includes(i)):ord,capI=O.some(([g,i])=>!g&&i===0)?0:(O.find(([g])=>!g)||[0,0])[1];
- row.innerHTML=O.map(([g,i],k)=>g?fig(gkPort(GKC[0],GKR[i]),'',k):i===capI?fig(PORT[i](c,ROSTER[i])+lift,'cap',k):fig(PORT[i](c,ROSTER[i]),'',k)).join('');
+ const O=col==='club'?ord.filter(([g,i])=>(g?unlG():unlF()).includes(i)):ord,capI=O.some(([g,i])=>!g&&i===0)?0:(O.find(([g])=>!g)||[0,0])[1],cap2=(O.find(([g,i])=>!g&&i!==capI)||[0,-1])[1],capN=i=>kinds[0]&&i===capI?0:kinds[1]&&i===cap2?1:-1;
+ row.innerHTML=O.map(([g,i],k)=>g?fig(gkPort(GKC[0],GKR[i]),'',k):!g&&capN(i)>=0?fig(PORT[i](c,ROSTER[i])+lift(kinds[capN(i)]),'cap c'+capN(i),k):fig(PORT[i](c,ROSTER[i]),'',k)).join('');
  const cf=$('conf'),cs=[c.s,c.t,'#ffd23f','#ffffff'];let ch='';for(let i=0;i<70;i++)ch+=`<i style="left:${Math.random()*100}%;background:${cs[i%4]};animation-duration:${2.4+Math.random()*2.6}s;animation-delay:${Math.random()*2.5}s"></i>`;cf.innerHTML=ch;
- trT.push(setTimeout(()=>{const cap=row.querySelector('.cap svg'),er=el.getBoundingClientRect();if(!cap)return;const r=cap.getBoundingClientRect(),ch2=cup.getBoundingClientRect().height;cup.style.left=(r.left+r.width/2-er.left)+'px';cup.style.top=(r.top-er.top+r.height*.02-ch2*.15)+'px'},1400));
+ trT.push(setTimeout(()=>{const er=el.getBoundingClientRect();[0,1].forEach(k=>{const cap=row.querySelector('.c'+k+' svg'),u=[cup,cup2][k];if(!cap)return;const r=cap.getBoundingClientRect(),ch2=u.getBoundingClientRect().height;u.style.left=(r.left+r.width/2-er.left)+'px';u.style.top=(r.top-er.top+r.height*.02-ch2*.15)+'px'})},kinds.length?1400:0));
  trT.push(setTimeout(()=>el.classList.add('hold'),2900));
  trT.push(setTimeout(()=>{el.classList.add('lift');ev('w3')},3100));
  trT.push(setTimeout(()=>el.classList.add('end'),5200))}
@@ -1215,7 +1238,7 @@ function kitS(k,avoid){for(const j of [0,1]){const key=k+'_'+j;if(COL[key]&&!cla
 const TIERF=[[1,4,6],[2,3],[7],[0,5]],TIERG=[[0],[],[1],[]];
 TIERF.forEach((l,t)=>l.forEach(i=>ROSTER[i].st=t+1));TIERG.forEach((l,t)=>l.forEach(i=>GKR[i].st=t+1));
 const STK='hp3st';let ST=null,stShown=[];
-function stLoad(){try{const v=JSON.parse(localStorage.getItem(STK));ST=v&&v.club&&typeof v.cat==='number'&&v.kit?v:null}catch(e){ST=null}buildClub()}
+function stLoad(){try{const v=JSON.parse(localStorage.getItem(STK));ST=v&&v.club&&typeof v.cat==='number'&&v.kit?v:null}catch(e){ST=null}if(ST){ST.pv=ST.pv||{fl:0,ln:null,rail:null,seat:null};if(ST.lgs==null)ST.lgs=(ST.hist||[]).filter(h=>h.pos===1).length;ST.pend=ST.pend||[]}buildClub()}
 function stSave(){try{if(ST)localStorage.setItem(STK,JSON.stringify(ST));else localStorage.removeItem(STK)}catch(e){}}
 const maxCat=()=>ST?clamp(ST.max|0,0,3):0,unlF=()=>TIERF.slice(0,maxCat()+1).flat(),unlG=()=>TIERG.slice(0,maxCat()+1).flat();
 const unlAt=(g,i)=>(g?TIERG:TIERF).findIndex(l=>l.includes(i));
@@ -1246,13 +1269,16 @@ function stAdvance(){const s=ST.s;for(const m of s.ms)if(m.e===EVS[s.ev]&&m.ga==
  s.ev++;if(s.ev>=EVS.length){stEndSeason();return}ensureEv(EVS[s.ev])}
 function stAfterMatch(){$('half').hidden=true;const s=ST.s,e=EVS[s.ev],m=smine(e);STM=null;MTN=null;CHM=null;CUSTLV=null;PAV=3;state='menu';
  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
- if(m){if(m.a<0){m.ga=score[0];m.gb=score[1]}else{m.ga=score[1];m.gb=score[0]}m.pr=golden}stShown=[];stAdvance();
+ if(m){if(m.a<0){m.ga=score[0];m.gb=score[1]}else{m.ga=score[1];m.gb=score[0]}m.pr=golden;stAddPS(MST)}MST={};stShown=[];stAdvance();
  while(!s.done&&!smine(EVS[s.ev]))stAdvance();stSave();openStory()}
-function stEndSeason(){const s=ST.s,t=tableSt(),pos=t.findIndex(x=>x.id<0)+1,c=s.cat;let out='stay',nc=c;
- if(c<3&&pos<=2){out='up';nc=c+1}else if(c>0&&pos>=5){out='down';nc=c-1}if(c===3&&pos===1){out='champ';ST.nacW=true;ST.pend.push('nac')}
+function stEndSeason(){const s=ST.s,t=tableSt(),pos=t.findIndex(x=>x.id<0)+1,c=s.cat,me=t[pos-1],lg=pos===1;let out='stay',nc=c;
+ if(c<3&&pos<=2){out='up';nc=c+1}else if(c>0&&pos>=5){out='down';nc=c-1}if(c===3&&pos===1){out='champ';ST.nacW=true}
+ if(lg){ST.lgs=(ST.lgs|0)+1;ST.pend.push(c===3?'nac':'lliga');if(s.cupW)ST.pend.push('doble')}if(out==='up')ST.pend.push('up');
+ const cm=s.ms.filter(m=>m.e[0]==='C'&&(m.a<0||m.b<0)&&m.ga!=null),lc=cm[cm.length-1],cr=s.cupW?'W':!lc?'-':{CQ:'Q',CS:'S',CF:'F'}[lc.e];
  const unl=nc>ST.max?{f:TIERF.slice(ST.max+1,nc+1).flat(),g:TIERG.slice(ST.max+1,nc+1).flat()}:{f:[],g:[]};
- s.done=true;s.res={pos,out,nc,unl};ST.hist=ST.hist||[];ST.hist.push({n:ST.seasonN,c,pos,cup:!!s.cupW});ST.cat=nc;ST.max=Math.max(ST.max,nc);stSave()}
+ s.done=true;s.res={pos,out,nc,unl};ST.hist=ST.hist||[];ST.hist.push({n:ST.seasonN,c,pos,cup:!!s.cupW,lg,out,cr,pts:me.pt,w:me.w,d:me.d,l:me.l,gf:me.gf,gc:me.gc,ps:s.ps||{}});ST.cat=nc;ST.max=Math.max(ST.max,nc);stSave()}
 /* pantalles */
+const sumLive=()=>{const P=Object.entries(ST.s.ps).sort((a,b)=>b[1].g-a[1].g||b[1].a-a[1].a);return `<div class="cpb"><h3>Golejadors de l'equip</h3><table class="gt"><tr><th>Jugador</th><th>PJ</th><th>Gols</th><th>Assist.</th><th>Aturades</th></tr>${P.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.pj}</td><td>${v.g}</td><td>${v.a}</td><td>${v.s||''}</td></tr>`).join('')}</table></div>`};
 const nmS=(id,c)=>`<span class="${id<0?'me':''}">${esc(tnS(id,c))}</span>`;
 function stTable(){const t=tableSt(),c=ST.s.cat;return `<div class="cpb"><h3>Lliga · ${CATN[c]}</h3><table class="gt"><tr><th>#</th><th>Equip</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th></tr>${t.map((x,i)=>`<tr class="${x.id<0?'me':''} ${i<2&&c<3&&x.pj?'q':''} ${i>=4&&c>0&&x.pj?'dn':''}"><td>${i+1}</td><td>${esc(tnS(x.id,c))}</td><td>${x.pj}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.gc}</td><td><b>${x.pt}</b></td></tr>`).join('')}</table><p class="how" style="margin:6px 0 0">${c<3?LT('Els 2 primers pugen. '):''}${c>0?LT('Els 2 últims baixen.'):c===0?LT('A Tercera no baixa ningú.'):''}${c===3?' '+LT('Si quedes primer, guanyes la Nacional Catalana.'):''}</p></div>`}
 function stCup(){const c=ST.s.cat,box=(k,lab,ph)=>{const m=sK(k),dn=m&&m.ga!=null,side=(id,g,l)=>`<div class="${dn&&sWin(m)===id?'w':''} ${id<0?'me':''}"><span>${id!=null?esc(tnS(id,c)):l}</span><span>${dn?g:''}</span></div>`;
@@ -1264,24 +1290,52 @@ function stSquad(){const c=COL.club,F=unlF(),G=unlG();return `<div class="cpb"><
 let STACT=null;
 function ajSync(){$('ajLang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===LANG)));$('ajSnd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='1')===!!cfg.snd)))}
 function openAjust(){$('home').hidden=true;$('ajust').hidden=false;$('ajMsg').textContent='';ajSync()}
-function openStory(){for(const id of ['home','menu','cup','half','pause','readyOv','kitEd'])$(id).hidden=true;$('menu').classList.remove('lineup');$('story').hidden=false;$('story').scrollTop=0;stRender()}
-function stRender(){const b=$('stBody'),go=$('stGo');$('shMsg').textContent='';$('stKit').hidden=!ST;$('stEsc').hidden=!(ST&&ST.nacW);
+function openStory(){for(const id of ['home','menu','cup','half','pause','readyOv','kitEd','palm','pavEd'])$(id).hidden=true;$('menu').classList.remove('lineup');$('story').hidden=false;$('story').scrollTop=0;stRender()}
+function stRender(){const b=$('stBody'),go=$('stGo');$('shMsg').textContent='';$('stSim').hidden=true;$('stPav').hidden=$('stPal').hidden=!ST;$('stKit').hidden=!ST;$('stEsc').hidden=!(ST&&ST.nacW);
  if(!ST){$('stT').textContent='Mode història';b.innerHTML=`<div class="cpb"><h3>Crea el teu club</h3><p class="how" style="margin:0 0 10px">Comences a Tercera Catalana amb un porter i tres jugadors. Cada vegada que puges de categoria desbloqueges 2 jugadors, cada cop millors. Els jugadors que desbloquegis també els podràs fer servir als altres modes.</p><input id="clubNm" maxlength="14" placeholder="Nom del club" aria-label="Nom del club"></div>`;go.textContent='Crea el club';STACT='new';return}
  const s=ST.s;$('stT').textContent=ST.club.name+' · '+CATN[s.cat];
- if(ST.pend.length){b.innerHTML=stRes()+`<div class="cpb"><h3>${ST.pend[0]==='cup'?'Heu guanyat la Copa!':'Campions de la Nacional Catalana!'}</h3><p class="how" style="margin:0">${ST.pend[0]==='cup'?'Premi: pots personalitzar més coses de la teva equipació.':"Premi: ja pots posar l'escut del club al centre de la pista."}</p></div>`;go.textContent='Recull el trofeu';STACT='cel';return}
+ if(ST.pend.length){const k=ST.pend[0],T={cup:['Heu guanyat la Copa!','Premi: pots personalitzar més coses de la teva equipació.'],nac:['Campions de la Nacional Catalana!',"Premi: ja pots posar l'escut del club al centre de la pista."],lliga:['Campions de lliga!','Premi: pots personalitzar una part nova del teu pavelló.'],doble:['Doblet: lliga i copa!',"Tot l'equip surt a la foto amb els dos trofeus."],up:['Ascens!','El pavelló es fa més gran i desbloqueges jugadors nous.']}[k]||['',''];
+  b.innerHTML=stRes()+`<div class="cpb"><h3>${T[0]}</h3><p class="how" style="margin:0">${T[1]}</p></div>`;go.textContent=k==='up'?'Celebra-ho':'Recull el trofeu';STACT='cel';return}
  if(s.done){const r=s.res,txt={up:`Heu quedat ${ORD[r.pos-1]}: pugeu a ${CATN[r.nc]}!`,down:`Heu quedat ${ORD[r.pos-1]}: baixeu a ${CATN[r.nc]}.`,stay:`Heu quedat ${ORD[r.pos-1]}. Seguiu a ${CATN[r.nc]}.`,champ:'Sou campions de la Nacional Catalana!'}[r.out];
   const nu=[...r.unl.g.map(i=>[1,i]),...r.unl.f.map(i=>[0,i])];
-  b.innerHTML=stRes()+`<div class="cpb"><h3>Final de la temporada ${ST.seasonN}</h3><p style="margin:0;font-size:17px">${txt}</p></div>`+(nu.length?`<div class="cpb"><h3>Jugadors nous</h3><div class="sq">${nu.map(([g,i])=>{const ch=g?GKR[i]:ROSTER[i];return `<figure class="new">${figSvg(g,i,COL.club)}<figcaption>${esc(ch.n)}<br><small>${'★'.repeat(ch.st)} · ${esc(ch.ab)}</small></figcaption></figure>`}).join('')}</div></div>`:'')+stTable();
+  const hh=ST.hist[ST.hist.length-1];b.innerHTML=stRes()+`<div class="cpb"><h3>Final de la temporada ${ST.seasonN}</h3><p style="margin:0;font-size:17px">${txt}</p></div>`+(hh?sumHtml(hh):'')+(nu.length?`<div class="cpb"><h3>Jugadors nous</h3><div class="sq">${nu.map(([g,i])=>{const ch=g?GKR[i]:ROSTER[i];return `<figure class="new">${figSvg(g,i,COL.club)}<figcaption>${esc(ch.n)}<br><small>${'★'.repeat(ch.st)} · ${esc(ch.ab)}</small></figcaption></figure>`}).join('')}</div></div>`:'')+stTable();
   go.textContent='Comença la temporada '+(ST.seasonN+1);STACT='next';return}
- const e=EVS[s.ev],m=smine(e),rv=m.a<0?m.b:m.a,home=m.a<0;
- b.innerHTML=stRes()+`<div class="cpb nextm"><h3>Proper partit · ${EVN(e)}</h3><p style="margin:0;font-size:18px">${home?nmS(-1,s.cat)+' – '+nmS(rv,s.cat):nmS(rv,s.cat)+' – '+nmS(-1,s.cat)}</p><p class="how" style="margin:4px 0 0">${home?'A casa':'A fora'} · Temporada ${ST.seasonN}</p></div>`+stTable()+stCup()+stSquad();
+ const e=EVS[s.ev],m=smine(e),rv=m.a<0?m.b:m.a,home=m.a<0,cl=e[0]==='L'&&stClinched();$('stSim').hidden=!cl;
+ b.innerHTML=stRes()+`<div class="cpb nextm"><h3>Proper partit · ${EVN(e)}</h3><p style="margin:0;font-size:18px">${home?nmS(-1,s.cat)+' – '+nmS(rv,s.cat):nmS(rv,s.cat)+' – '+nmS(-1,s.cat)}</p><p class="how" style="margin:4px 0 0">${home?'A casa':'A fora'} · Temporada ${ST.seasonN}</p>${cl?'<p class="how" style="margin:6px 0 0;color:#ffd23f">Ja sou campions de lliga! Pots jugar els partits que queden o simular-los.</p>':''}</div>`+stTable()+stCup()+stSquad()+(s.ps&&Object.keys(s.ps).length?sumLive():'');
  go.textContent='Prepara el partit';STACT='play'}
 function stLineup(){const s=ST.s,e=EVS[s.ev],m=smine(e);if(!m)return;const rv=m.a<0?m.b:m.a,c=s.cat,rk=POOL[c][rv];
  MTN=[{name:ST.club.name,col:'club'},{name:rk.n,col:kitS(rk.k,'club')}];CHM={draw:e[0]==='L'};STM={e,home:m.a<0,cat:c};CUSTLV=lerpLV(CATK[c]+(rk.r-.7)*.25);PAV=c;
  cfg.mode='cpu';mode='cpu';$('story').hidden=true;const mn=$('menu');mn.classList.add('lineup');mn.hidden=false;mn.scrollTop=0;
  $('lnRound').textContent=CATN[c]+' · '+EVN(e);$('lnVs').textContent=m.a<0?`${ST.club.name} – ${rk.n}`:`${rk.n} – ${ST.club.name}`;$('tc0').style.setProperty('--tc',COL.club.s);fixMine();randRival();picks()}
-function stCelebrate(){const k=ST.pend.shift();stSave();const line=ST.club.name+(k==='cup'?' · Copa '+CATS[ST.s.cat]:' · Nacional Catalana');
- trophyGen('club',line,k==='cup'?'CAMPIONS DE COPA!':'CAMPIONS!',()=>{if(k==='cup')openKit();else{openStory();$('shMsg').textContent="Prem «Escut» per carregar l'escut del club."}})}
+function stCelebrate(){const k=ST.pend.shift();stSave();const c=ST.s.cat,nm=ST.club.name;
+ if(k==='cup')return trophyGen('club',nm+' · Copa '+CATS[c],'CAMPIONS DE COPA!',openKit);
+ if(k==='nac')return trophyGen('club',nm+' · Nacional Catalana','CAMPIONS!',()=>{openStory();$('shMsg').textContent="Prem «Escut» per carregar l'escut del club."},['lliga']);
+ if(k==='lliga')return trophyGen('club',nm+' · Lliga '+CATN[c],'CAMPIONS DE LLIGA!',()=>{lgN()<=4?openPav():openStory()},['lliga']);
+ if(k==='doble')return trophyGen('club',nm+' · Lliga i Copa '+CATS[c],'DOBLET!',openStory,['lliga','copa']);
+ if(k==='up')return trophyGen('club',nm+' · '+CATN[ST.s.res?ST.s.res.nc:ST.cat],'ASCENS!',openStory,[]);openStory()}
+/* estadístiques, simulació, resum i palmarès */
+function stAddPS(ms){const s=ST.s;s.ps=s.ps||{};const q=cfg.sq[0];for(const n of [GKR[q.gk].n,...q.f.map(i=>ROSTER[i].n)])(s.ps[n]=s.ps[n]||{pj:0,g:0,a:0,s:0}).pj++;
+ for(const [n,v] of Object.entries(ms||{})){const r=s.ps[n]=s.ps[n]||{pj:0,g:0,a:0,s:0};r.g+=v.g|0;r.a+=v.a|0;r.s+=v.s|0}}
+function stClinched(){const s=ST.s,t=tableSt(),me=t.find(x=>x.id<0),rem=id=>s.ms.filter(m=>m.e[0]==='L'&&m.ga==null&&(m.a===id||m.b===id)).length;return t.every(x=>x.id<0||x.pt+3*rem(x.id)<me.pt)}
+function stSim(){const s=ST.s,m=smine(EVS[s.ev]);if(!m)return;fixMine();simS(m);const mg=m.a<0?m.ga:m.gb,q=cfg.sq[0],F=q.f.map(i=>ROSTER[i].n),ms={},R=n=>ms[n]=ms[n]||{g:0,a:0,s:0};
+ for(let i=0;i<mg;i++){const k=Math.random()<.5?0:1;R(F[k]).g++;if(Math.random()<.5)R(F[1-k]).a++}R(GKR[q.gk].n).s+=2+Math.floor(Math.random()*6);
+ stAddPS(ms);stShown=[];stAdvance();while(!s.done&&!smine(EVS[s.ev]))stAdvance();stSave();stRender();$('story').scrollTop=0}
+const CUPR={W:'Campions',F:'Final',S:'Semifinals',Q:'Quarts de final','-':'No classificats'};
+function sumHtml(h){const P=Object.entries(h.ps||{}).sort((a,b)=>b[1].g-a[1].g||b[1].a-a[1].a||b[1].pj-a[1].pj),top=P.find(x=>x[1].g>0);
+ const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+ return `<div class="cpb"><h3>Resum de la temporada</h3><div class="sumg">${tile(ORD[h.pos-1],'Lliga')}${h.pts!=null?tile(h.pts,'Punts')+tile(h.w+'-'+h.d+'-'+h.l,'G-E-P')+tile(h.gf+'-'+h.gc,'Gols')+(top?tile(esc(top[0]),'Màxim golejador'):''):''}${tile(h.cup?trSvg('copa',24):'–','Copa')}</div>${h.cr?`<p class="how" style="margin:0 0 6px"><span>Copa</span>: <span>${CUPR[h.cr]}</span></p>`:''}
+ ${P.length?`<table class="gt"><tr><th>Jugador</th><th>PJ</th><th>Gols</th><th>Assist.</th><th>Aturades</th></tr>${P.map(([n,v])=>`<tr class="${top&&n===top[0]?'me':''}"><td>${esc(n)}</td><td>${v.pj}</td><td>${v.g}</td><td>${v.a}</td><td>${v.s||''}</td></tr>`).join('')}</table>`:''}</div>`}
+function openPalm(){$('story').hidden=true;$('palm').hidden=false;$('palm').scrollTop=0;const H=(ST.hist||[]).slice().reverse(),nL=H.filter(h=>h.pos===1).length,nC=H.filter(h=>h.cup).length,nU=H.filter(h=>h.out==='up'||(h.out==null&&h.c<3&&h.pos<=2)).length;
+ $('pmBody').innerHTML=`<div class="cpb"><div class="tc"><div>${trSvg('lliga',54)}<b>${nL}</b><span>Lligues</span></div><div>${trSvg('copa',54)}<b>${nC}</b><span>Copes</span></div><div><svg viewBox="-20 -20 40 40" width="54" aria-hidden="true"><path d="M0 -16l14 16h-8v14h-12v-14h-8z" fill="#4fd17a"/></svg><b>${nU}</b><span>Ascensos</span></div></div></div>`+
+ (H.length?H.map((h,i)=>`<button class="sea" data-i="${i}"><span><b>Temporada</b> <b>${h.n}</b><br><small>${CATN[h.c]} · ${ORD[h.pos-1]}</small></span><span class="ic">${h.pos===1?trSvg('lliga',26):''}${h.cup?trSvg('copa',26):''}</span></button><div class="sd" id="sd${i}" hidden>${sumHtml(h)}</div>`).join(''):'<p class="how">Encara no has acabat cap temporada.</p>')}
+/* pavelló propi */
+const lgN=()=>ST?ST.lgs|0:0;
+function openPav(){$('story').hidden=true;$('pavEd').hidden=false;pavRender()}
+function pavRender(){const v=ST.pv,n=lgN(),fl=FLOORS[v.fl]||FLOORS[0],cl=k=>k&&COL[k]?COL[k].s:null,rail=cl(v.rail)||COL.club.s,seat=cl(v.seat)||(lumH(COL.club.s)>.8?(COL.club.s2||COL.club.t):COL.club.s),ln=cl(v.ln)||fl.ln;
+ $('pvPv').innerHTML=`<svg viewBox="0 0 220 130" width="100%" style="max-width:340px;display:block;margin:0 auto 8px" aria-hidden="true"><rect width="220" height="30" fill="${shade(seat,-.25)}"/><rect x="6" y="24" width="208" height="100" rx="16" fill="${rail}"/><rect x="12" y="30" width="196" height="88" rx="11" fill="${fl.a}"/>${fl.wood?[...Array(10)].map((_,i)=>`<line x1="12" x2="208" y1="${38+i*8}" y2="${38+i*8}" stroke="${fl.wood}"/>`).join(''):''}${fl.dots?[...Array(60)].map((_,i)=>`<rect x="${14+(i*37)%192}" y="${32+(i*53)%84}" width="2" height="1.5" fill="${fl.dots[i%fl.dots.length]}"/>`).join(''):''}<g fill="none" stroke="${ln}" stroke-width="1.6"><line x1="110" y1="30" x2="110" y2="118"/><circle cx="110" cy="74" r="13"/><rect x="12" y="52" width="30" height="44"/><rect x="178" y="52" width="30" height="44"/></g></svg>`;
+ const lock=m=>`<p class="how" style="margin:2px 0 10px">Es desbloqueja guanyant ${m} ${m===1?'lliga':'lligues'}.</p>`,sw=(key,cur)=>`<div class="sws">${BASEC.map(x=>`<button class="swb" data-p="${key}" data-k="${x}" style="--c:${COL[x].s}" aria-label="${COL[x].n}" title="${COL[x].n}" aria-pressed="${cur===x}"></button>`).join('')}</div>`;
+ $('pvCtl').innerHTML=`<div class="lb">Terra</div>${n>=1?`<div class="pvsw">${FLOORS.map((f,i)=>`<button data-fl="${i}" style="background:linear-gradient(${f.a},${f.b});color:${lumH(f.a)>.6?'#111':'#fff'}" aria-pressed="${v.fl===i}">${f.n}</button>`).join('')}</div>`:lock(1)}
+ <div class="lb">Color de les línies</div>${n>=2?sw('ln',v.ln):lock(2)}<div class="lb">Color de la barana</div>${n>=3?sw('rail',v.rail):lock(3)}<div class="lb">Color de les graderies</div>${n>=4?sw('seat',v.seat):lock(4)}`}
 /* equipació */
 function openKit(){$('story').hidden=true;$('kitEd').hidden=false;kitRender()}
 function kitRender(){const k=ST.kit,n=ST.cups|0,c=COL.club;$('kePv').innerHTML=`<svg viewBox="-36 -112 72 120" width="130" aria-hidden="true">${PORT[1](c,ROSTER[1])}</svg>`;
@@ -1302,16 +1356,17 @@ const TUTS=[{k:'pass',t:'1 · Passades',d:'Passa la bola al teu company amb PASS
  {k:'gol',t:'2 · Ganxo i gol',d:"Acosta't a la porteria, mou-te d'un costat a l'altre perquè el porter es mogui i xuta amb XUTA. Marca 3 gols."},
  {k:'aix',t:'3 · Aixeca i pica',d:"De cara a porteria i a prop, prem ALTA i, molt ràpid, XUTA. Fes-ho 3 vegades."},
  {k:'fpr',t:'4 · Segon pal ras',d:"El teu company t'espera al segon pal. Passa-li ras amb PASSA i, quan li arribi, remata amb XUTA. Marca 3 gols."},
- {k:'fpa',t:'5 · Segon pal alt',d:"Ara passa-li alt amb ALTA i, quan la bola li arribi, remata de volea amb XUTA. Marca 3 gols."}];
+ {k:'fpa',t:'5 · Segon pal alt',d:"Ara passa-li alt amb ALTA i, quan la bola li arribi, remata de volea amb XUTA. Marca 3 gols."},
+ {k:'gk',t:'6 · Treure de porter',d:"El porter té la bola. Amb CANVIA tries el company (el del cercle blanc) i el treus amb PASSA (ras) o ALTA (alta). Fes-ho 3 vegades."}];
 function startTut(){MTN=[{name:'JOK',col:'grana'},{name:'Porter',col:'groc'}];CHM=null;STM=null;PAV=1;CUSTLV=Object.assign(lerpLV(0),{cat:.03,dive:.06,rx:1.2,gk:2.4,err:.6});
  TUT={i:0,n:0,wait:0,idle:0,s:'pass',hold:null};cfg.mode='cpu';mode='cpu';role='local';$('home').hidden=true;fixMine();startMatch();tutHud()}
 function tutHud(){const h=$('tutHud');if(!TUT){h.hidden=true;return}const st=TUTS[TUT.i];h.hidden=false;$('tuT').textContent=st.t;$('tuD').textContent=st.d;$('tuN').textContent='●'.repeat(TUT.n)+'○'.repeat(3-TUT.n)}
 function tutReset(){if(!TUT)return;const d=dirOf(0),gx=atkX(0),A=TM[0].f[0],B=TM[0].f[1],G=TM[1].g;TUT.s=TUTS[TUT.i].k;place(0);for(const p of TM[1].f){p.off=1e9;benchPos(p)}
  const fp=TUT.s==='fpr'||TUT.s==='fpa';TUT.hold=fp?[gx-d*2.6,14.4]:null;
- if(fp){A.x=gx-d*6.8;A.y=4.8;B.x=gx-d*2.6;B.y=14.4}else if(TUT.s==='pass'){A.x=CXW-d*2;A.y=7;B.x=CXW+d*2;B.y=13}else{A.x=gx-d*10;A.y=10;B.x=gx-d*9;B.y=15.5}
- for(const p of [A,B]){p.vx=p.vy=0;p.fx=d;p.fy=0}G.x=gx-d*.9;G.y=CYW;G.vx=G.vy=0;G.gkA=0;G.gkT=0;G.trk=CYW;take(A);for(const c of CTL)if(c.active&&c.team===0)c.cur=A;
+ if(fp){A.x=gx-d*6.8;A.y=4.8;B.x=gx-d*2.6;B.y=14.4}else if(TUT.s==='gk'){A.x=CXW-d*9;A.y=5;B.x=CXW-d*7;B.y=15}else if(TUT.s==='pass'){A.x=CXW-d*2;A.y=7;B.x=CXW+d*2;B.y=13}else{A.x=gx-d*10;A.y=10;B.x=gx-d*9;B.y=15.5}
+ for(const p of [A,B]){p.vx=p.vy=0;p.fx=d;p.fy=0}G.x=gx-d*.9;G.y=CYW;G.vx=G.vy=0;G.gkA=0;G.gkT=0;G.trk=CYW;if(TUT.s==='gk'){const K=TM[0].g;K.vx=K.vy=0;take(K);ball.by=null;ball.x=K.x;ball.y=K.y}else take(A);for(const c of CTL)if(c.active&&c.team===0)c.cur=A;
  state='play';TUT.idle=0;TUT.wait=0;tutHud()}
-function tutCount(){if(!TUT)return;TUT.n++;say(TUT.n<3?'Molt bé!':'Perfecte!');if(TUT.n>=3){TUT.i++;TUT.n=0;if(TUT.i>=TUTS.length){tutEnd();return}TUT.wait=1.3}tutHud()}
+function tutCount(){if(!TUT)return;TUT.n++;say(TUT.n<3?'Molt bé!':'Perfecte!');if(TUT.n>=3){TUT.i++;TUT.n=0;if(TUT.i>=TUTS.length){tutEnd();return}TUT.wait=1.3}else if(TUT.s==='gk')TUT.wait=.9;tutHud()}
 function tutEnd(){state='menu';$('tutHud').hidden=true;TUT=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('tutEnd').hidden=false;say('Tutorial completat!')}
 function tutTick(dt){if(!TUT||state!=='play')return;if(TUT.wait>0){TUT.wait-=dt;if(TUT.wait<=0)tutReset();return}
  const own=ball.owner,near=TM[0].f.some(p=>Math.hypot(p.x-ball.x,p.y-ball.y)<2.2),slow=Math.hypot(ball.vx,ball.vy)<1.2;
@@ -1320,9 +1375,12 @@ function storyWire(){
  $('stBack').addEventListener('click',()=>{$('story').hidden=true;showHome()});
  $('stGo').addEventListener('click',()=>{if(STACT==='new'){const n=clean(($('clubNm').value||'').trim());if(!n){$('shMsg').textContent='Posa un nom al club.';return}
    if(NC.some(x=>x.n.toLowerCase()===n.toLowerCase())||POOL.some(p=>p.some(x=>x.n.toLowerCase()===n.toLowerCase()))){$('shMsg').textContent="Aquest nom ja és d'un equip de la lliga. Posa'n un altre.";return}
-   ST={club:{name:n},kit:{ty:'l',a:'blanc',b:'negre',sh:null,so:null,num:null},cat:0,max:0,cups:0,nacW:false,seasonN:1,hist:[],pend:[],s:null};buildClub();newSeason();stSave();stRender();return}
+   ST={club:{name:n},kit:{ty:'l',a:'blanc',b:'negre',sh:null,so:null,num:null},pv:{fl:0,ln:null,rail:null,seat:null},cat:0,max:0,cups:0,lgs:0,nacW:false,seasonN:1,hist:[],pend:[],s:null};buildClub();newSeason();stSave();stRender();return}
   if(STACT==='cel'){stCelebrate();return}if(STACT==='next'){ST.seasonN++;newSeason();stSave();stRender();$('story').scrollTop=0;return}if(STACT==='play')stLineup()});
- $('stKit').addEventListener('click',openKit);
+ $('stKit').addEventListener('click',openKit);$('stPav').addEventListener('click',openPav);$('stPal').addEventListener('click',openPalm);$('stSim').addEventListener('click',stSim);
+ $('pmBack').addEventListener('click',()=>{$('palm').hidden=true;openStory()});$('pmBody').addEventListener('click',e=>{const b=e.target.closest('.sea');if(!b)return;const d=$('sd'+b.dataset.i);d.hidden=!d.hidden});
+ $('pvCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ST)return;if(b.dataset.fl!=null)ST.pv.fl=+b.dataset.fl;else if(b.dataset.p)ST.pv[b.dataset.p]=b.dataset.k;else return;VENK='';stSave();pavRender()});
+ $('pvOk').addEventListener('click',()=>{$('pavEd').hidden=true;openStory()});
  $('stEsc').addEventListener('click',()=>$('escIn').click());$('escIn').addEventListener('change',e=>{escFile(e.target.files&&e.target.files[0]);e.target.value=''});
  $('ajExp').addEventListener('click',()=>{const d={jok:1,t:Date.now(),k:{}};for(const k of ['hp3','hp3ch','hp3st','hp3esc']){try{const v=localStorage.getItem(k);if(v!=null)d.k[k]=v}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='JOK-partida.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('ajMsg').textContent=LT('Partida desada al fitxer JOK-partida.json.')});
  $('ajImp').addEventListener('click',()=>$('ajFile').click());
@@ -1347,7 +1405,7 @@ const I18N={
 "Encara no n'hi ha cap. Crea-la tu o espera que un amic la creï.":["Todavía no hay ninguna. Créala tú o espera a que un amigo la cree.","None yet. Create one or wait for a friend to create it."],"Entra amb codi":["Entrar con código","Join with code"],
 "Equip":["Equipo","Team"],"Equip rival":["Equipo rival","Opponent team"],"Equipació":["Equipación","Kit"],"Equipació del club":["Equipación del club","Club kit"],"Escut":["Escudo","Crest"],"Fet":["Hecho","Done"],
 "Fletxes/WASD: patinar · J: passar/canviar · K o espai: xutar/robar/rematar · L: passada alta · Maj o I: arrancada · P: pausa":["Flechas/WASD: patinar · J: pasar/cambiar · K o espacio: chutar/robar/rematar · L: pase alto · Mayús o I: acelerar · P: pausa","Arrows/WASD: skate · J: pass/switch · K or space: shoot/steal/volley · L: high pass · Shift or I: sprint · P: pause"],
-"Fàcil":["Fácil","Easy"],"Gira el mòbil":["Gira el móvil","Rotate your phone"],"INICIA":["EMPEZAR","START"],"Ja saps passar, fer el ganxo, l'aixeca i pica i el segon pal. Ara prova el mode història.":["Ya sabes pasar, hacer el gancho, el levanta y pica y el segundo palo. Ahora prueba el modo historia.","You can now pass, dummy the keeper, flick & hit and score at the far post. Now try story mode."],
+"Fàcil":["Fácil","Easy"],"Gira el mòbil":["Gira el móvil","Rotate your phone"],"INICIA":["EMPEZAR","START"],"Ja saps passar, fer el ganxo, l'aixeca i pica, el segon pal i treure de porter. Ara prova el mode història.":["Ya sabes pasar, hacer el gancho, el levanta y pica, el segundo palo y sacar de portero. Ahora prueba el modo historia.","You can now pass, dummy the keeper, flick & hit, score at the far post and restart from goal. Now try story mode."],
 "Juga el partit":["Jugar el partido","Play match"],"Jugadors · tria'n 2":["Jugadores · elige 2","Players · pick 2"],"Local":["Local","Home"],"Mode història":["Modo historia","Story mode"],"Nom de l'equip local":["Nombre del equipo local","Home team name"],"Nom de l'equip visitant":["Nombre del equipo visitante","Away team name"],
 "Normal":["Normal","Normal"],"Online · cada un porta el seu equip":["Online · cada uno lleva su equipo","Online · one team each"],"Online · quatre jugadors":["Online · cuatro jugadores","Online · four players"],"PASSA":["PASA","PASS"],"Partida online":["Partida online","Online game"],"Partides obertes":["Partidas abiertas","Open games"],
 "Partit amistós":["Partido amistoso","Friendly match"],"Partit amistós o campionat":["Partido amistoso o campeonato","Friendly match or championship"],"Pausa":["Pausa","Pause"],"Pausa i opcions":["Pausa y opciones","Pause and options"],"Pista d'hoquei patins":["Pista de hockey patines","Rink hockey rink"],
@@ -1357,7 +1415,7 @@ const I18N={
 "Tutorial":["Tutorial","Tutorial"],"Tutorial completat!":["¡Tutorial completado!","Tutorial complete!"],"Veure la classificació":["Ver la clasificación","View standings"],"Visitant":["Visitante","Away"],"XUTA":["CHUTA","SHOOT"],"hoquei patins":["hockey patines","rink hockey"],
 "8 equips de la Nacional Catalana en dos grups de 4. A la fase de grups es pot empatar (victòria 3 punts, empat 1). Els dos primers de cada grup juguen semifinals creuades (1r A – 2n B i 1r B – 2n A); els tercers, pel 5è lloc, i els quarts, pel 7è. A les eliminatòries, si hi ha empat, gol d'or. Parts de 2 minuts.":["8 equipos de la Nacional Catalana en dos grupos de 4. En la fase de grupos se puede empatar (victoria 3 puntos, empate 1). Los dos primeros de cada grupo juegan semifinales cruzadas (1º A – 2º B y 1º B – 2º A); los terceros, por el 5º puesto, y los cuartos, por el 7º. En las eliminatorias, si hay empate, gol de oro. Partes de 2 minutos.","8 Nacional Catalana teams in two groups of 4. Draws are allowed in the group stage (win 3 points, draw 1). The top two of each group play crossed semi-finals (1st A – 2nd B and 1st B – 2nd A); third-placed teams play for 5th and fourth-placed for 7th. Knockout draws go to golden goal. 2-minute halves."],
 " Tens un campionat a mig: si en comences un de nou, es perdrà.":[" Tienes un campeonato a medias: si empiezas uno nuevo, se perderá."," You have a championship in progress: starting a new one will erase it."],
-"1 · Passades":["1 · Pases","1 · Passing"],"2 · Ganxo i gol":["2 · Gancho y gol","2 · Dummy and score"],"3 · Aixeca i pica":["3 · Levanta y pica","3 · Flick & hit"],"4 · Segon pal ras":["4 · Segundo palo raso","4 · Far post, low"],"5 · Segon pal alt":["5 · Segundo palo alto","5 · Far post, high"],
+"1 · Passades":["1 · Pases","1 · Passing"],"Simula el partit":["Simular el partido", "Simulate match"],"Pavelló":["Pabellón", "Arena"],"Palmarès":["Palmarés", "Honours"],"El teu pavelló":["Tu pabellón", "Your arena"],"Ja sou campions de lliga! Pots jugar els partits que queden o simular-los.":["¡Ya sois campeones de liga! Puedes jugar los partidos que quedan o simularlos.", "You've already won the league! Play the remaining matches or simulate them."],"Golejadors de l'equip":["Goleadores del equipo", "Team scorers"],"Assist.":["Asist.", "Assists"],"Aturades":["Paradas", "Saves"],"Resum de la temporada":["Resumen de la temporada", "Season summary"],"Punts":["Puntos", "Points"],"G-E-P":["G-E-P", "W-D-L"],"Màxim golejador":["Máximo goleador", "Top scorer"],"Copa":["Copa", "Cup"],"Campions":["Campeones", "Winners"],"Semifinals":["Semifinales", "Semi-finals"],"Quarts de final":["Cuartos de final", "Quarter-finals"],"No classificats":["No clasificados", "Did not qualify"],"Lligues":["Ligas", "Leagues"],"Copes":["Copas", "Cups"],"Ascensos":["Ascensos", "Promotions"],"Temporada":["Temporada", "Season"],"Encara no has acabat cap temporada.":["Todavía no has terminado ninguna temporada.", "You haven't finished a season yet."],"Terra":["Suelo", "Floor"],"Color de les línies":["Color de las líneas", "Line colour"],"Color de la barana":["Color de la barandilla", "Rail colour"],"Color de les graderies":["Color de las gradas", "Stand colour"],"blau":["azul", "blue"],"parquet clar":["parqué claro", "light parquet"],"parquet fosc":["parqué oscuro", "dark parquet"],"terratzo":["terrazo", "terrazzo"],"gris":["gris", "grey"],"verd":["verde", "green"],"blau fosc":["azul oscuro", "dark blue"],"terratzo fosc":["terrazo oscuro", "dark terrazzo"],"teula":["teja", "terracotta"],"Campions de lliga!":["¡Campeones de liga!", "League champions!"],"Premi: pots personalitzar una part nova del teu pavelló.":["Premio: puedes personalizar una parte nueva de tu pabellón.", "Reward: you can customise a new part of your arena."],"Doblet: lliga i copa!":["¡Doblete: liga y copa!", "Double: league and cup!"],"Tot l'equip surt a la foto amb els dos trofeus.":["Todo el equipo sale en la foto con los dos trofeos.", "The whole team poses with both trophies."],"Ascens!":["¡Ascenso!", "Promotion!"],"El pavelló es fa més gran i desbloqueges jugadors nous.":["El pabellón se hace más grande y desbloqueas jugadores nuevos.", "Your arena grows and you unlock new players."],"Celebra-ho":["Celébralo", "Celebrate"],"CAMPIONS DE LLIGA!":["¡CAMPEONES DE LIGA!", "LEAGUE CHAMPIONS!"],"DOBLET!":["¡DOBLETE!", "DOUBLE!"],"ASCENS!":["¡ASCENSO!", "PROMOTED!"],"6 · Treure de porter":["6 · Saque de portero","6 · Goalkeeper restart"],"El porter té la bola. Amb CANVIA tries el company (el del cercle blanc) i el treus amb PASSA (ras) o ALTA (alta). Fes-ho 3 vegades.":["El portero tiene la bola. Con CAMBIA eliges al compañero (el del círculo blanco) y sacas con PASA (raso) o ALTA (alto). Hazlo 3 veces.","The keeper has the ball. Use SWITCH to pick a teammate (the one with the white circle) and restart with PASS (low) or HIGH (lofted). Do it 3 times."],"Pantalla completa":["Pantalla completa","Full screen"],"2 · Ganxo i gol":["2 · Gancho y gol","2 · Dummy and score"],"3 · Aixeca i pica":["3 · Levanta y pica","3 · Flick & hit"],"4 · Segon pal ras":["4 · Segundo palo raso","4 · Far post, low"],"5 · Segon pal alt":["5 · Segundo palo alto","5 · Far post, high"],
 "Passa la bola al teu company amb PASSA. Fes-ho 3 vegades.":["Pasa la bola a tu compañero con PASA. Hazlo 3 veces.","Pass the ball to your teammate with PASS. Do it 3 times."],
 "Acosta't a la porteria, mou-te d'un costat a l'altre perquè el porter es mogui i xuta amb XUTA. Marca 3 gols.":["Acércate a la portería, muévete de un lado a otro para que el portero se mueva y chuta con CHUTA. Marca 3 goles.","Get close to the goal, move side to side so the keeper moves, then shoot with SHOOT. Score 3 goals."],
 "De cara a porteria i a prop, prem ALTA i, molt ràpid, XUTA. Fes-ho 3 vegades.":["De cara a portería y cerca, pulsa ALTA y, muy rápido, CHUTA. Hazlo 3 veces.","Facing the goal and close to it, press HIGH and then, very quickly, SHOOT. Do it 3 times."],
@@ -1421,6 +1479,11 @@ const PATS=[
  [/^Pujant a (\w+) desbloqueges 2 jugadors més\.$/,(m,li)=>[`Subiendo a ${m[1]} desbloqueas 2 jugadores más.`,`Reach ${m[1]} to unlock 2 more players.`][li]],
  [/^Bloquejat · es desbloqueja pujant a (\w+) al mode història$/,(m,li)=>[`Bloqueado · se desbloquea subiendo a ${m[1]} en el modo historia`,`Locked · unlocked by reaching ${m[1]} in story mode`][li]],
  [/^Es desbloqueja guanyant (\d+) (copa|copes)\.$/,(m,li)=>[`Se desbloquea ganando ${m[1]} ${m[1]==='1'?'copa':'copas'}.`,`Unlocked by winning ${m[1]} ${m[1]==='1'?'cup':'cups'}.`][li]],
+ [/^Es desbloqueja guanyant (\d+) (lliga|lligues)\.$/,(m,li)=>[`Se desbloquea ganando ${m[1]} ${m[1]==='1'?'liga':'ligas'}.`,`Unlocked by winning ${m[1]} ${m[1]==='1'?'league':'leagues'}.`][li]],
+ [/^(.+) · Lliga i Copa (\w+)$/,(m,li)=>[`${m[1]} · Liga y Copa ${m[2]}`,`${m[1]} · ${m[2]} League & Cup`][li]],
+ [/^(.+) · Lliga (.+)$/,(m,li)=>[`${m[1]} · Liga ${m[2]}`,`${m[1]} · ${m[2]} League`][li]],
+ [/^(\d+(?:r|n|t|è))$/,(m,li)=>ordT(m[1],li)],
+ [/^(.+ Catalana) · (\d+(?:r|n|t|è))$/,(m,li)=>m[1]+' · '+ordT(m[2],li)],
  [/^Estadístiques · (.+)$/,(m,li)=>['Estadísticas · ','Stats · '][li]+m[1]],
  [/^Continua el campionat · (.+)$/,(m,li)=>['Continuar el campeonato · ','Continue championship · '][li]+m[1]],
  [/^Campionat · (.+)$/,(m,li)=>['Campeonato · ','Championship · '][li]+m[1]],
@@ -1541,7 +1604,7 @@ $('lbStart').addEventListener('click',hostStart);
 $('goBtn').addEventListener('click',()=>{audio();if(isTouch()&&document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}$('readyOv').hidden=true;if(TUT){tutReset();return}kickoff(kickFirst)});
 $('goBack').addEventListener('click',()=>{$('readyOv').hidden=true;toMenu()});
 $('lbLeave').addEventListener('click',()=>{leaveNet();$('lobby').hidden=true;$('menu').hidden=false;state='menu';mode=cfg.mode;place(0);renderGames()});
-$('clock').addEventListener('click',togglePause);$('pz').addEventListener('click',()=>{if(state!=='menu'&&state!=='lobby')togglePause()});$('resume').addEventListener('click',togglePause);
+$('clock').addEventListener('click',togglePause);$('pz').addEventListener('click',()=>{if(state!=='menu'&&state!=='lobby')togglePause()});$('resume').addEventListener('click',()=>{if(isTouch())goFS();togglePause()});$('fsB').addEventListener('click',()=>{goFS();setTimeout(fsSync,400)});document.addEventListener('fullscreenchange',fsSync);
 $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;save();$('snd').textContent='So: '+(cfg.snd?'sí':'no');if(crowdG)crowdG.gain.value=cfg.snd?.05:0;if(cfg.snd)audio()});
 const toMenu=()=>{$('ajust').hidden=true;leaveNet();MTN=null;CHM=null;STM=null;CUSTLV=null;PAV=3;TUT=null;$('tutHud').hidden=true;for(const id of ['pause','half','lobby','readyOv','menu','cup','story','kitEd','tutEnd'])$(id).hidden=true;$('tro').hidden=true;showHome();state='menu';mode=cfg.mode;banner=null;flash=null;for(const p of P)p.off=0;place(0);onlineUi();renderGames()};
 $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',toMenu);
