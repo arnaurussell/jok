@@ -153,7 +153,7 @@ select.eqs{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-r
 .team.mini .swb.kitb{width:auto;height:44px}.swb.kitb{white-space:nowrap}
 .swb.kitb[aria-pressed=true]{border-color:var(--tc,#fff);box-shadow:inset 0 0 0 2px var(--tc,#fff)}
 #lnHead,#lnGo,#lnBack{display:none}#menu.lineup #lnHead{display:grid;gap:4px}#menu.lineup #lnGo,#menu.lineup #lnBack{display:block}
-#menu.onl #tc1{display:none!important}#menu.onl .teams{grid-template-columns:1fr}
+#menu.onl .teams{display:none!important}#lbMine{display:grid;gap:6px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#101215}#lbMine[hidden]{display:none}#lbReady[aria-pressed=true]{background:#4fd17a;color:#111}
 #slots li small{display:block;color:var(--mut);font-size:12px;font-style:normal}
 #menu.lineup .cfgOnly,#menu.lineup .mhead,#menu.lineup .eqs,#menu.lineup #nm0,#menu.lineup #sw0,#menu.lineup #lb0,#menu.lineup #tc1,#menu.lineup .opts,#menu.lineup #start,#menu.lineup #stMsg,#menu.lineup #onBox,#menu.lineup #onName,#menu.lineup #how{display:none!important}
 #menu:not(.cpu) #subm,#menu:not(.camp) #campInfo{display:none}
@@ -251,6 +251,11 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <div class="lb">Codi de la partida</div>
     <div class="code" id="lbCode">----</div>
     <ul class="slots" id="slots"></ul>
+    <div id="lbMine" hidden><div class="lb">El teu equip</div><select class="eqs" id="lbEq" aria-label="Equip"></select>
+     <div id="lbCus" hidden><input id="lbNm" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Nom de l'equip"><div class="sws" id="lbSw"></div></div>
+     <div class="seg" id="lbKit"><button data-k="0">1a equipació</button><button data-k="1">2a equipació</button></div>
+     <div class="lb2">Porter</div><div class="pick" id="lbG"></div><div class="lb2">Jugadors · tria'n 2</div><div class="pick" id="lbF"></div>
+     <button class="go" id="lbReady">Preparat</button></div>
     <p class="msg" id="lbMsg"></p>
     <button class="go" id="lbStart">Comença</button>
     <button class="alt" id="lbLeave">Surt</button>
@@ -532,6 +537,10 @@ function physics(h){
 
 /* ================= IA ================= */
 function supportSpot(p,o,T,dt){const d=dirOf(T),gx=atkX(T);p.supT-=dt;
+ const dgo=Math.hypot(gx-o.x,CYW-o.y),gan=!!ctlOf(o)&&Math.abs(o.y-CYW)<3.4&&dgo<10&&(o.x-gx)*d<-.6;
+ if(gan){if(!p.gan){p.gan=1;p.supT=0}const sd=p.y<CYW?-1:1;let tx=clamp(gx-d*Math.max(6,dgo+1.5),1,L-1),ty=clamp(CYW+sd*5.2,1.2,WD-1.2);
+  if(Math.hypot(tx-o.x,ty-o.y)<3){ty=clamp(o.y+sd*3.5,1.2,WD-1.2)}return [tx,ty]}
+ if(p.gan){p.gan=0;p.supT=0}
  if(p.supT<=0||!p.sup){p.supT=.8+Math.random()*.7;const side=o.y<CYW?1:-1,dg=Math.hypot(gx-o.x,CYW-o.y),opp=TM[1-T].f.filter(q=>!q.off);
   const c=[[gx-d*1.9,CYW+side*1.5,dg<15?2.6:0],[gx-d*4.6,CYW+side*3.6,1.1],[o.x+d*4,CYW+side*6.5,.6],[gx-d*7.5,CYW-side*1.2,.5],[o.x-d*2.5,CYW+side*5,.2]];
   let best=null,bs=-1e9;for(const [x,y,bo] of c){const xx=clamp(x,1,L-1),yy=clamp(y,1.2,WD-1.2),od=opp.length?Math.min(...opp.map(q=>Math.hypot(q.x-xx,q.y-yy))):9,ln=opp.length?Math.min(...opp.map(q=>segDist(q,o,{x:xx,y:yy}))):9;
@@ -559,8 +568,9 @@ function aiField(p,dt){
  else if(o&&o.team===T){if(o.gk){tx=CXW-d*3;ty=p.i?5:15}
   else{[tx,ty]=supportSpot(p,o,T,dt)}}
  else if(o&&!o.gk){
-  if(closestF(T,o.x,o.y)===p){const vx=defX(T)-ball.x,vy=CYW-ball.y,l=Math.hypot(vx,vy)||1;tx=ball.x+vx/l*.9;ty=ball.y+vy/l*.9;
-   if(state==='play'&&dist(p,ball)<1.25&&p.tkcd<=0&&Math.random()<1-Math.exp(-Lv.tk*dt))tackle(p)}
+  if(closestF(T,o.x,o.y)===p){const kp=KPR&&KPR.team===T&&t<KPR.until,vx=defX(T)-ball.x,vy=CYW-ball.y,l=Math.hypot(vx,vy)||1,off=kp?.45:.9;tx=ball.x+vx/l*off;ty=ball.y+vy/l*off;
+   if(kp&&p.sprCd<=0&&dist(p,o)>1.6)sprint(p);
+   if(state==='play'&&dist(p,ball)<(kp?1.4:1.25)&&p.tkcd<=0&&Math.random()<1-Math.exp(-Lv.tk*(kp?1.8:1)*dt))tackle(p)}
   else{const m=o.mate.off?o:o.mate;[tx,ty]=markLag(p,m.x+(defX(T)-m.x)*.3,m.y+(CYW-m.y)*.3,dt,Lv.mk)}}
  else if(o&&o.gk){const m=opp[p.i]||opp[0];if(m){[tx,ty]=markLag(p,m.x+(defX(T)-m.x)*.3,m.y+(CYW-m.y)*.3,dt,Lv.mk)}else{tx=CXW;ty=CYW}}
  else{const recv=ball.passTo&&ball.passTo.team===T&&!ball.passTo.gk?ball.passTo:null,ch=recv||closestF(T,ball.x,ball.y);
@@ -613,7 +623,8 @@ function place(k){ball.aix=null;
  if(k===0||k===1){const kk=TM[k].f[0];kk.x=CXW-dirOf(k)*.64;ball.owner=kk;ball.ownT=t;possTeam=k;for(const c of CTL)if(c.team===k&&c.fixed==null)c.cur=TM[k].f[1]}}
 let kickTeam=0,faceT=0;
 function kickoff(k){place(k);state='faceoff';kickTeam=k;faceT=0;ev('w1')}
-function kickPass(high){const kk=TM[kickTeam].f[0],mt=TM[kickTeam].f[1];state='play';pass(kk,mt,high);possTeam=kickTeam;possT=0}
+let KPR=null;
+function kickPass(high){const kk=TM[kickTeam].f[0],mt=TM[kickTeam].f[1];state='play';KPR={team:1-kickTeam,until:t+2.6};pass(kk,mt,high);possTeam=kickTeam;possT=0}
 function faceoff(dt){faceT+=dt;const K2=kickTeam,kk=TM[K2].f[0],mt=TM[K2].f[1],d=dirOf(K2);
  kk.x=CXW-d*.64;kk.y=CYW;kk.vx=kk.vy=0;kk.fx=d;kk.fy=0;ball.owner=kk;
  for(const c of CTL){if(!c.active)continue;if(c.team===K2&&c.fixed==null)c.cur=mt;
@@ -621,6 +632,10 @@ function faceoff(dt){faceT+=dt;const K2=kickTeam,kk=TM[K2].f[0],mt=TM[K2].f[1],d
   if(c.aN!==c.la){c.la=c.aN;if(mine&&faceT>.35){kickPass(false);return}}
   if(c.cN!==c.lc){c.lc=c.cN;if(mine&&faceT>.35){kickPass(true);return}}
   if(mine&&c.cur===mt)ctlMove(c,dt,true);else if(c.cur!==kk){c.cur.vx*=.8;c.cur.vy*=.8}}
+ {const sk=Math.sign(defX(K2)-CXW)||-d;if((mt.x-CXW)*sk<.3){mt.x=CXW+sk*.3;if(mt.vx*sk<0)mt.vx=0}
+  const R=TM[1-K2].f.filter(q=>!q.off).sort((a,b)=>dist(a,mt)-dist(b,mt))[0];
+  if(R&&!CTL.some(c=>c.active&&c.cur===R)){const so=Math.sign(defX(1-K2)-CXW)||d,vx=defX(1-K2)-mt.x,vy=CYW-mt.y,l=Math.hypot(vx,vy)||1;let tx=mt.x+vx/l*2.2,ty=mt.y+vy/l*2.2;if((tx-CXW)*so<.45)tx=CXW+so*.45;moveTo(R,tx,ty,6.5,dt);R.fx=-so;R.fy=0}
+  for(const T of [0,1])for(const q of TM[T].f){if(q.off||q===kk)continue;const sq=Math.sign(defX(T)-CXW)||-dirOf(T);if((q.x-CXW)*sq<.3){q.x=CXW+sq*.3;if(q.vx*sq<0)q.vx=0}}}
  if(!ctlOf(mt))moveTo(mt,CXW-d*3.5,CYW+(mt.y>CYW?4:-4),5,dt);
  if(!CTL.some(c=>c.active&&c.team===K2)&&faceT>1.5){kickPass(Math.random()<.2);return}
  for(const p of TM[1-K2].f){if(!ctlOf(p)){p.vx*=.8;p.vy*=.8}else{const c=ctlOf(p);p.vx*=.8;p.vy*=.8;c.la=c.aN;c.lc=c.cN}}
@@ -678,9 +693,9 @@ function doC(c){if(gkHold(c)){gkPassTo(c,true);return}if(state==='play'&&ball.ow
 function aixeca(p,c){ball.owner=null;ball.passTo=null;ball.shot=false;ball.hiPass=false;ball.dbl=false;ball.by=p;ball.x=p.x+p.fx*.42;ball.y=p.y+p.fy*.42;ball.z=.05;ball.vx=p.vx*.92;ball.vy=p.vy*.92;ball.vz=4.4;ball.lock.set(p,t+5);p.swing=0;const gx0=atkX(p.team),d0=dirOf(p.team);p.aixT=.42;ball.aix={p,t:.42,jy:c?c.jy:0,behind:(p.x-gx0)*d0>-.1&&Math.abs(p.x-gx0)<2.6&&Math.abs(p.y-CYW)<3.6};ev('swoosh')}
 function aixHit(p,a){p.aixT=0;if(TUT&&TUT.s==='aix'){const gx=atkX(p.team),l=Math.hypot(gx-ball.x,CYW-ball.y)||1;if((p.fx*(gx-ball.x)+p.fy*(CYW-ball.y))/l>=.5)tutCount()}const T=p.team,gx=atkX(T),d=dirOf(T),bx=ball.x,by=ball.y,vx=gx-bx,vy=CYW-by,dG=Math.hypot(vx,vy)||1,face=(p.fx*vx+p.fy*vy)/dG,front=(gx-bx)*d>.1;
  const sure=ty=>{p.volley=.32;kick(p,gx-bx,ty-by,18,-1,null,true,true);ball.rem=true;ball.ng=true;const l=Math.hypot(gx-bx,ty-by)||1;ball.vx=(gx-bx)/l*18;ball.vy=(ty-by)/l*18;ev('swoosh')};
- if(a.behind){if(front&&dG<3.2&&p.vx*-d>.3)sure(by<CYW?CYW+.45:CYW-.45);else volley(p,a.jy)}
+ if(a.behind){if(front&&dG<3.2&&p.vx*-d>.3&&(TUT||Math.random()<2/3))sure(by<CYW?CYW+.45:CYW-.45);else{volley(p,a.jy);ball.pw=true}}
  else if(face<.5){p.volley=.32;kick(p,p.fx,p.fy,8,-.4,null,false,true);ev('swoosh');ev('vAix',T);return}
- else if(front&&dG<=7.6){const ty=cornerY(T,Math.abs(a.jy)>.6?a.jy:0);if(TUT||Math.random()<.5)sure(ty);else{volley(p,a.jy);ball.pw=true}}
+ else if(front&&dG<=7.6){const ty=cornerY(T,Math.abs(a.jy)>.6?a.jy:0);if(TUT||Math.random()<1/3)sure(ty);else{volley(p,a.jy);ball.pw=true}}
  else{volley(p,a.jy);ball.pw=true}
  ball.aixK=true;aixMark=[ball.x,ball.y,Math.max(.3,ball.z),T];ev('vAix',T)}
 function doBdown(c){const p=c.cur;if(gkHold(c)){if(c.fixed==null&&!p.mate.off){c.cur=p.mate;c.lastSw=t}return}if(p.off)return;if(c.hpT&&state==='play'&&ball.owner===p){c.hpT=0;aixeca(p,c);return}const ok=state==='play'||(state==='shot'&&p===shooter&&cd<=0);if(!ok)return;
@@ -732,11 +747,18 @@ function frame(dt){
 /* ================= serialització (online i repetició) ================= */
 const R=v=>Math.round(v*100)/100;
 function snap(light){const s={p:P.map(p=>[R(p.x),R(p.y),R(p.vx),R(p.vy),R(p.fx),R(p.fy),R(p.anim%48.332),R(p.swing),R(p.tack),R(p.volley),R(p.wind),p.gkA,R(p.gkT),p.gkS,Math.ceil(p.off),R(p.stun),R(p.aixT||0)]),
- b:[R(ball.x),R(ball.y),R(ball.z),R(ball.vx),R(ball.vy),R(ball.vz),ball.owner?P.indexOf(ball.owner):-1]};
+ b:[R(ball.x),R(ball.y),R(ball.z),R(ball.vx),R(ball.vy),R(ball.vz),ball.owner?P.indexOf(ball.owner):-1],ht:Math.round(performance.now())};
  if(light)return s;
  Object.assign(s,{kt:kickTeam,ph:state,cl:Math.round(clock*10)/10,h:half,sw:swap,sc:score,gd:golden?1:0,pt:possTeam,pT:Math.round(possT),ex:R(excite),
   bn:banner?[banner.txt,banner.team]:0,fl:flash?[flash.team,R(flash.t),flash.x2?1:0]:0,ev:evq.slice(-8),c:CTL.map(c=>[c.slot,P.indexOf(c.cur),c.active?1:0,R(c.ch)])});
  if(state==='half'||state==='end')s.st=stats.map(x=>[x.g,x.sh,x.pa,Math.round(x.po),x.rb,x.fo,x.bl]);return s}
+/* l'online es veu 0,11 s enrere i interpola entre instantànies: així no va a batzegades encara que la xarxa no sigui regular */
+function interpSnap(rt){const B=NET.buf;let i=B.length-1;while(i>0&&B[i].ht>rt)i--;const A=B[i].s,N=B[i+1];
+ if(!N||rt<B[i].ht){const e=clamp((rt-B[i].ht)/1000,0,.2);return{p:(A.p||[]).map(a=>Array.isArray(a)?[num(a[0])+num(a[2])*e,num(a[1])+num(a[3])*e,...a.slice(2)]:a),b:Array.isArray(A.b)?[num(A.b[0])+num(A.b[3])*e,num(A.b[1])+num(A.b[4])*e,Math.max(0,num(A.b[2])+num(A.b[5])*e-4.9*e*e),...A.b.slice(3)]:A.b}}
+ const C=N.s,u=clamp((rt-B[i].ht)/((N.ht-B[i].ht)||1),0,1),L2=(a,b)=>num(a)+(num(b)-num(a))*u,D=u<.5?A:C;
+ const p=(D.p||[]).map((a,j)=>{const x=A.p&&A.p[j],y=C.p&&C.p[j];if(!Array.isArray(a)||!Array.isArray(x)||!Array.isArray(y))return a;if(Math.hypot(num(y[0])-num(x[0]),num(y[1])-num(x[1]))>4)return a;const o=a.slice();o[0]=L2(x[0],y[0]);o[1]=L2(x[1],y[1]);return o});
+ let b=D.b;if(Array.isArray(A.b)&&Array.isArray(C.b)){const tel=Math.hypot(num(C.b[0])-num(A.b[0]),num(C.b[1])-num(A.b[1]))>4;b=D.b.slice();if(!tel){b[0]=L2(A.b[0],C.b[0]);b[1]=L2(A.b[1],C.b[1]);b[2]=L2(A.b[2],C.b[2])}}
+ return{p,b}}
 function applyBody(s,k){if(!s||!Array.isArray(s.p))return;
  s.p.forEach((a,i)=>{const p=P[i];if(!p||!Array.isArray(a))return;const nx=num(a[0],p.x),ny=num(a[1],p.y);
   if(k>=1||Math.hypot(nx-p.x,ny-p.y)>3){p.x=nx;p.y=ny}else{p.x+=(nx-p.x)*k;p.y+=(ny-p.y)*k}
@@ -1060,7 +1082,7 @@ function loop(ts){const dt=Math.min(.033,Math.max(0,(ts-last)/1000));last=ts;
 const NET={room:null,gr:null,code:'',slots:[],run:false,host:null,lastSnap:null,recvT:0,view:{p:null,team:0,fixed:null,ch:0,others:[]},evSeen:0,myPeer:'',lob:null,lostT:0,mySlot:-1};
 const clean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').slice(0,14);
 const myName=()=>clean($('me').value.trim())||'Jugador';
-function lobData(){return{v:JOK_V,m:mode,t:cfg.t.map(x=>[x.name,x.col]),sl:NET.slots.map((s,i)=>s?[s.peer,s.name,NET.info&&NET.info[i]||0]:0),nu:P.map(p=>p.num),gi:P.map(p=>p.girl?1:0),sq:cfg.sq,gk:gkIdx,run:NET.run?1:0,d:cfg.dur}}
+function lobData(){return{v:JOK_V,m:mode,t:cfg.t.map(x=>[x.name,x.col,x.ks||0]),sl:NET.slots.map((s,i)=>s?[s.peer,s.name,NET.info&&NET.info[i]||0,i===0?(NET.rd?1:0):(s.rd?1:0)]:0),nu:P.map(p=>p.num),gi:P.map(p=>p.girl?1:0),sq:cfg.sq,gk:gkIdx,run:NET.run?1:0,d:cfg.dur}}
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 /* ---- online sense Claude: PeerJS (connexió directa entre mòbils, codi de sala) ---- */
 function p2pRoom(){const P2=window.Peer;if(!P2)return null;const opts=Object.assign({debug:0},window.JOK_PEER||{});
@@ -1071,7 +1093,7 @@ function p2pRoom(){const P2=window.Peer;if(!P2)return null;const opts=Object.ass
     const sig=p=>{if(!p)return'';const q=Object.assign({},p);delete q.i;delete q.s;return JSON.stringify(q)};
     const gr={peers(){const a=[{peer:me,isMe:true,sameTab:true,kind:host?'host':'viewer',presence:myPres}];for(const [id,r] of rem)a.push({peer:id,isMe:false,sameTab:false,kind:'viewer',presence:r.p});return a},
      onPeers(f){cbs.push(f)},
-     presence(obj){myPres=obj||{};const m=JSON.stringify({t:'p',d:myPres});for(const c of conns.values())if(c.open)try{c.send(m)}catch(e){}return Promise.resolve()},
+     presence(obj){myPres=obj||{};const m=JSON.stringify({t:'p',d:myPres}),J=window.JOK_LAG;for(const c of conns.values())if(c.open){const f=()=>{try{c.send(m)}catch(e){}};if(J)setTimeout(f,J[0]+Math.random()*(J[1]-J[0]));else f()}return Promise.resolve()},
      leave(){try{pk&&pk.destroy()}catch(e){}conns.clear();rem.clear();return Promise.resolve()}};
     const wire=c=>{conns.set(c.peer,c);
      c.on('open',()=>{if(host){rem.set(c.peer,{p:null});fire()}try{c.send(JSON.stringify({t:'p',d:myPres}))}catch(e){}if(!host&&!done){done=true;res(gr)}});
@@ -1080,7 +1102,7 @@ function p2pRoom(){const P2=window.Peer;if(!P2)return null;const opts=Object.ass
     const fail=e=>{if(done)return;done=true;try{pk&&pk.destroy()}catch(x){}rej(e)};
     setTimeout(()=>fail(new Error('timeout')),15000);
     pk=host?new P2(hid,opts):new P2(opts);
-    pk.on('open',id=>{me=id;if(host){done=true;res(gr)}else wire(pk.connect(hid,{serialization:'raw',reliable:true}))});
+    pk.on('open',id=>{me=id;if(host){done=true;res(gr)}else wire(pk.connect(hid,{serialization:'raw',reliable:false}))});
     if(host)pk.on('connection',c=>{if(conns.size>=4){try{c.close()}catch(e){}return}wire(c)});
     pk.on('error',e=>{if(!done)fail(e)});pk.on('disconnected',()=>{try{pk.reconnect()}catch(e){}})})}};
  return room}
@@ -1099,7 +1121,7 @@ function renderGames(){const box=$('games');if(!NET.room||NET.p2p)return;const m
  for(const g of gs){const d=document.createElement('div');d.className='game';const s=document.createElement('span');s.textContent=`${clean(g.n)} · ${OTXT[g.m]} · ${String(g.c).toUpperCase()} · ${num(g.f)} lloc${num(g.f)>1?'s':''}`;
   const b=document.createElement('button');b.textContent='Entra';b.onclick=()=>guestJoin(String(g.c));d.append(s,b);box.append(d)}}
 async function hostCreate(){if(!NET.room)return;audio();cfg.me=myName();save();for(const T of [0,1])cfg.t[T].name=clean($('nm'+T).value.trim())||(T?'Visitant':'Local');save();
- NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));NET.mine=myChoice();NET.code=genCode();$('onMsg').textContent='Connectant…';try{NET.gr=await NET.room.join('hp-'+NET.code,{host:true})}catch(e){$('onMsg').textContent="No s'ha pogut crear la partida. Torna-ho a provar.";return}
+ NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));lbInitMine();NET.code=genCode();$('onMsg').textContent='Connectant…';try{NET.gr=await NET.room.join('hp-'+NET.code,{host:true})}catch(e){$('onMsg').textContent="No s'ha pogut crear la partida. Torna-ho a provar.";return}
  role='host';NET.run=false;assign();const me=NET.room.peers().find(p=>p.isMe&&p.sameTab);NET.myPeer=me?me.peer:'host';
  NET.slots=new Array({o1:2,o2:4,o21:3}[mode]||2).fill(0);NET.slots[0]={peer:NET.myPeer,name:cfg.me};
  NET.gr.onPeers(()=>hostPeers(),()=>{});hostPeers();$('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=NET.code.toUpperCase();$('lbT').textContent=OTXT[mode]+' online';
@@ -1107,47 +1129,66 @@ async function hostCreate(){if(!NET.room)return;audio();cfg.me=myName();save();f
 function hostPeers(){if(!NET.gr)return;const ps=NET.gr.peers(),guests=ps.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.w===1&&p.presence.v===JOK_V);
  for(let i=1;i<NET.slots.length;i++){const s=NET.slots[i];if(s&&!guests.find(g=>g.peer===s.peer)){if(NET.run){const c=CTL.find(c=>c.slot===i);if(c)c.active=false}else NET.slots[i]=0}}
  if(!NET.run)for(const g of guests){if(NET.slots.some(s=>s&&s.peer===g.peer))continue;const i=NET.slots.findIndex((s,k)=>k>0&&!s);if(i>0)NET.slots[i]={peer:g.peer,name:clean(g.presence.nm)||'Jugador'}}
- for(const s of NET.slots)if(s&&s.peer!==NET.myPeer){const g=guests.find(x=>x.peer===s.peer);if(g){s.name=clean(g.presence.nm)||s.name;s.ch=okChoice(g.presence.ch)||s.ch}}
+ for(const s of NET.slots)if(s&&s.peer!==NET.myPeer){const g=guests.find(x=>x.peer===s.peer);if(g){s.name=clean(g.presence.nm)||s.name;s.ch=okChoice(g.presence.ch)||s.ch;s.rd=g.presence.rd===1}}
  if(!NET.run)composeTeams();
  const free=NET.slots.filter(s=>!s).length;NET.room.presence({g:NET.run?null:{c:NET.code,m:mode,n:cfg.me,f:free}}).catch(()=>{});
  NET.gr.presence({host:1,lob:lobData()}).catch(()=>{});renderSlots(NET.slots.map((s,i)=>s?[s.peer,s.name,NET.info&&NET.info[i]]:0),NET.myPeer);
- const n=NET.slots.filter(Boolean).length;$('lbStart').disabled=mode==='o1'?n<2:n<2;$('lbStart').textContent=mode!=='o1'&&n<NET.slots.length&&n>=2?'Comença (la màquina omple els llocs buits)':'Comença'}
+ const n=NET.slots.filter(Boolean).length,allRd=NET.rd&&NET.slots.every((s,i)=>!s||i===0||s.rd);$('lbStart').disabled=n<2||!allRd;if(n>=2&&!allRd)$('lbMsg').textContent='Esperant que tothom premi «Preparat»…';else if(n>=2)$('lbMsg').textContent='';$('lbStart').textContent=mode!=='o1'&&n<NET.slots.length&&n>=2?'Comença (la màquina omple els llocs buits)':'Comença'}
 function renderSlots(sl,me){const ul=$('slots');ul.textContent='';const names=SLOTN[mode]||SLOTN.o1;
- for(let i=0;i<names.length;i++){const li=document.createElement('li');const a=document.createElement('span');a.textContent=names[i];const b=document.createElement('i');const s=sl[i];b.textContent=s?clean(s[1])+(s[0]===me?' (tu)':''):'esperant…';if(s&&s[0]===me)li.className='me';if(s&&Array.isArray(s[2]))for(const x of s[2]){const k=document.createElement('small');k.textContent=clean(x);b.append(k)}li.append(a,b);ul.append(li)}}
+ for(let i=0;i<names.length;i++){const li=document.createElement('li');const a=document.createElement('span');a.textContent=names[i];const b=document.createElement('i');const s=sl[i];b.textContent=s?clean(s[1])+(s[0]===me?' (tu)':''):'esperant…';if(s&&s[0]===me)li.className='me';if(s&&Array.isArray(s[2]))for(const x of s[2]){const k=document.createElement('small');k.textContent=clean(x);b.append(k)}if(s&&s[3]){const k=document.createElement('small');k.textContent='Preparat ✓';k.style.color='#4fd17a';b.append(k)}li.append(a,b);ul.append(li)}}
 function hostInputs(){if(!NET.gr||!NET.run)return;const ps=NET.gr.peers();
  for(const c of CTL){if(c===myCtl)continue;const p=ps.find(x=>x.peer===c.peer);if(!p){c.active=false;continue}const a=p.presence&&p.presence.i;if(!Array.isArray(a))continue;
   c.jx=clamp(num(a[0]),-1,1);c.jy=clamp(num(a[1]),-1,1);c.aN=num(a[2])|0;c.cN=num(a[3])|0;c.bDown=!!a[4];c.bN=num(a[5])|0;c.dN=num(a[6])|0;
   if(!c.inited){c.la=c.aN;c.lc=c.cN;c.lb=c.bN;c.ld=c.dN;c.inited=true}}}
+/* sala online: cadascú tria el seu equip dins la sala */
+function lbInitMine(){const o=cfg.onl||{};const src=o.src&&(o.src==='club'?!!ST:o.src==='cus'||(/^eq\d+$/.test(o.src)&&NC[+o.src.slice(2)]))?o.src:ST?'club':cfg.t[0].eq!=null&&NC[cfg.t[0].eq]?'eq'+cfg.t[0].eq:'cus';
+ const UF=unlF(),UG=unlG(),bf=bestOf(UF);let sq=o.sq&&UG.includes(o.sq.gk)&&Array.isArray(o.sq.f)&&o.sq.f.length===2&&o.sq.f.every(i=>UF.includes(i))&&o.sq.f[0]!==o.sq.f[1]?{gk:o.sq.gk,f:o.sq.f.slice()}:{gk:UG.slice().sort((a,b)=>(GKR[b].st||1)-(GKR[a].st||1))[0],f:[bf[0],bf[1]]};
+ NET.my={src,kit:o.kit?1:0,nm:clean(o.nm||cfg.t[0].name)||'Local',c:COL[o.c]&&BASEC.includes(o.c)?o.c:(BASEC.includes(cfg.t[0].col)?cfg.t[0].col:'blanc'),sq};NET.rd=false;NET.mine=lbChoice();lbRender()}
+function lbChoice(){const m=NET.my;if(!m)return null;let tm,ks=null;
+ if(m.src==='club'&&ST){tm=[ST.club.name,'club'];ks=Object.assign({},ST.kit);if(m.kit){const k2=ST.kit;ks={ty:'l',a:k2.b&&k2.b!==k2.a?k2.b:(k2.a==='blanc'?'negre':'blanc'),b:null}}}
+ else if(m.src.startsWith('eq')){const i=+m.src.slice(2);tm=[NC[i].n,'eq'+i+'_'+m.kit]}
+ else tm=[m.nm,m.c];return{tm,ks,sq:{gk:m.sq.gk,f:m.sq.f.slice()}}}
+function lbChanged(){NET.rd=false;NET.mine=lbChoice();const m=NET.my;cfg.onl={src:m.src,kit:m.kit,nm:m.nm,c:m.c,sq:m.sq};save();lbRender();if(role==='host')hostPeers()}
+function lbRender(){const m=NET.my,box=$('lbMine');box.hidden=!m||NET.run;if(!m)return;const s=$('lbEq');s.textContent='';
+ const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)};if(ST)add('club',ST.club.name+' (el teu club)');NC.forEach((e,i)=>add('eq'+i,e.n));add('cus','Equip personalitzat');s.value=m.src;
+ $('lbCus').hidden=m.src!=='cus';$('lbNm').value=m.nm;const sw=$('lbSw');sw.textContent='';for(const k of BASEC){const b=document.createElement('button');b.className='swb';b.style.setProperty('--c',COL[k].s);b.setAttribute('aria-label',COL[k].n);b.title=COL[k].n;b.setAttribute('aria-pressed',String(m.c===k));b.onclick=()=>{m.c=k;lbChanged()};sw.append(b)}
+ $('lbKit').hidden=m.src==='cus';$('lbKit').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===m.kit)));
+ const mk=(ch,sel,fn)=>{const b=document.createElement('button');b.className='pc';b.setAttribute('aria-pressed',String(sel));const n=document.createElement('b');n.textContent=ch.n+' · '+ch.num+'  '+'★'.repeat(ch.st||1);const a=document.createElement('small');a.textContent=ch.ab;b.append(n,a);b.onclick=fn;return b};
+ const g=$('lbG'),f=$('lbF');g.textContent='';f.textContent='';for(const i of unlG())g.append(mk(GKR[i],m.sq.gk===i,()=>{m.sq.gk=i;lbChanged()}));
+ for(const i of unlF())f.append(mk(ROSTER[i],m.sq.f.includes(i),()=>{if(m.sq.f.includes(i))return;m.sq.f=[m.sq.f[1],i];lbChanged()}));
+ const r=$('lbReady');r.setAttribute('aria-pressed',String(!!NET.rd));r.textContent=NET.rd?'Preparat ✓':'Preparat'}
+function kitFrom(key,name,k){if(!k||typeof k!=='object')return false;const ok=c=>BASEC.includes(c)?c:null,ty=['l','r','q'].includes(k.ty)?k.ty:'l',a=ok(k.a)||'blanc',b=ok(k.b);mkKit(key,name,ty,COL[a].s,ty==='l'||!b?null:COL[b].s);const c=COL[key];if(ok(k.sh))c.sh=COL[k.sh].s;if(ok(k.so))c.so=COL[k.so].s;if(ok(k.num))c.num=COL[k.num].s;return true}
 /* cadascú tria el seu equip */
 const myChoice=()=>({tm:[cfg.t[0].name,cfg.t[0].col],sq:{gk:cfg.sq[0].gk,f:cfg.sq[0].f.slice()}});
 function okChoice(c){if(!c||typeof c!=='object'||!Array.isArray(c.tm)||!c.sq||!Array.isArray(c.sq.f))return null;const f=c.sq.f.map(x=>num(x)|0).filter(x=>x>=0&&x<ROSTER.length);const gk=num(c.sq.gk)|0;
- if(f.length!==2||f[0]===f[1]||gk<0||gk>=GKR.length)return null;return{tm:[clean(c.tm[0])||'Equip',COL[c.tm[1]]?String(c.tm[1]):'blanc'],sq:{gk,f}}}
+ if(f.length!==2||f[0]===f[1]||gk<0||gk>=GKR.length)return null;const ks=c.ks&&typeof c.ks==='object'?{ty:c.ks.ty,a:c.ks.a,b:c.ks.b,sh:c.ks.sh,so:c.ks.so,num:c.ks.num}:null;return{tm:[clean(c.tm[0])||'Equip',ks?'club':COL[c.tm[1]]?String(c.tm[1]):'blanc'],ks,sq:{gk,f}}}
 const bestOf=f=>f.slice().sort((a,b)=>(ROSTER[b].st||1)-(ROSTER[a].st||1));
 function composeTeams(){const sl=NET.slots,ch=i=>i===0?NET.mine:sl[i]&&sl[i].ch,mates={o2:{0:2,1:3},o21:{0:2}}[mode]||{};NET.info=[];
  for(const T of [0,1]){const cap=ch(T);if(!cap)continue;let f=cap.sq.f.slice();
   if(mates[T]!=null){const cp=bestOf(cap.sq.f)[0],mc=ch(mates[T]),mp=mc?(bestOf(mc.sq.f).find(x=>x!==cp)??[0,1,2,3,4,5,6,7].find(x=>x!==cp)):bestOf(cap.sq.f).find(x=>x!==cp);f=[cp,mp];
    NET.info[T]=[cap.tm[0],ROSTER[cp].n];if(sl[mates[T]])NET.info[mates[T]]=[cap.tm[0],ROSTER[mp].n]}else NET.info[T]=[cap.tm[0]];
-  cfg.t[T]={name:cap.tm[0],col:cap.tm[1]};cfg.sq[T]={gk:cap.sq.gk,f}}
+  if(cap.ks){kitFrom('ok'+T,cap.tm[0],cap.ks);cfg.t[T]={name:cap.tm[0],col:'ok'+T,ks:cap.ks}}else cfg.t[T]={name:cap.tm[0],col:cap.tm[1]};cfg.sq[T]={gk:cap.sq.gk,f}}
  if(clashC(cfg.t[1].col,cfg.t[0].col)){const m=String(cfg.t[1].col).match(/^(.+)_([01])$/),o=m&&m[1]+'_'+(1-m[2]);cfg.t[1].col=o&&COL[o]&&!clashC(o,cfg.t[0].col)?o:altCol(cfg.t[1].col,cfg.t[0].col)}
  applySq();applyTeams()}
-function hostStart(){NET.run=true;mode=cfg.mode;composeTeams();startMatch();hostPeers()}
+function hostStart(){NET.run=true;$('lbMine').hidden=true;mode=cfg.mode;composeTeams();startMatch();hostPeers()}
 async function guestJoin(code){if(!NET.room)return;audio();cfg.me=myName();save();code=String(code).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('onMsg').textContent='El codi ha de tenir 4 caràcters.';return}
  $('onMsg').textContent='Connectant…';try{NET.gr=await NET.room.join('hp-'+code,{host:false})}catch(e){$('onMsg').textContent=NET.p2p?"No s'ha trobat cap partida amb aquest codi, o no s'hi ha pogut connectar.":"No s'ha pogut entrar a la partida.";return}$('onMsg').textContent='';
- NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));NET.mine=myChoice();role='guest';NET.code=code;NET.lob=null;NET.lastSnap=null;NET.evSeen=0;NET.lostT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[0,0,0,0,0,0]}).catch(()=>{});
+ NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));lbInitMine();role='guest';NET.code=code;NET.lob=null;NET.lastSnap=null;NET.buf=[];NET.off=null;NET.evSeen=0;NET.lostT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[0,0,0,0,0,0]}).catch(()=>{});
  $('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=code.toUpperCase();$('lbStart').hidden=true;$('lbMsg').textContent="Connectant amb qui ha creat la partida…";$('slots').textContent=''}
 function guestFrame(dt){if(!NET.gr)return;t+=dt;const ps=NET.gr.peers(),me=ps.find(p=>p.isMe&&p.sameTab);if(me)NET.myPeer=me.peer;
  const h=ps.find(p=>!p.sameTab&&p.presence&&p.presence.host===1);
  if(!h){NET.lostT+=dt;if(NET.lostT>4){$('lbMsg').textContent="No es troba qui ha creat la partida. Pot ser que l'hagi tancada.";$('half').hidden=true;$('lobby').hidden=false;$('lbStart').hidden=true}}else NET.lostT=0;
  const lb=h&&h.presence.lob;
  if(lb&&typeof lb==='object'&&lb.v!==JOK_V){const nm=NET.code;leaveNet();$('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=String(nm).toUpperCase();$('lbStart').hidden=true;$('slots').textContent='';$('lbMsg').textContent="El teu rival té una altra versió del JOK. Tanqueu i torneu a obrir el joc tots dos per actualitzar-lo.";state='lobby';return}
- if(lb&&typeof lb==='object'){mode=ONM.includes(lb.m)?lb.m:'o1';if(Array.isArray(lb.t))lb.t.forEach((x,i)=>{if(i<2&&Array.isArray(x)){cfg.t[i]={name:clean(x[0])||(i?'Visitant':'Local'),col:COL[x[1]]?x[1]:cfg.t[i].col}}});
+ if(lb&&typeof lb==='object'){mode=ONM.includes(lb.m)?lb.m:'o1';if(Array.isArray(lb.t))lb.t.forEach((x,i)=>{if(i<2&&Array.isArray(x)){const nm=clean(x[0])||(i?'Visitant':'Local');if(x[2]&&typeof x[2]==='object'&&kitFrom('ok'+i,nm,x[2]))cfg.t[i]={name:nm,col:'ok'+i};else cfg.t[i]={name:nm,col:COL[x[1]]?x[1]:cfg.t[i].col}}});
   if(Array.isArray(lb.nu))lb.nu.forEach((n,i)=>{if(P[i])P[i].num=clamp(num(n,1)|0,1,99)});if(Array.isArray(lb.gi))lb.gi.forEach((n,i)=>{if(P[i])P[i].girl=!!n});if(Array.isArray(lb.sq)){const keep=cfg.sq;cfg.sq=lb.sq;fixSq();if(cfg.sq!==lb.sq)cfg.sq=keep;else applySq()}if(Array.isArray(lb.gk))gkIdx=[clamp(num(lb.gk[0])|0,0,3),clamp(num(lb.gk[1])|0,0,3)];
   const sl=Array.isArray(lb.sl)?lb.sl:[];NET.mySlot=sl.findIndex(s=>Array.isArray(s)&&s[0]===NET.myPeer);applyTeams();
+  $('lbMine').hidden=!!lb.run||!NET.my;
   if(!lb.run){renderSlots(sl,NET.myPeer);$('lbMsg').textContent=NET.mySlot<0?'La partida és plena: la podràs mirar però no jugar.':"Esperant que es comenci el partit…";if(!$('half').hidden)$('half').hidden=true;if($('lobby').hidden&&state!=='menu'){$('lobby').hidden=false}state='lobby'}
   NET.slotNames=sl}
  const s=h&&h.presence.s;
  if(lb&&lb.run&&s&&typeof s==='object'){if(state==='lobby'||state==='menu'){$('lobby').hidden=true;$('menu').hidden=true}
-  if(s!==NET.lastSnap){NET.lastSnap=s;NET.recvT=performance.now();const ph=String(s.ph);kickTeam=num(s.kt)|0;state=['ready','play','goal','replay','set','shot','half','end','faceoff'].includes(ph)?ph:'play';
+  if(s!==NET.lastSnap){NET.lastSnap=s;NET.recvT=performance.now();const ht=num(s.ht);if(ht>0){const B=NET.buf=NET.buf||[];if(!B.length||ht>B[B.length-1].ht){B.push({ht,s});if(B.length>24)B.shift()}const o=NET.recvT-ht;if(NET.off==null||o<NET.off||Math.abs(o-NET.off)>3000)NET.off=o;else NET.off+=(o-NET.off)*.01}const ph=String(s.ph);kickTeam=num(s.kt)|0;state=['ready','play','goal','replay','set','shot','half','end','faceoff'].includes(ph)?ph:'play';
    score=[num(s.sc&&s.sc[0])|0,num(s.sc&&s.sc[1])|0];clock=num(s.cl);half=num(s.h,1);swap=num(s.sw)?1:0;golden=!!s.gd;possTeam=num(s.pt,-1)|0;possT=num(s.pT);excite=num(s.ex);
    banner=Array.isArray(s.bn)?{txt:clean(s.bn[0]).slice(0,24),team:num(s.bn[1],-1)|0,t:1}:null;
    const prevFl=flash;flash=Array.isArray(s.fl)?{team:num(s.fl[0])|0,t:num(s.fl[1]),x2:!!num(s.fl[2])}:null;if(flash&&!prevFl){const T=flash.team,q=pr(dirOf(T)>0?XR:XL,CYW,.5);for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,sp=80+Math.random()*260;parts.push({x:q[0],y:q[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-120,l:1.4,c:Math.random()<.55?COL[TT(T).col].s:'#fff',r:Math.random()*6})}shake=1}
@@ -1157,12 +1198,12 @@ function guestFrame(dt){if(!NET.gr)return;t+=dt;const ps=NET.gr.peers(),me=ps.fi
    NET.ctl=Array.isArray(s.c)?s.c:[];
    if((state==='half'||state==='end')&&$('half').hidden)showHalf();if(!(state==='half'||state==='end')&&!$('half').hidden)$('half').hidden=true;updBoard()}
   const age=Math.min(.12,(performance.now()-NET.recvT)/1000),k=1-Math.exp(-dt*16);
-  if(state==='replay')applyBody(s,1);else{const pred={p:(s.p||[]).map(a=>Array.isArray(a)?[num(a[0])+num(a[2])*age,num(a[1])+num(a[3])*age,...a.slice(2)]:a),b:Array.isArray(s.b)?[num(s.b[0])+num(s.b[3])*age,num(s.b[1])+num(s.b[4])*age,Math.max(0,num(s.b[2])+num(s.b[5])*age-4.9*age*age),...s.b.slice(3)]:s.b};applyBody(pred,k)}
+  if(state==='replay')applyBody(s,1);else if(!window.JOK_NOI&&NET.buf&&NET.buf.length&&NET.off!=null&&num(s.ht)>0)applyBody(interpSnap(performance.now()-NET.off-140),1);else{const pred={p:(s.p||[]).map(a=>Array.isArray(a)?[num(a[0])+num(a[2])*age,num(a[1])+num(a[3])*age,...a.slice(2)]:a),b:Array.isArray(s.b)?[num(s.b[0])+num(s.b[3])*age,num(s.b[1])+num(s.b[4])*age,Math.max(0,num(s.b[2])+num(s.b[5])*age-4.9*age*age),...s.b.slice(3)]:s.b};applyBody(pred,k)}
   let myI=-1;const others=[];for(const c of NET.ctl||[]){if(!Array.isArray(c))continue;const sl=num(c[0],-1)|0,pi=num(c[1],-1)|0;if(!c[2]||!P[pi])continue;if(sl===NET.mySlot)myI=pi;else{const nm=NET.slotNames&&Array.isArray(NET.slotNames[sl])?clean(NET.slotNames[sl][1]):'';others.push([P[pi],nm])}}
   const T=mode==='o1'?NET.mySlot:mode==='o21'?(NET.mySlot===1?1:0):NET.mySlot%2;NET.view={p:myI>=0?P[myI]:null,team:T,fixed:mode==='o2'||(mode==='o21'&&NET.mySlot!==1)?1:null,ch:IN.charging?IN.ch:0,others}}
  if(IN.charging)IN.ch=Math.min(1,IN.ch+dt/.75);
- netT+=dt;if(netT>.033){netT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[R(IN.jx),R(IN.jy),IN.aN,IN.cN,IN.bDown?1:0,IN.bN,IN.dN]}).catch(()=>{})}}
-function leaveNet(){if(NET.keep){cfg.t=NET.keep.t;cfg.sq=NET.keep.sq;NET.keep=null;try{applySq();applyTeams()}catch(e){}}if(NET.gr){NET.gr.leave().catch(()=>{});NET.gr=null}if(NET.room)NET.room.presence({g:null}).catch(()=>{});NET.run=false;role='local';CTL=[];myCtl=null}
+ netT+=dt;if(netT>.033){netT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,rd:NET.rd?1:0,i:[R(IN.jx),R(IN.jy),IN.aN,IN.cN,IN.bDown?1:0,IN.bN,IN.dN]}).catch(()=>{})}}
+function leaveNet(){NET.my=null;NET.rd=false;$('lbMine').hidden=true;if(NET.keep){cfg.t=NET.keep.t;cfg.sq=NET.keep.sq;NET.keep=null;try{applySq();applyTeams()}catch(e){}}if(NET.gr){NET.gr.leave().catch(()=>{});NET.gr=null}if(NET.room)NET.room.presence({g:null}).catch(()=>{});NET.run=false;role='local';CTL=[];myCtl=null}
 
 /* ================= descans / final ================= */
 function showHalf(){const end=state==='end',mine=role==='guest'?(NET.mySlot<0?-1:NET.view.team):(myCtl?myCtl.team:0);let ti='Descans';
@@ -1266,6 +1307,10 @@ const lift=k=>`<g class="lift"><line x1="-11" y1="-58" x2="-10" y2="-104" stroke
  trT.push(setTimeout(()=>el.classList.add('end'),5200))}
 function chWire(){cfg.sub=cfg.sub==='camp'?'camp':'amistos';CAMPTXT=$('campInfo').textContent;
  $('bigm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='hist')return openStory();if(b.dataset.v==='tut')return startTut();if(b.dataset.v==='ajust')return openAjust();if(b.dataset.v==='online')return openCfg(ONM.includes(cfg.mode)?cfg.mode:'o1');openCfg(b.dataset.v)});
+ $('lbEq').addEventListener('change',e=>{if(!NET.my)return;NET.my.src=e.target.value;NET.my.kit=0;lbChanged()});
+ $('lbNm').addEventListener('input',e=>{if(!NET.my)return;NET.my.nm=clean(e.target.value)||'Local';NET.rd=false;NET.mine=lbChoice();const r=$('lbReady');r.setAttribute('aria-pressed','false');r.textContent='Preparat';if(role==='host')hostPeers()});
+ $('lbKit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NET.my)return;NET.my.kit=+b.dataset.k;lbChanged()});
+ $('lbReady').addEventListener('click',()=>{if(!NET.my)return;NET.rd=!NET.rd;lbRender();if(role==='host')hostPeers()});
  $('onm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||NET.run)return;cfg.mode=mode=b.dataset.v;save();onlineUi();menuUi();picks();renderGames()});
  $('mBack').addEventListener('click',showHome);
  seg('subm','sub',false,()=>{$('stMsg').textContent='';menuUi();randRival();picks()});
@@ -1300,8 +1345,8 @@ const maxCat=()=>ST?clamp(ST.max|0,0,3):0,unlF=()=>TIERF.slice(0,maxCat()+1).fla
 const unlAt=(g,i)=>(g?TIERG:TIERF).findIndex(l=>l.includes(i));
 function fixMine(T=0){const q=cfg.sq[T],F=unlF(),G=unlG();if(!G.includes(q.gk))q.gk=G[0];q.f=q.f.filter(i=>F.includes(i));for(const i of F)if(q.f.length<2&&!q.f.includes(i))q.f.push(i);q.f=q.f.slice(0,2)}
 function bestMine(T=0){const q=cfg.sq[T],sc=(c,i,k)=>(c.st||1)*10+(k.findIndex(l=>l.includes(i))),F=unlF().slice().sort((a,b)=>sc(ROSTER[b],b,TIERF)-sc(ROSTER[a],a,TIERF)),G=unlG().slice().sort((a,b)=>sc(GKR[b],b,TIERG)-sc(GKR[a],a,TIERG));q.f=F.slice(0,2);q.gk=G[0];save()}
-function lerpLV(k){k=clamp(k,0,1);const [A,B,u]=k<.5?[LV.easy,LV.normal,k*2]:[LV.normal,LV.hard,(k-.5)*2],o={};for(const x in A)o[x]=lerp(A[x],B[x],u);return o}
-const CATK=[0,.32,.6,.92];
+function lerpLV(k){k=clamp(k,0,1.1);const [A,B,u]=k<.5?[LV.easy,LV.normal,k*2]:[LV.normal,LV.hard,(k-.5)*2],o={};for(const x in A)o[x]=lerp(A[x],B[x],u);return o}
+const CATK=[.1,.44,.75,1];
 function buildClub(){const k=ST?ST.kit:{ty:'l',a:'blanc',b:'negre'},A=(COL[k.a]||COL.blanc).s,B=(COL[k.b]||COL.negre).s;mkKit('club',ST?ST.club.name:'Club',k.ty,A,k.ty==='l'?null:B);
  const c=COL.club;if(k.sh&&COL[k.sh])c.sh=COL[k.sh].s;if(k.so&&COL[k.so])c.so=COL[k.so].s;if(k.num&&COL[k.num])c.num=COL[k.num].s}
 /* temporada */
@@ -1472,7 +1517,7 @@ const I18N={
 "Tutorial":["Tutorial","Tutorial"],"Tutorial completat!":["¡Tutorial completado!","Tutorial complete!"],"Veure la classificació":["Ver la clasificación","View standings"],"Visitant":["Visitante","Away"],"XUTA":["CHUTA","SHOOT"],"hoquei patins":["hockey patines","rink hockey"],
 "8 equips de la Nacional Catalana en dos grups de 4. A la fase de grups es pot empatar (victòria 3 punts, empat 1). Els dos primers de cada grup juguen semifinals creuades (1r A – 2n B i 1r B – 2n A); els tercers, pel 5è lloc, i els quarts, pel 7è. A les eliminatòries, si hi ha empat, gol d'or. Parts de 2 minuts.":["8 equipos de la Nacional Catalana en dos grupos de 4. En la fase de grupos se puede empatar (victoria 3 puntos, empate 1). Los dos primeros de cada grupo juegan semifinales cruzadas (1º A – 2º B y 1º B – 2º A); los terceros, por el 5º puesto, y los cuartos, por el 7º. En las eliminatorias, si hay empate, gol de oro. Partes de 2 minutos.","8 Nacional Catalana teams in two groups of 4. Draws are allowed in the group stage (win 3 points, draw 1). The top two of each group play crossed semi-finals (1st A – 2nd B and 1st B – 2nd A); third-placed teams play for 5th and fourth-placed for 7th. Knockout draws go to golden goal. 2-minute halves."],
 " Tens un campionat a mig: si en comences un de nou, es perdrà.":[" Tienes un campeonato a medias: si empiezas uno nuevo, se perderá."," You have a championship in progress: starting a new one will erase it."],
-"1 · Passades":["1 · Pases","1 · Passing"],"Quatre jugadors, dos a cada equip. La màquina omple els llocs buits. El jugador 1 de cada equip tria l'equip i el porter, i cadascú porta el millor dels dos jugadors que triï.":["Cuatro jugadores, dos por equipo. La máquina llena los huecos. El jugador 1 de cada equipo elige el equipo y el portero, y cada uno lleva el mejor de los dos jugadores que elija.", "Four players, two per team. The computer fills empty spots. Player 1 of each team picks the team and keeper, and each player brings the better of the two players they pick."],"Dos jugadors contra un. El que va sol porta tot el seu equip i canvia de jugador. A l'equip dels dos, el jugador 1 tria l'equip i el porter, i cadascú porta el millor dels dos jugadors que triï.":["Dos jugadores contra uno. El que va solo lleva todo su equipo y cambia de jugador. En el equipo de dos, el jugador 1 elige el equipo y el portero, y cada uno lleva el mejor de los dos jugadores que elija.", "Two players against one. The solo player controls the whole team and switches players. On the team of two, player 1 picks the team and keeper, and each player brings the better of the two players they pick."],"El teu equip":["Tu equipo", "Your team"],"No s'ha trobat cap partida amb aquest codi, o no s'hi ha pogut connectar.":["No se ha encontrado ninguna partida con este código, o no se ha podido conectar.", "No game found with that code, or it couldn't connect."],"No s'ha pogut carregar el mode online.":["No se ha podido cargar el modo online.", "Online mode couldn't be loaded."],"Passa aquest codi als teus amics perquè entrin a la partida.":["Pasa este código a tus amigos para que entren en la partida.", "Share this code with your friends so they can join."],"Un crea la partida i passa el codi de 4 lletres als amics, que l'escriuen a «Codi» i premen «Entra amb codi». Qui crea la partida tria els equips i la durada. Els mòbils es connecten directament: si no connecta, proveu amb dades mòbils.":["Uno crea la partida y pasa el código de 4 letras a los amigos, que lo escriben en «Código» y pulsan «Entrar con código». Quien crea la partida elige los equipos y la duración. Los móviles se conectan directamente: si no conecta, probad con datos móviles.", "One player creates the game and shares the 4-letter code; the others type it in «Code» and press «Join with code». The creator picks the teams and length. Phones connect directly: if it doesn't connect, try mobile data."],"Online":["Online", "Online"],"1 vs 1, 2 vs 2 o 2 vs 1 amb amics":["1 vs 1, 2 vs 2 o 2 vs 1 con amigos", "1 vs 1, 2 vs 2 or 2 vs 1 with friends"],"Cada un porta el seu equip.":["Cada uno lleva su equipo.", "Each player controls a whole team."],"Visitant":["Visitante", "Away"],"2 vs 1 online":["2 vs 1 online", "2 vs 1 online"],"1 vs 1 online":["1 vs 1 online", "1 vs 1 online"],"2 vs 2 online":["2 vs 2 online", "2 vs 2 online"],"Simula el partit":["Simular el partido", "Simulate match"],"Pavelló":["Pabellón", "Arena"],"Palmarès":["Palmarés", "Honours"],"El teu pavelló":["Tu pabellón", "Your arena"],"Ja sou campions de lliga! Pots jugar els partits que queden o simular-los.":["¡Ya sois campeones de liga! Puedes jugar los partidos que quedan o simularlos.", "You've already won the league! Play the remaining matches or simulate them."],"Golejadors de l'equip":["Goleadores del equipo", "Team scorers"],"Assist.":["Asist.", "Assists"],"Aturades":["Paradas", "Saves"],"Resum de la temporada":["Resumen de la temporada", "Season summary"],"Punts":["Puntos", "Points"],"G-E-P":["G-E-P", "W-D-L"],"Màxim golejador":["Máximo goleador", "Top scorer"],"Copa":["Copa", "Cup"],"Campions":["Campeones", "Winners"],"Semifinals":["Semifinales", "Semi-finals"],"Quarts de final":["Cuartos de final", "Quarter-finals"],"No classificats":["No clasificados", "Did not qualify"],"Lligues":["Ligas", "Leagues"],"Copes":["Copas", "Cups"],"Ascensos":["Ascensos", "Promotions"],"Temporada":["Temporada", "Season"],"Encara no has acabat cap temporada.":["Todavía no has terminado ninguna temporada.", "You haven't finished a season yet."],"Terra":["Suelo", "Floor"],"Color de les línies":["Color de las líneas", "Line colour"],"Color de la barana":["Color de la barandilla", "Rail colour"],"Color de les graderies":["Color de las gradas", "Stand colour"],"blau":["azul", "blue"],"parquet clar":["parqué claro", "light parquet"],"parquet fosc":["parqué oscuro", "dark parquet"],"terratzo":["terrazo", "terrazzo"],"gris":["gris", "grey"],"verd":["verde", "green"],"blau fosc":["azul oscuro", "dark blue"],"terratzo fosc":["terrazo oscuro", "dark terrazzo"],"teula":["teja", "terracotta"],"Campions de lliga!":["¡Campeones de liga!", "League champions!"],"Premi: pots personalitzar una part nova del teu pavelló.":["Premio: puedes personalizar una parte nueva de tu pabellón.", "Reward: you can customise a new part of your arena."],"Doblet: lliga i copa!":["¡Doblete: liga y copa!", "Double: league and cup!"],"Tot l'equip surt a la foto amb els dos trofeus.":["Todo el equipo sale en la foto con los dos trofeos.", "The whole team poses with both trophies."],"Ascens!":["¡Ascenso!", "Promotion!"],"El pavelló es fa més gran i desbloqueges jugadors nous.":["El pabellón se hace más grande y desbloqueas jugadores nuevos.", "Your arena grows and you unlock new players."],"Celebra-ho":["Celébralo", "Celebrate"],"CAMPIONS DE LLIGA!":["¡CAMPEONES DE LIGA!", "LEAGUE CHAMPIONS!"],"DOBLET!":["¡DOBLETE!", "DOUBLE!"],"ASCENS!":["¡ASCENSO!", "PROMOTED!"],"6 · Treure de porter":["6 · Saque de portero","6 · Goalkeeper restart"],"El porter té la bola. Amb CANVIA tries el company (el del cercle blanc) i el treus amb PASSA (ras) o ALTA (alta). Fes-ho 3 vegades.":["El portero tiene la bola. Con CAMBIA eliges al compañero (el del círculo blanco) y sacas con PASA (raso) o ALTA (alto). Hazlo 3 veces.","The keeper has the ball. Use SWITCH to pick a teammate (the one with the white circle) and restart with PASS (low) or HIGH (lofted). Do it 3 times."],"Pantalla completa":["Pantalla completa","Full screen"],"2 · Ganxo i gol":["2 · Gancho y gol","2 · Dummy and score"],"3 · Aixeca i pica":["3 · Levanta y pica","3 · Flick & hit"],"4 · Segon pal ras":["4 · Segundo palo raso","4 · Far post, low"],"5 · Segon pal alt":["5 · Segundo palo alto","5 · Far post, high"],
+"1 · Passades":["1 · Pases","1 · Passing"],"Preparat":["Listo", "Ready"],"Preparat ✓":["Listo ✓", "Ready ✓"],"Esperant que tothom premi «Preparat»…":["Esperando a que todos pulsen «Listo»…", "Waiting for everyone to press «Ready»…"],"1a equipació":["1ª equipación", "Home kit"],"2a equipació":["2ª equipación", "Away kit"],"Jugadors · tria'n 2":["Jugadores · elige 2", "Players · pick 2"],"Porter":["Portero", "Goalkeeper"],"Quatre jugadors, dos a cada equip. La màquina omple els llocs buits. El jugador 1 de cada equip tria l'equip i el porter, i cadascú porta el millor dels dos jugadors que triï.":["Cuatro jugadores, dos por equipo. La máquina llena los huecos. El jugador 1 de cada equipo elige el equipo y el portero, y cada uno lleva el mejor de los dos jugadores que elija.", "Four players, two per team. The computer fills empty spots. Player 1 of each team picks the team and keeper, and each player brings the better of the two players they pick."],"Dos jugadors contra un. El que va sol porta tot el seu equip i canvia de jugador. A l'equip dels dos, el jugador 1 tria l'equip i el porter, i cadascú porta el millor dels dos jugadors que triï.":["Dos jugadores contra uno. El que va solo lleva todo su equipo y cambia de jugador. En el equipo de dos, el jugador 1 elige el equipo y el portero, y cada uno lleva el mejor de los dos jugadores que elija.", "Two players against one. The solo player controls the whole team and switches players. On the team of two, player 1 picks the team and keeper, and each player brings the better of the two players they pick."],"El teu equip":["Tu equipo", "Your team"],"No s'ha trobat cap partida amb aquest codi, o no s'hi ha pogut connectar.":["No se ha encontrado ninguna partida con este código, o no se ha podido conectar.", "No game found with that code, or it couldn't connect."],"No s'ha pogut carregar el mode online.":["No se ha podido cargar el modo online.", "Online mode couldn't be loaded."],"Passa aquest codi als teus amics perquè entrin a la partida.":["Pasa este código a tus amigos para que entren en la partida.", "Share this code with your friends so they can join."],"Un crea la partida i passa el codi de 4 lletres als amics, que l'escriuen a «Codi» i premen «Entra amb codi». Qui crea la partida tria els equips i la durada. Els mòbils es connecten directament: si no connecta, proveu amb dades mòbils.":["Uno crea la partida y pasa el código de 4 letras a los amigos, que lo escriben en «Código» y pulsan «Entrar con código». Quien crea la partida elige los equipos y la duración. Los móviles se conectan directamente: si no conecta, probad con datos móviles.", "One player creates the game and shares the 4-letter code; the others type it in «Code» and press «Join with code». The creator picks the teams and length. Phones connect directly: if it doesn't connect, try mobile data."],"Online":["Online", "Online"],"1 vs 1, 2 vs 2 o 2 vs 1 amb amics":["1 vs 1, 2 vs 2 o 2 vs 1 con amigos", "1 vs 1, 2 vs 2 or 2 vs 1 with friends"],"Cada un porta el seu equip.":["Cada uno lleva su equipo.", "Each player controls a whole team."],"Visitant":["Visitante", "Away"],"2 vs 1 online":["2 vs 1 online", "2 vs 1 online"],"1 vs 1 online":["1 vs 1 online", "1 vs 1 online"],"2 vs 2 online":["2 vs 2 online", "2 vs 2 online"],"Simula el partit":["Simular el partido", "Simulate match"],"Pavelló":["Pabellón", "Arena"],"Palmarès":["Palmarés", "Honours"],"El teu pavelló":["Tu pabellón", "Your arena"],"Ja sou campions de lliga! Pots jugar els partits que queden o simular-los.":["¡Ya sois campeones de liga! Puedes jugar los partidos que quedan o simularlos.", "You've already won the league! Play the remaining matches or simulate them."],"Golejadors de l'equip":["Goleadores del equipo", "Team scorers"],"Assist.":["Asist.", "Assists"],"Aturades":["Paradas", "Saves"],"Resum de la temporada":["Resumen de la temporada", "Season summary"],"Punts":["Puntos", "Points"],"G-E-P":["G-E-P", "W-D-L"],"Màxim golejador":["Máximo goleador", "Top scorer"],"Copa":["Copa", "Cup"],"Campions":["Campeones", "Winners"],"Semifinals":["Semifinales", "Semi-finals"],"Quarts de final":["Cuartos de final", "Quarter-finals"],"No classificats":["No clasificados", "Did not qualify"],"Lligues":["Ligas", "Leagues"],"Copes":["Copas", "Cups"],"Ascensos":["Ascensos", "Promotions"],"Temporada":["Temporada", "Season"],"Encara no has acabat cap temporada.":["Todavía no has terminado ninguna temporada.", "You haven't finished a season yet."],"Terra":["Suelo", "Floor"],"Color de les línies":["Color de las líneas", "Line colour"],"Color de la barana":["Color de la barandilla", "Rail colour"],"Color de les graderies":["Color de las gradas", "Stand colour"],"blau":["azul", "blue"],"parquet clar":["parqué claro", "light parquet"],"parquet fosc":["parqué oscuro", "dark parquet"],"terratzo":["terrazo", "terrazzo"],"gris":["gris", "grey"],"verd":["verde", "green"],"blau fosc":["azul oscuro", "dark blue"],"terratzo fosc":["terrazo oscuro", "dark terrazzo"],"teula":["teja", "terracotta"],"Campions de lliga!":["¡Campeones de liga!", "League champions!"],"Premi: pots personalitzar una part nova del teu pavelló.":["Premio: puedes personalizar una parte nueva de tu pabellón.", "Reward: you can customise a new part of your arena."],"Doblet: lliga i copa!":["¡Doblete: liga y copa!", "Double: league and cup!"],"Tot l'equip surt a la foto amb els dos trofeus.":["Todo el equipo sale en la foto con los dos trofeos.", "The whole team poses with both trophies."],"Ascens!":["¡Ascenso!", "Promotion!"],"El pavelló es fa més gran i desbloqueges jugadors nous.":["El pabellón se hace más grande y desbloqueas jugadores nuevos.", "Your arena grows and you unlock new players."],"Celebra-ho":["Celébralo", "Celebrate"],"CAMPIONS DE LLIGA!":["¡CAMPEONES DE LIGA!", "LEAGUE CHAMPIONS!"],"DOBLET!":["¡DOBLETE!", "DOUBLE!"],"ASCENS!":["¡ASCENSO!", "PROMOTED!"],"6 · Treure de porter":["6 · Saque de portero","6 · Goalkeeper restart"],"El porter té la bola. Amb CANVIA tries el company (el del cercle blanc) i el treus amb PASSA (ras) o ALTA (alta). Fes-ho 3 vegades.":["El portero tiene la bola. Con CAMBIA eliges al compañero (el del círculo blanco) y sacas con PASA (raso) o ALTA (alto). Hazlo 3 veces.","The keeper has the ball. Use SWITCH to pick a teammate (the one with the white circle) and restart with PASS (low) or HIGH (lofted). Do it 3 times."],"Pantalla completa":["Pantalla completa","Full screen"],"2 · Ganxo i gol":["2 · Gancho y gol","2 · Dummy and score"],"3 · Aixeca i pica":["3 · Levanta y pica","3 · Flick & hit"],"4 · Segon pal ras":["4 · Segundo palo raso","4 · Far post, low"],"5 · Segon pal alt":["5 · Segundo palo alto","5 · Far post, high"],
 "Passa la bola al teu company amb PASSA. Fes-ho 3 vegades.":["Pasa la bola a tu compañero con PASA. Hazlo 3 veces.","Pass the ball to your teammate with PASS. Do it 3 times."],
 "Acosta't a la porteria, mou-te d'un costat a l'altre perquè el porter es mogui i xuta amb XUTA. Marca 3 gols.":["Acércate a la portería, muévete de un lado a otro para que el portero se mueva y chuta con CHUTA. Marca 3 goles.","Get close to the goal, move side to side so the keeper moves, then shoot with SHOOT. Score 3 goals."],
 "De cara a porteria i a prop, prem ALTA i, molt ràpid, XUTA. Fes-ho 3 vegades.":["De cara a portería y cerca, pulsa ALTA y, muy rápido, CHUTA. Hazlo 3 veces.","Facing the goal and close to it, press HIGH and then, very quickly, SHOOT. Do it 3 times."],
@@ -1540,6 +1585,7 @@ const PATS=[
  [/^(.+) · Lliga i Copa (\w+)$/,(m,li)=>[`${m[1]} · Liga y Copa ${m[2]}`,`${m[1]} · ${m[2]} League & Cup`][li]],
  [/^(.+) · Lliga (.+)$/,(m,li)=>[`${m[1]} · Liga ${m[2]}`,`${m[1]} · ${m[2]} League`][li]],
  [/^(\d+(?:r|n|t|è))$/,(m,li)=>ordT(m[1],li)],
+ [/^(.+) \(el teu club\)$/,(m,li)=>m[1]+[' (tu club)',' (your club)'][li]],
  [/^(.+ Catalana) · (\d+(?:r|n|t|è))$/,(m,li)=>m[1]+' · '+ordT(m[2],li)],
  [/^Estadístiques · (.+)$/,(m,li)=>['Estadísticas · ','Stats · '][li]+m[1]],
  [/^Continua el campionat · (.+)$/,(m,li)=>['Continuar el campeonato · ','Continue championship · '][li]+m[1]],
@@ -1668,7 +1714,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.1';
+var JOK_V='1.2';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
