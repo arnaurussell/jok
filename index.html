@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>JOK</title>
-<meta name="theme-color" content="#14161a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JOK"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14161a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JOK"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -215,6 +215,7 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
       <button data-v="hist"><b>Mode història</b><small>Crea el teu club i puja de Tercera a la Nacional</small></button>
       <div class="row2"><button data-v="tut" class="sm"><b>Tutorial</b></button><button data-v="ajust" class="sm"><b>Ajustos</b></button></div>
     </div>
+    <button class="alt" id="instB" hidden style="min-height:38px;font-size:15px">📲 Instal·la el JOK al mòbil</button>
     <button class="alt" id="contCh" hidden>Continua el campionat</button>
   </div></div>
   <div class="ov" id="menu" hidden><div class="card wide">
@@ -282,6 +283,7 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
     <div class="stb"><button class="alt" id="stKit">Equipació</button><button class="alt" id="stPav">Pavelló</button><button class="alt" id="stPal">Palmarès</button><button class="alt" id="stEsc" hidden>Escut</button></div>
     <input type="file" id="escIn" accept="image/*" hidden>
   </div></div>
+  <div class="ov" id="instOv" hidden><div class="card" style="text-align:center"><h2>Instal·la el JOK</h2><p class="how" id="instTxt"></p><button class="go" id="instOk">D'acord</button></div></div>
   <div class="ov" id="ajust" hidden><div class="card">
     <div class="mhead"><button class="back" id="ajBack" aria-label="Torna a l'inici">‹</button><h2>Ajustos</h2></div>
     <div class="lb">Idioma</div><div class="seg" id="ajLang"><button data-v="ca">Català</button><button data-v="es">Castellano</button><button data-v="en">English</button></div>
@@ -641,7 +643,7 @@ function buildCtl(){
   if(mode==='o1')c=mkCtl(i,null);else if(mode==='o21')c=i===1?mkCtl(1,null):mkCtl(0,P.indexOf(TM[0].f[i===0?0:1]));else{const T=i%2,pi=i<2?0:1;c=mkCtl(T,P.indexOf(TM[T].f[pi]))}
   c.peer=sl[i].peer;c.slot=i;c.name=sl[i].name;CTL.push(c);if(i===0)myCtl=c}if(myCtl){myCtl.la=IN.aN;myCtl.lc=IN.cN;myCtl.lb=IN.bN;myCtl.ld=IN.dN}}
 function mkCtl(team,fixed){return{team,fixed,cur:fixed!=null?P[fixed]:TM[team].f[0],jx:0,jy:0,aN:0,cN:0,bN:0,dN:0,ld:0,bDown:false,la:0,lc:0,lb:0,charging:false,ch:0,peer:null,name:'',lastSw:0,active:true,slot:0}}
-function startMatch(){MST={};if(mode==='cpu'){fixMine();randRival();save()}
+function startMatch(){MST={};jokCount('partit-'+(TUT?'tutorial':STM?'historia':CHM?'campionat':mode));if(mode==='cpu'){fixMine();randRival();save()}
  audio();if(isTouch()&&document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
  swap=0;half=1;score=[0,0];golden=false;clock=120;t=0;parts=[];flash=null;banner=null;rec=[];rep=null;teamFouls=[0,0];stats=newStats();for(const p of P)p.off=0;
  assign();buildCtl();applyTeams();if(TUT)for(const p of TM[1].f){p.off=1e9;benchPos(p)}for(const id of ['menu','lobby','half','pause'])$(id).hidden=true;updBoard();kickFirst=Math.random()<.5?0:1;if(role==='local'){place(kickFirst);state='prestart';$('readyOv').hidden=false}else kickoff(kickFirst)}
@@ -1058,7 +1060,7 @@ function loop(ts){const dt=Math.min(.033,Math.max(0,(ts-last)/1000));last=ts;
 const NET={room:null,gr:null,code:'',slots:[],run:false,host:null,lastSnap:null,recvT:0,view:{p:null,team:0,fixed:null,ch:0,others:[]},evSeen:0,myPeer:'',lob:null,lostT:0,mySlot:-1};
 const clean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').slice(0,14);
 const myName=()=>clean($('me').value.trim())||'Jugador';
-function lobData(){return{m:mode,t:cfg.t.map(x=>[x.name,x.col]),sl:NET.slots.map((s,i)=>s?[s.peer,s.name,NET.info&&NET.info[i]||0]:0),nu:P.map(p=>p.num),gi:P.map(p=>p.girl?1:0),sq:cfg.sq,gk:gkIdx,run:NET.run?1:0,d:cfg.dur}}
+function lobData(){return{v:JOK_V,m:mode,t:cfg.t.map(x=>[x.name,x.col]),sl:NET.slots.map((s,i)=>s?[s.peer,s.name,NET.info&&NET.info[i]||0]:0),nu:P.map(p=>p.num),gi:P.map(p=>p.girl?1:0),sq:cfg.sq,gk:gkIdx,run:NET.run?1:0,d:cfg.dur}}
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 /* ---- online sense Claude: PeerJS (connexió directa entre mòbils, codi de sala) ---- */
 function p2pRoom(){const P2=window.Peer;if(!P2)return null;const opts=Object.assign({debug:0},window.JOK_PEER||{});
@@ -1102,7 +1104,7 @@ async function hostCreate(){if(!NET.room)return;audio();cfg.me=myName();save();f
  NET.slots=new Array({o1:2,o2:4,o21:3}[mode]||2).fill(0);NET.slots[0]={peer:NET.myPeer,name:cfg.me};
  NET.gr.onPeers(()=>hostPeers(),()=>{});hostPeers();$('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=NET.code.toUpperCase();$('lbT').textContent=OTXT[mode]+' online';
  $('lbStart').hidden=false;$('lbMsg').textContent=NET.p2p?'Passa aquest codi als teus amics perquè entrin a la partida.':'Comparteix el codi o digues als teus amics que entrin a la llista de partides.'}
-function hostPeers(){if(!NET.gr)return;const ps=NET.gr.peers(),guests=ps.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.w===1);
+function hostPeers(){if(!NET.gr)return;const ps=NET.gr.peers(),guests=ps.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.w===1&&p.presence.v===JOK_V);
  for(let i=1;i<NET.slots.length;i++){const s=NET.slots[i];if(s&&!guests.find(g=>g.peer===s.peer)){if(NET.run){const c=CTL.find(c=>c.slot===i);if(c)c.active=false}else NET.slots[i]=0}}
  if(!NET.run)for(const g of guests){if(NET.slots.some(s=>s&&s.peer===g.peer))continue;const i=NET.slots.findIndex((s,k)=>k>0&&!s);if(i>0)NET.slots[i]={peer:g.peer,name:clean(g.presence.nm)||'Jugador'}}
  for(const s of NET.slots)if(s&&s.peer!==NET.myPeer){const g=guests.find(x=>x.peer===s.peer);if(g){s.name=clean(g.presence.nm)||s.name;s.ch=okChoice(g.presence.ch)||s.ch}}
@@ -1131,12 +1133,13 @@ function composeTeams(){const sl=NET.slots,ch=i=>i===0?NET.mine:sl[i]&&sl[i].ch,
 function hostStart(){NET.run=true;mode=cfg.mode;composeTeams();startMatch();hostPeers()}
 async function guestJoin(code){if(!NET.room)return;audio();cfg.me=myName();save();code=String(code).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('onMsg').textContent='El codi ha de tenir 4 caràcters.';return}
  $('onMsg').textContent='Connectant…';try{NET.gr=await NET.room.join('hp-'+code,{host:false})}catch(e){$('onMsg').textContent=NET.p2p?"No s'ha trobat cap partida amb aquest codi, o no s'hi ha pogut connectar.":"No s'ha pogut entrar a la partida.";return}$('onMsg').textContent='';
- NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));NET.mine=myChoice();role='guest';NET.code=code;NET.lob=null;NET.lastSnap=null;NET.evSeen=0;NET.lostT=0;NET.gr.presence({w:1,nm:cfg.me,ch:NET.mine,i:[0,0,0,0,0,0]}).catch(()=>{});
+ NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));NET.mine=myChoice();role='guest';NET.code=code;NET.lob=null;NET.lastSnap=null;NET.evSeen=0;NET.lostT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[0,0,0,0,0,0]}).catch(()=>{});
  $('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=code.toUpperCase();$('lbStart').hidden=true;$('lbMsg').textContent="Connectant amb qui ha creat la partida…";$('slots').textContent=''}
 function guestFrame(dt){if(!NET.gr)return;t+=dt;const ps=NET.gr.peers(),me=ps.find(p=>p.isMe&&p.sameTab);if(me)NET.myPeer=me.peer;
  const h=ps.find(p=>!p.sameTab&&p.presence&&p.presence.host===1);
  if(!h){NET.lostT+=dt;if(NET.lostT>4){$('lbMsg').textContent="No es troba qui ha creat la partida. Pot ser que l'hagi tancada.";$('half').hidden=true;$('lobby').hidden=false;$('lbStart').hidden=true}}else NET.lostT=0;
  const lb=h&&h.presence.lob;
+ if(lb&&typeof lb==='object'&&lb.v!==JOK_V){const nm=NET.code;leaveNet();$('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=String(nm).toUpperCase();$('lbStart').hidden=true;$('slots').textContent='';$('lbMsg').textContent="El teu rival té una altra versió del JOK. Tanqueu i torneu a obrir el joc tots dos per actualitzar-lo.";state='lobby';return}
  if(lb&&typeof lb==='object'){mode=ONM.includes(lb.m)?lb.m:'o1';if(Array.isArray(lb.t))lb.t.forEach((x,i)=>{if(i<2&&Array.isArray(x)){cfg.t[i]={name:clean(x[0])||(i?'Visitant':'Local'),col:COL[x[1]]?x[1]:cfg.t[i].col}}});
   if(Array.isArray(lb.nu))lb.nu.forEach((n,i)=>{if(P[i])P[i].num=clamp(num(n,1)|0,1,99)});if(Array.isArray(lb.gi))lb.gi.forEach((n,i)=>{if(P[i])P[i].girl=!!n});if(Array.isArray(lb.sq)){const keep=cfg.sq;cfg.sq=lb.sq;fixSq();if(cfg.sq!==lb.sq)cfg.sq=keep;else applySq()}if(Array.isArray(lb.gk))gkIdx=[clamp(num(lb.gk[0])|0,0,3),clamp(num(lb.gk[1])|0,0,3)];
   const sl=Array.isArray(lb.sl)?lb.sl:[];NET.mySlot=sl.findIndex(s=>Array.isArray(s)&&s[0]===NET.myPeer);applyTeams();
@@ -1158,7 +1161,7 @@ function guestFrame(dt){if(!NET.gr)return;t+=dt;const ps=NET.gr.peers(),me=ps.fi
   let myI=-1;const others=[];for(const c of NET.ctl||[]){if(!Array.isArray(c))continue;const sl=num(c[0],-1)|0,pi=num(c[1],-1)|0;if(!c[2]||!P[pi])continue;if(sl===NET.mySlot)myI=pi;else{const nm=NET.slotNames&&Array.isArray(NET.slotNames[sl])?clean(NET.slotNames[sl][1]):'';others.push([P[pi],nm])}}
   const T=mode==='o1'?NET.mySlot:mode==='o21'?(NET.mySlot===1?1:0):NET.mySlot%2;NET.view={p:myI>=0?P[myI]:null,team:T,fixed:mode==='o2'||(mode==='o21'&&NET.mySlot!==1)?1:null,ch:IN.charging?IN.ch:0,others}}
  if(IN.charging)IN.ch=Math.min(1,IN.ch+dt/.75);
- netT+=dt;if(netT>.033){netT=0;NET.gr.presence({w:1,nm:cfg.me,ch:NET.mine,i:[R(IN.jx),R(IN.jy),IN.aN,IN.cN,IN.bDown?1:0,IN.bN,IN.dN]}).catch(()=>{})}}
+ netT+=dt;if(netT>.033){netT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[R(IN.jx),R(IN.jy),IN.aN,IN.cN,IN.bDown?1:0,IN.bN,IN.dN]}).catch(()=>{})}}
 function leaveNet(){if(NET.keep){cfg.t=NET.keep.t;cfg.sq=NET.keep.sq;NET.keep=null;try{applySq();applyTeams()}catch(e){}}if(NET.gr){NET.gr.leave().catch(()=>{});NET.gr=null}if(NET.room)NET.room.presence({g:null}).catch(()=>{});NET.run=false;role='local';CTL=[];myCtl=null}
 
 /* ================= descans / final ================= */
@@ -1506,7 +1509,7 @@ const I18N={
 "Els 2 primers pugen. ":["Los 2 primeros suben. ","Top 2 are promoted. "],"Els 2 últims baixen.":["Los 2 últimos bajan.","Bottom 2 are relegated."],"A Tercera no baixa ningú.":["En Tercera no baja nadie.","Nobody is relegated from Tercera."],"Si quedes primer, guanyes la Nacional Catalana.":["Si quedas primero, ganas la Nacional Catalana.","Finish first to win the Nacional Catalana."],
 "Quarts 1":["Cuartos 1","Quarter-final 1"],"Quarts 2":["Cuartos 2","Quarter-final 2"],"Quarts 3":["Cuartos 3","Quarter-final 3"],"Quarts 4":["Cuartos 4","Quarter-final 4"],"Guanyador Q1":["Ganador C1","Winner QF1"],"Guanyador Q2":["Ganador C2","Winner QF2"],"Guanyador Q3":["Ganador C3","Winner QF3"],"Guanyador Q4":["Ganador C4","Winner QF4"],"Guanyador S1":["Ganador S1","Winner SF1"],"Guanyador S2":["Ganador S2","Winner SF2"],
 "Guanyador SF1":["Ganador SF1","Winner SF1"],"Guanyador SF2":["Ganador SF2","Winner SF2"],"Perdedor SF1":["Perdedor SF1","Loser SF1"],"Perdedor SF2":["Perdedor SF2","Loser SF2"],"3r i 4t lloc":["3er y 4º puesto","3rd place"],"5è i 6è lloc":["5º y 6º puesto","5th place"],"7è i 8è lloc":["7º y 8º puesto","7th place"],
-"Ajustos":["Ajustes","Settings"],"Idioma":["Idioma","Language"],"So":["Sonido","Sound"],"Sí":["Sí","On"],"No":["No","Off"],"Reinicia el mode història":["Reiniciar el modo historia","Reset story mode"],"Esborra el club, la plantilla, les copes i l'escut.":["Borra el club, la plantilla, las copas y el escudo.","Deletes your club, squad, cups and crest."],"Mode història reiniciat.":["Modo historia reiniciado.","Story mode reset."],"Encara no has començat el mode història.":["Todavía no has empezado el modo historia.","You haven't started story mode yet."],
+"Ajustos":["Ajustes","Settings"],"📲 Instal·la el JOK al mòbil":["📲 Instala JOK en el móvil","📲 Install JOK on your phone"],"Instal·la el JOK":["Instala JOK","Install JOK"],"D'acord":["De acuerdo","OK"],"A l'iPhone, obre el JOK amb Safari, toca el botó Compartir (el quadrat amb la fletxa amunt) i tria «Afegir a la pantalla d'inici».":["En el iPhone, abre JOK con Safari, toca el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».","On iPhone, open JOK in Safari, tap the Share button (the square with the up arrow) and choose «Add to Home Screen»."],"Obre el menú del navegador (els tres punts ⋮) i tria «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».":["Abre el menú del navegador (los tres puntos ⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».","Open the browser menu (the three dots ⋮) and choose «Install app» or «Add to Home screen»."],"El teu rival té una altra versió del JOK. Tanqueu i torneu a obrir el joc tots dos per actualitzar-lo.":["Tu rival tiene otra versión de JOK. Cerrad y volved a abrir el juego los dos para actualizarlo.","Your opponent has a different JOK version. Both of you close and reopen the game to update it."],"Hi ha una versió nova del JOK. S'actualitzarà quan tornis al menú.":["Hay una versión nueva de JOK. Se actualizará cuando vuelvas al menú.","A new JOK version is available. It will update when you go back to the menu."],"Idioma":["Idioma","Language"],"So":["Sonido","Sound"],"Sí":["Sí","On"],"No":["No","Off"],"Reinicia el mode història":["Reiniciar el modo historia","Reset story mode"],"Esborra el club, la plantilla, les copes i l'escut.":["Borra el club, la plantilla, las copas y el escudo.","Deletes your club, squad, cups and crest."],"Mode història reiniciat.":["Modo historia reiniciado.","Story mode reset."],"Encara no has començat el mode història.":["Todavía no has empezado el modo historia.","You haven't started story mode yet."],
 "Idioma, so i reiniciar el mode història":["Idioma, sonido y reiniciar el modo historia","Language, sound and story reset"],"A casa":["En casa","Home"],"A fora":["Fuera","Away"],"Lliga":["Liga","League"],"Equip":["Equipo","Team"],
 "Torna-ho a provar":["Vuelve a intentarlo","Try again"],"Gols en contra":["Goles en contra","Goals against"],"La Capi":["La Capi","Cap"],"El Tanc":["El Tanque","Tank"],"La Llamp":["La Rayo","Bolt"],"La Pintora":["La Pintora","Painter"],"El Professor":["El Profesor","The Prof"],"La Remat":["La Remate","Volley"],"La Rínxols":["La Rizos","Curls"],"La Muralla":["La Muralla","The Wall"],"El Mur":["El Muro","Brick"],"El Gat":["El Gato","The Cat"],"Còpia de seguretat":["Copia de seguridad","Backup"],"Desa la partida":["Guardar partida","Save game"],"Carrega una partida":["Cargar partida","Load game"],"Guarda un fitxer amb tot el progrés per passar-lo a un altre mòbil o a una altra adreça.":["Guarda un archivo con todo el progreso para pasarlo a otro móvil o a otra dirección.","Saves a file with all your progress to move it to another phone or address."],"Partida desada al fitxer JOK-partida.json.":["Partida guardada en el archivo JOK-partida.json.","Game saved to JOK-partida.json."],"Aquest fitxer no és una partida del JOK.":["Este archivo no es una partida de JOK.","This file is not a JOK save."],"Vols carregar aquesta partida? Substituirà el progrés actual.":["¿Quieres cargar esta partida? Sustituirá el progreso actual.","Load this game? It will replace your current progress."],"No s'ha pogut carregar la partida.":["No se ha podido cargar la partida.","The game could not be loaded."],"PJ":["PJ","P"],"G":["G","W"],"E":["E","D"],"P":["P","L"],"GC":["GC","GA"],"Pts":["Pts","Pts"]};
 for(const k of Object.keys(I18N)){const t=k.trim();if(t!==k){I18N[t]=I18N[k].map(x=>x.trim());delete I18N[k]}}
@@ -1663,6 +1666,38 @@ $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;save();$('snd').textCont
 const toMenu=()=>{$('ajust').hidden=true;leaveNet();MTN=null;CHM=null;STM=null;CUSTLV=null;PAV=3;TUT=null;$('tutHud').hidden=true;for(const id of ['pause','half','lobby','readyOv','menu','cup','story','kitEd','tutEnd'])$(id).hidden=true;$('tro').hidden=true;showHome();state='menu';mode=cfg.mode;banner=null;flash=null;for(const p of P)p.off=0;place(0);onlineUi();renderGames()};
 $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',toMenu);
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
+/* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
+/* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
+var JOK_V='1.1';
+/* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
+var JOK_GC='jokhoquei';
+function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
+(function(){
+ const standalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const android=/Android/i.test(navigator.userAgent);
+ try{if(JOK_GC&&location.protocol==='https:'){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+JOK_GC+'.goatcounter.com/count';s.dataset.goatcounterSettings=JSON.stringify({path:standalone()?'/app':'/web'});document.head.appendChild(s)}}catch(e){}
+ let deferred=null;const b=$('instB');
+ const showB=()=>{b.hidden=standalone()||!(deferred||ios||android)};
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showB()});
+ window.addEventListener('appinstalled',()=>{deferred=null;b.hidden=true;jokCount('instal-lat')});
+ b.addEventListener('click',async()=>{if(deferred){const d=deferred;deferred=null;try{await d.prompt();await d.userChoice}catch(e){}showB();return}
+  $('instTxt').textContent=ios?"A l'iPhone, obre el JOK amb Safari, toca el botó Compartir (el quadrat amb la fletxa amunt) i tria «Afegir a la pantalla d'inici».":"Obre el menú del navegador (els tres punts ⋮) i tria «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».";$('instOv').hidden=false});
+ $('instOk').addEventListener('click',()=>{$('instOv').hidden=true});
+ showB();
+ if(!('serviceWorker' in navigator)||!window.isSecureContext)return;
+ let reloading=false,pending=false;
+ const doReload=()=>{if(reloading)return;reloading=true;location.reload()};
+ const atMenu=()=>state==='menu'&&!$('home').hidden;
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(atMenu())doReload();else pending=true});
+ setInterval(()=>{if(pending&&atMenu())doReload()},1000);
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+  const chk=()=>{reg.update().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  setInterval(chk,15*60*1000);
+ }).catch(()=>{})});
+})();
 mode=cfg.mode;onlineUi();initNet();chLoad();chWire();stLoad();escLoad();storyWire();showHome();setLang(LANG);
 assign();place(0);clock=120;updBoard();fit();requestAnimationFrame(loop);
 }
