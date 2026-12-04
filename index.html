@@ -1896,10 +1896,10 @@ $('clock').addEventListener('click',togglePause);$('pz').addEventListener('click
 $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;save();$('snd').textContent='So: '+(cfg.snd?'sí':'no');if(crowdG)crowdG.gain.value=cfg.snd?.05:0;if(cfg.snd)audio()});
 const toMenu=()=>{$('ajust').hidden=true;leaveNet();MTN=null;CHM=null;STM=null;CUSTLV=null;PAV=3;TUT=null;$('tutHud').hidden=true;for(const id of ['pause','half','lobby','readyOv','menu','cup','story','kitEd','tutEnd'])$(id).hidden=true;$('tro').hidden=true;showHome();state='menu';mode=cfg.mode;banner=null;flash=null;for(const p of P)p.off=0;place(0);onlineUi();renderGames()};
 $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',toMenu);
-$('hfGo').addEventListener('click',()=>{if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
+$('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.3';var JOK_BUILD='1.4.2';var JOK_DATE='03/12/2026';
+var JOK_V='1.3';var JOK_BUILD='1.5.1';var JOK_DATE='04/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -1931,6 +1931,639 @@ function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(w
 })();
 mode=cfg.mode;onlineUi();initNet();chLoad();chWire();stLoad();escLoad();storyWire();showHome();setLang(LANG);
 assign();place(0);clock=120;updBoard();fit();requestAnimationFrame(loop);
+/* ================= MODE HISTÒRIA MUNDIAL (v0.1) ================= */
+/* Accés ocult: mantenir premut 5 segons el botó «Mode història». Desat a part (jokWM1): no toca el mode història original. */
+(function(){
+'use strict';
+const WMK='jokWM1',MAPK='jokWMmap';
+const D={"teams":[["es",1,"Barcelona","#1f4fa8","#7b1832","r","#f4f4f1","#1f4fa8","r"],["es",1,"Reus","#d7303b","#1d1d22","r","#f4f4f1","#d7303b","l"],["es",1,"A Coruña","#1f8a4c","#f4f4f1","q","#8e5bd6","#1f8a4c","l"],["es",1,"Igualada","#1f8a4c","#1d1d22","q","#f4f4f1","#1f8a4c","l"],["es",1,"Lleida","#1f4fa8","#f4f4f1","r","#d7303b","#1f4fa8","l"],["es",1,"Calafell","#1f8a4c","#f4f4f1","q","#1d1d22","#1f8a4c","q"],["es",2,"Vic","#7b1832","#86ccff","q","#f4f4f1","#7b1832","l"],["es",2,"Sant Hipòlit de Voltregà","#f4f4f1","#86ccff","q","#f07a1a","#86ccff","q"],["es",2,"Sant Sadurní d'Anoia","#8e5bd6","#7b1832","q","#f4f4f1","#8e5bd6","q"],["es",2,"Caldes de Montbui","#7b1832","#f4f4f1","r","#86ccff","#7b1832","r"],["es",2,"Girona","#1d1d22","#7b1832","q","#f4f4f1","#1d1d22","q"],["es",2,"Alcobendas","#86ccff","#1d1d22","q","#f4f4f1","#86ccff","l"],["es",3,"Lloret de Mar","#1f4fa8","#ffd23f","l","#f4f4f1","#1f4fa8","l"],["es",3,"Mataró","#f07a1a","#f4f4f1","q","#d7303b","#f07a1a","q"],["es",3,"Sant Just Desvern","#7b1832","#f07a1a","l","#f4f4f1","#7b1832","l"],["es",3,"Arenys de Munt","#1f8a4c","#1f4fa8","l","#f4f4f1","#1f8a4c","l"],["es",3,"Palafrugell","#ffd23f","#d7303b","l","#f4f4f1","#ffd23f","l"],["es",3,"Castellar del Vallès","#86ccff","#ffd23f","q","#f4f4f1","#86ccff","q"],["pt",1,"Lisboa","#d7303b","#f4f4f1","l","#1f4fa8","#d7303b","l"],["pt",1,"Porto","#1f4fa8","#f4f4f1","r","#86ccff","#1f4fa8","r"],["pt",1,"Lisboa","#1f8a4c","#f4f4f1","q","#8e5bd6","#1f8a4c","l"],["pt",1,"Barcelos","#1f4fa8","#f4f4f1","q","#8e5bd6","#1f4fa8","q"],["pt",1,"Oliveira de Azeméis","#ffd23f","#d7303b","q","#f4f4f1","#ffd23f","l"],["pt",1,"Valongo","#86ccff","#d7303b","q","#f4f4f1","#86ccff","q"],["pt",2,"São João da Madeira","#d7303b","#86ccff","q","#f4f4f1","#d7303b","q"],["pt",2,"Viana do Castelo","#1d1d22","#8e5bd6","q","#f4f4f1","#1d1d22","l"],["pt",2,"Riba de Ave","#f07a1a","#1f8a4c","q","#f4f4f1","#f07a1a","l"],["pt",2,"Tomar","#d7303b","#1f4fa8","q","#f4f4f1","#d7303b","l"],["pt",2,"Oeiras","#f4f4f1","#f07a1a","q","#1f4fa8","#f07a1a","l"],["pt",2,"Turquel","#ffd23f","#1d1d22","r","#f4f4f1","#ffd23f","r"],["pt",3,"Torres Vedras","#1f4fa8","#f07a1a","q","#f4f4f1","#1f4fa8","q"],["pt",3,"Ponta Delgada","#d7303b","#ffd23f","q","#f4f4f1","#d7303b","l"],["pt",3,"Cascais","#7b1832","#8e5bd6","q","#f4f4f1","#7b1832","l"],["pt",3,"Porto","#1d1d22","#ffd23f","q","#f4f4f1","#1d1d22","q"],["pt",3,"Valença","#f4f4f1","#d7303b","q","#1f8a4c","#d7303b","l"],["pt",3,"Mealhada","#f4f4f1","#1f8a4c","q","#1d1d22","#1f8a4c","q"],["it",1,"Lodi","#ffd23f","#d7303b","r","#f4f4f1","#ffd23f","l"],["it",1,"Forte dei Marmi","#d7303b","#1f4fa8","q","#f4f4f1","#d7303b","q"],["it",1,"Trissino","#d7303b","#86ccff","q","#f4f4f1","#d7303b","l"],["it",1,"Bassano del Grappa","#ffd23f","#d7303b","q","#f4f4f1","#ffd23f","q"],["it",1,"Sarzana","#f4f4f1","#7b1832","q","#1f8a4c","#7b1832","l"],["it",1,"Viareggio","#f4f4f1","#1d1d22","q","#ffd23f","#1d1d22","l"],["it",2,"Novara","#1f8a4c","#86ccff","r","#f4f4f1","#1f8a4c","r"],["it",2,"Follonica","#f07a1a","#1f4fa8","q","#f4f4f1","#f07a1a","l"],["it",2,"Monza","#f07a1a","#1f8a4c","q","#f4f4f1","#f07a1a","q"],["it",2,"Correggio","#1f4fa8","#8e5bd6","q","#f4f4f1","#1f4fa8","l"],["it",2,"Grosseto","#d7303b","#ffd23f","q","#f4f4f1","#d7303b","l"],["it",2,"Valdagno","#86ccff","#8e5bd6","q","#f4f4f1","#86ccff","l"],["it",3,"Breganze","#1d1d22","#1f8a4c","q","#f4f4f1","#1d1d22","q"],["it",3,"Matera","#1d1d22","#d7303b","q","#f4f4f1","#1d1d22","l"],["it",3,"Giovinazzo","#1d1d22","#8e5bd6","r","#f4f4f1","#1d1d22","l"],["it",3,"Montebello Vicentino","#f07a1a","#8e5bd6","r","#f4f4f1","#f07a1a","r"],["it",3,"Vercelli","#ffd23f","#1d1d22","q","#f4f4f1","#ffd23f","q"],["it",3,"Camaiore","#86ccff","#f4f4f1","q","#7b1832","#86ccff","l"],["fr",1,"Saint-Omer","#f4f4f1","#1f8a4c","q","#8e5bd6","#1f8a4c","l"],["fr",1,"Quévert","#7b1832","#ffd23f","q","#f4f4f1","#7b1832","l"],["fr",1,"Mérignac","#1d1d22","#1f8a4c","r","#f4f4f1","#1d1d22","r"],["fr",1,"La Roche-sur-Yon","#d7303b","#1f8a4c","q","#f4f4f1","#d7303b","q"],["fr",1,"Nantes","#7b1832","#1d1d22","q","#f4f4f1","#7b1832","l"],["fr",1,"Ploufragan","#1f4fa8","#1f8a4c","q","#f4f4f1","#1f4fa8","q"],["fr",2,"Coutras","#1d1d22","#f07a1a","q","#f4f4f1","#1d1d22","l"],["fr",2,"Noisy-le-Grand","#ffd23f","#1f8a4c","q","#f4f4f1","#ffd23f","q"],["fr",2,"Dinan","#1d1d22","#ffd23f","q","#f4f4f1","#1d1d22","q"],["fr",2,"Pacé","#f07a1a","#1f4fa8","q","#f4f4f1","#f07a1a","q"],["fr",2,"Lyon","#f4f4f1","#f07a1a","q","#86ccff","#f07a1a","q"],["fr",2,"Saint-Brieuc","#1f8a4c","#1d1d22","q","#f4f4f1","#1f8a4c","q"],["fr",3,"Créteil","#1f4fa8","#d7303b","q","#f4f4f1","#1f4fa8","q"],["fr",3,"Bordeaux","#f4f4f1","#86ccff","q","#1d1d22","#86ccff","q"],["fr",3,"Montpellier","#8e5bd6","#1f8a4c","l","#f4f4f1","#8e5bd6","l"],["fr",3,"Lorient","#7b1832","#8e5bd6","q","#f4f4f1","#7b1832","l"],["fr",3,"Rennes","#f07a1a","#1d1d22","q","#f4f4f1","#f07a1a","l"],["fr",3,"Plonéour-Lanvern","#d7303b","#f07a1a","q","#f4f4f1","#d7303b","l"],["ar",1,"San Juan","#8e5bd6","#86ccff","l","#f4f4f1","#8e5bd6","l"],["ar",1,"Trinidad (San Juan)","#1f4fa8","#1d1d22","q","#f4f4f1","#1f4fa8","l"],["ar",1,"Rivadavia (San Juan)","#ffd23f","#86ccff","q","#f4f4f1","#ffd23f","q"],["ar",1,"San Juan","#f4f4f1","#d7303b","q","#1f8a4c","#d7303b","l"],["ar",1,"Mendoza","#ffd23f","#7b1832","q","#f4f4f1","#ffd23f","q"],["ar",1,"Guaymallén (Mendoza)","#f4f4f1","#7b1832","q","#1d1d22","#7b1832","l"],["ar",2,"Pocito (San Juan)","#f4f4f1","#1d1d22","q","#f07a1a","#1d1d22","q"],["ar",2,"Caucete (San Juan)","#7b1832","#f4f4f1","q","#ffd23f","#7b1832","l"],["ar",2,"Santa Lucía (San Juan)","#f4f4f1","#86ccff","r","#1f8a4c","#86ccff","r"],["ar",2,"San Martín (Mendoza)","#ffd23f","#d7303b","q","#f4f4f1","#ffd23f","q"],["ar",2,"Buenos Aires","#7b1832","#86ccff","r","#f4f4f1","#7b1832","l"],["ar",2,"Maipú (Mendoza)","#86ccff","#d7303b","q","#f4f4f1","#86ccff","q"],["ar",3,"Rawson (San Juan)","#1f8a4c","#1d1d22","q","#f4f4f1","#1f8a4c","l"],["ar",3,"Albardón (San Juan)","#1d1d22","#f4f4f1","q","#ffd23f","#1d1d22","l"],["ar",3,"Chimbas (San Juan)","#1f4fa8","#f4f4f1","r","#ffd23f","#1f4fa8","l"],["ar",3,"Godoy Cruz (Mendoza)","#1d1d22","#86ccff","q","#f4f4f1","#1d1d22","l"],["ar",3,"Luján de Cuyo (Mendoza)","#8e5bd6","#f4f4f1","l","#f07a1a","#8e5bd6","l"],["ar",3,"Córdoba","#d7303b","#1f4fa8","q","#f4f4f1","#d7303b","q"],["ao",1,"Luanda","#ffd23f","#1f4fa8","q","#f4f4f1","#ffd23f","l"],["ao",1,"Luanda","#d7303b","#1d1d22","q","#f4f4f1","#d7303b","l"],["ao",1,"Viana","#f4f4f1","#d7303b","q","#8e5bd6","#d7303b","l"],["ao",1,"Luanda","#f07a1a","#8e5bd6","l","#f4f4f1","#f07a1a","l"],["ao",1,"Luanda","#86ccff","#f4f4f1","l","#1f4fa8","#86ccff","l"],["ao",1,"Benguela","#8e5bd6","#f4f4f1","r","#1f4fa8","#8e5bd6","r"],["ao",2,"Lobito","#d7303b","#8e5bd6","q","#f4f4f1","#d7303b","l"],["ao",2,"Huambo","#1d1d22","#ffd23f","q","#f4f4f1","#1d1d22","q"],["ao",2,"Lubango","#d7303b","#f07a1a","r","#f4f4f1","#d7303b","r"],["ao",2,"Cabinda","#7b1832","#f4f4f1","q","#1d1d22","#7b1832","l"],["ao",2,"Namibe","#7b1832","#f07a1a","q","#f4f4f1","#7b1832","q"],["ao",2,"Malanje","#8e5bd6","#86ccff","q","#f4f4f1","#8e5bd6","l"],["ao",3,"Cuíto","#ffd23f","#1d1d22","q","#f4f4f1","#ffd23f","l"],["ao",3,"Saurimo","#1f8a4c","#f4f4f1","r","#8e5bd6","#1f8a4c","r"],["ao",3,"Uíge","#f4f4f1","#f07a1a","r","#1d1d22","#f07a1a","r"],["ao",3,"Sumbe","#d7303b","#86ccff","r","#f4f4f1","#d7303b","r"],["ao",3,"Soyo","#7b1832","#1f8a4c","q","#f4f4f1","#7b1832","l"],["ao",3,"N'dalatando","#ffd23f","#7b1832","r","#f4f4f1","#ffd23f","l"]],"names":{"es":{"m":["Marc","Pau","Jordi","Arnau","Pol","Oriol","Sergi","Xavi","Albert","Gerard","Àlex","Roger","Joan","David","Carlos","Javier","Pablo","Álvaro","Diego","Sergio","Adrián","Hugo","Rubén","Iván","Martí"],"f":["Laia","Júlia","Marta","Aina","Paula","Clara","Berta","Ona","Nerea","Carla","Mireia","Anna","Lucía","María","Sara","Alba","Irene","Noa","Elena","Claudia","Martina","Judit","Núria","Emma","Bruna"],"s":["Puig","Soler","Ferrer","Vila","Roca","Serra","Font","Pujol","Casals","Bosch","Vidal","Riera","Mas","Prat","García","Martínez","López","Sánchez","Romero","Navarro","Torres","Ruiz","Moreno","Gil","Castro"]},"pt":{"m":["João","Tiago","Rui","Pedro","Gonçalo","Diogo","Rafael","Hélder","Nuno","Bruno","André","Ricardo","Hugo","Vasco","Duarte","Afonso","Miguel","Luís","Fábio","Telmo"],"f":["Inês","Beatriz","Mariana","Leonor","Matilde","Carolina","Rita","Sofia","Joana","Catarina","Francisca","Marta","Ana","Diana","Mafalda","Teresa","Raquel","Filipa","Margarida","Bárbara"],"s":["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues","Martins","Sousa","Fernandes","Gonçalves","Lopes","Marques","Ribeiro","Pinto","Carvalho","Teixeira","Moreira","Azevedo","Barbosa"]},"it":{"m":["Luca","Marco","Matteo","Davide","Andrea","Federico","Riccardo","Alessandro","Giacomo","Simone","Lorenzo","Nicola","Stefano","Filippo","Tommaso","Pietro","Fabio","Mirko","Enrico","Paolo"],"f":["Giulia","Chiara","Sofia","Martina","Alessia","Federica","Francesca","Elisa","Valentina","Sara","Beatrice","Aurora","Giorgia","Ilaria","Camilla","Arianna","Noemi","Matilde","Greta","Elena"],"s":["Rossi","Bianchi","Ferrari","Romano","Colombo","Ricci","Marino","Greco","Bruno","Gallo","Conti","De Luca","Costa","Fontana","Rinaldi","Barbieri","Moretti","Lombardi","Mancini","Pellegrini"]},"fr":{"m":["Lucas","Hugo","Théo","Mathis","Nathan","Julien","Maxime","Antoine","Clément","Romain","Thomas","Kevin","Florian","Yann","Gaël","Loïc","Bastien","Quentin","Adrien","Erwan"],"f":["Léa","Chloé","Manon","Camille","Inès","Jade","Louise","Lucie","Clara","Pauline","Margaux","Juliette","Anaïs","Océane","Romane","Léna","Maëlle","Nolwenn","Gwenaëlle","Élise"],"s":["Martin","Bernard","Dubois","Durand","Leroy","Moreau","Simon","Laurent","Lefebvre","Michel","Le Goff","Le Gall","Guillou","Morvan","Fournier","Girard","Bonnet","Mercier","Blanc","Garnier"]},"ar":{"m":["Matías","Lucas","Facundo","Nicolás","Agustín","Tomás","Franco","Gonzalo","Martín","Lautaro","Ezequiel","Maximiliano","Joaquín","Santiago","Federico","Emiliano","Leandro","Pablo","Ignacio","Rodrigo"],"f":["Sofía","Valentina","Martina","Camila","Lucía","Agustina","Florencia","Micaela","Julieta","Milagros","Rocío","Antonella","Carolina","Belén","Candela","Abril","Pilar","Malena","Josefina","Ludmila"],"s":["González","Rodríguez","Fernández","Gómez","Díaz","Pérez","Sosa","Romero","Álvarez","Ruiz","Benítez","Herrera","Quiroga","Aguilera","Videla","Montaño","Páez","Godoy","Ozán","Navarro"]},"ao":{"m":["Edson","Manuel","Domingos","Adilson","Wilson","Nelson","Paulo","Mauro","Jacinto","Hélder","Osvaldo","Gelson","Felisberto","Valdemar","Agostinho","Bernardo","Lucas","Isaac","Dário","Amândio"],"f":["Ana","Maria","Joana","Esperança","Luísa","Teresa","Nádia","Wanda","Yolanda","Lurdes","Celeste","Graça","Isabel","Vânia","Sónia","Edna","Rosária","Delfina","Albertina","Josefa"],"s":["dos Santos","da Silva","Neto","Kiala","Mbala","Lourenço","Fernandes","Domingos","Manuel","Kassoma","Baptista","Mateus","Cassule","Sebastião","Lukamba","Nzinga","Muanda","Tchiaku","Vunge","Kalunga"]},"ch":{"m":["Luca","Noah","Jonas","Fabian","Nico","Lukas","Yannick","Kevin","Cédric","Loris","Gian","Marco","Sandro","Florian","Joël","Reto","Michael","Sven","Mathieu","Dario"],"f":["Lena","Mia","Laura","Sara","Anna","Lara","Nina","Elena","Noémie","Chloé","Céline","Seraina","Jana","Alessia","Giulia","Selina","Anja","Fabienne","Ladina","Corinne"],"s":["Müller","Meier","Schmid","Keller","Weber","Huber","Schneider","Steiner","Brunner","Gerber","Favre","Rochat","Perret","Bianchi","Rossi","Moser","Baumann","Frei","Zimmermann","Graf"]},"cl":{"m":["Felipe","Cristóbal","Sebastián","Benjamín","Vicente","Matías","Ignacio","Diego","Francisco","Nicolás","Joaquín","Rodrigo","Tomás","Gonzalo","Camilo","Alonso","Bastián","Esteban","Javier","Andrés"],"f":["Javiera","Constanza","Catalina","Francisca","Antonia","Fernanda","Valentina","Isidora","Trinidad","Florencia","Josefa","Camila","Daniela","Macarena","Ignacia","Amanda","Emilia","Agustina","Martina","Sofía"],"s":["González","Muñoz","Rojas","Díaz","Pérez","Soto","Contreras","Silva","Martínez","Sepúlveda","Morales","Rodríguez","López","Fuentes","Hernández","Torres","Araya","Flores","Espinoza","Valenzuela"]}},"city":{"es":{"Barcelona":[41.39,2.17],"Reus":[41.16,1.11],"A Coruña":[43.36,-8.41],"Igualada":[41.58,1.62],"Lleida":[41.62,0.62],"Calafell":[41.2,1.57],"Vic":[41.93,2.25],"Sant Hipòlit de Voltregà":[42.02,2.24],"Sant Sadurní d'Anoia":[41.43,1.79],"Caldes de Montbui":[41.63,2.17],"Girona":[41.98,2.82],"Alcobendas":[40.54,-3.64],"Lloret de Mar":[41.7,2.85],"Mataró":[41.54,2.44],"Sant Just Desvern":[41.38,2.07],"Arenys de Munt":[41.61,2.54],"Palafrugell":[41.92,3.16],"Castellar del Vallès":[41.62,2.09],"Sabadell":[41.55,2.11],"Terrassa":[41.56,2.01],"Manresa":[41.73,1.83],"Tarragona":[41.12,1.25],"Vilanova i la Geltrú":[41.22,1.73],"Granollers":[41.61,2.29],"Badalona":[41.45,2.25],"Sant Cugat del Vallès":[41.47,2.08],"Blanes":[41.67,2.79],"Tordera":[41.7,2.72],"Vilafranca del Penedès":[41.35,1.7],"El Vendrell":[41.22,1.53],"Olot":[42.18,2.49],"Figueres":[42.27,2.96],"Valls":[41.29,1.25],"Mollet del Vallès":[41.54,2.21],"Martorell":[41.47,1.93],"Madrid":[40.42,-3.7],"Oviedo":[43.36,-5.84],"Gijón":[43.54,-5.66],"Alcoi":[38.7,-0.47],"Valladolid":[41.65,-4.72],"Bigues i Riells":[41.68,2.22],"Cerdanyola del Vallès":[41.49,2.14],"Taradell":[41.87,2.29],"Ripoll":[42.2,2.19],"Tona":[41.85,2.23],"Manlleu":[42.0,2.28],"Sant Feliu de Codines":[41.69,2.16],"Palau-solità i Plegamans":[41.58,2.18],"Vilassar de Mar":[41.51,2.39],"Sitges":[41.24,1.81],"Banyoles":[42.12,2.77],"Sant Celoni":[41.69,2.49],"València":[39.47,-0.38],"Bilbao":[43.26,-2.93],"Getxo":[43.36,-3.01],"Santa Cruz de Tenerife":[28.46,-16.25],"Matadepera":[41.6,2.03],"Sentmenat":[41.61,2.14],"Ripollet":[41.5,2.16],"Rubí":[41.49,2.03],"Montcada i Reixac":[41.48,2.19],"Cardedeu":[41.64,2.36],"La Garriga":[41.68,2.28],"Berga":[42.1,1.85],"Solsona":[41.99,1.52],"Tàrrega":[41.65,1.14],"Mollerussa":[41.63,0.89],"Balaguer":[41.79,0.81],"Tortosa":[40.81,0.52],"Amposta":[40.71,0.58],"Cambrils":[41.07,1.06],"Salou":[41.08,1.14]},"pt":{"Lisboa":[38.72,-9.14],"Porto":[41.15,-8.61],"Barcelos":[41.53,-8.62],"Oliveira de Azeméis":[40.84,-8.48],"Valongo":[41.19,-8.5],"São João da Madeira":[40.9,-8.49],"Viana do Castelo":[41.69,-8.83],"Riba de Ave":[41.4,-8.38],"Tomar":[39.6,-8.41],"Oeiras":[38.69,-9.31],"Turquel":[39.47,-8.98],"Torres Vedras":[39.09,-9.26],"Ponta Delgada":[37.74,-25.67],"Cascais":[38.7,-9.42],"Valença":[42.03,-8.64],"Mealhada":[40.38,-8.45],"Braga":[41.55,-8.42],"Coimbra":[40.21,-8.43],"Aveiro":[40.64,-8.65],"Leiria":[39.74,-8.81],"Setúbal":[38.52,-8.89],"Faro":[37.02,-7.93],"Guimarães":[41.44,-8.29],"Paredes":[41.2,-8.33],"Vila Nova de Famalicão":[41.41,-8.52],"Espinho":[41.01,-8.64],"Sintra":[38.8,-9.38],"Póvoa de Varzim":[41.38,-8.76]},"it":{"Lodi":[45.31,9.5],"Forte dei Marmi":[43.96,10.18],"Trissino":[45.56,11.37],"Bassano del Grappa":[45.77,11.73],"Sarzana":[44.11,9.96],"Viareggio":[43.87,10.25],"Novara":[45.45,8.62],"Follonica":[42.92,10.76],"Monza":[45.58,9.27],"Correggio":[44.77,10.78],"Grosseto":[42.76,11.11],"Valdagno":[45.65,11.3],"Breganze":[45.71,11.56],"Matera":[40.67,16.6],"Giovinazzo":[41.19,16.67],"Montebello Vicentino":[45.46,11.38],"Vercelli":[45.32,8.42],"Camaiore":[43.94,10.3],"Milano":[45.46,9.19],"Torino":[45.07,7.69],"Roma":[41.9,12.5],"Firenze":[43.77,11.26],"Vicenza":[45.55,11.55],"Genova":[44.41,8.93],"Bologna":[44.49,11.34],"Napoli":[40.85,14.27],"Bari":[41.12,16.87],"Pisa":[43.72,10.4],"Lucca":[43.84,10.5],"Modena":[44.65,10.93],"Sandrigo":[45.66,11.59],"Castiglione della Pescaia":[42.76,10.88],"Thiene":[45.71,11.48],"Verona":[45.44,10.99]},"fr":{"Saint-Omer":[50.75,2.25],"Quévert":[48.46,-2.09],"Mérignac":[44.84,-0.65],"La Roche-sur-Yon":[46.67,-1.43],"Nantes":[47.22,-1.55],"Ploufragan":[48.49,-2.79],"Coutras":[45.04,-0.13],"Noisy-le-Grand":[48.85,2.55],"Dinan":[48.45,-2.05],"Pacé":[48.15,-1.77],"Lyon":[45.76,4.84],"Saint-Brieuc":[48.51,-2.76],"Créteil":[48.79,2.46],"Bordeaux":[44.84,-0.58],"Montpellier":[43.61,3.88],"Lorient":[47.75,-3.37],"Rennes":[48.11,-1.68],"Plonéour-Lanvern":[47.9,-4.28],"Paris":[48.86,2.35],"Marseille":[43.3,5.37],"Toulouse":[43.6,1.44],"Lille":[50.63,3.06],"Brest":[48.39,-4.49],"Vannes":[47.66,-2.76],"Quimper":[48.0,-4.1],"Angers":[47.47,-0.55],"Le Mans":[48.0,0.2],"Perpignan":[42.7,2.9],"Villejuif":[48.79,2.36],"Guingamp":[48.56,-3.15]},"ar":{"San Juan":[-31.54,-68.54],"Trinidad (San Juan)":[-31.55,-68.53],"Rivadavia (San Juan)":[-31.53,-68.6],"Mendoza":[-32.89,-68.84],"Guaymallén (Mendoza)":[-32.9,-68.79],"Pocito (San Juan)":[-31.68,-68.58],"Caucete (San Juan)":[-31.65,-68.28],"Santa Lucía (San Juan)":[-31.54,-68.49],"San Martín (Mendoza)":[-33.08,-68.47],"Buenos Aires":[-34.6,-58.38],"Maipú (Mendoza)":[-32.98,-68.79],"Rawson (San Juan)":[-31.58,-68.53],"Albardón (San Juan)":[-31.44,-68.53],"Chimbas (San Juan)":[-31.49,-68.53],"Godoy Cruz (Mendoza)":[-32.93,-68.84],"Luján de Cuyo (Mendoza)":[-33.04,-68.88],"Córdoba":[-31.42,-64.18],"Rosario":[-32.95,-60.65],"Mar del Plata":[-38.0,-57.56],"La Plata":[-34.92,-57.95],"San Luis":[-33.3,-66.34],"Neuquén":[-38.95,-68.06],"San Miguel de Tucumán":[-26.81,-65.22]},"ao":{"Luanda":[-8.84,13.29],"Viana":[-8.9,13.37],"Benguela":[-12.58,13.41],"Lobito":[-12.36,13.54],"Huambo":[-12.78,15.74],"Lubango":[-14.92,13.49],"Cabinda":[-5.55,12.2],"Namibe":[-15.2,12.15],"Malanje":[-9.54,16.34],"Cuíto":[-12.38,16.93],"Saurimo":[-9.66,20.39],"Uíge":[-7.61,15.06],"Sumbe":[-11.21,13.84],"Soyo":[-6.13,12.37],"N'dalatando":[-9.3,14.91],"Caxito":[-8.58,13.66],"Menongue":[-14.66,17.69]},"ch":{"Montreux":[46.43,6.91],"Genève":[46.2,6.14],"Lausanne":[46.52,6.63]},"cl":{"Santiago":[-33.45,-70.67],"Valparaíso":[-33.05,-71.62]}}};
+const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W=null; /* estat desat */
+/* ---------- països ---------- */
+const CT={
+ es:{n:'Espanya',eu:1,cap:'Madrid',fl:'linear-gradient(#c60b1e 25%,#ffc400 25% 75%,#c60b1e 75%)',lg:['OK Lliga','OK Lliga Plata','OK Lliga Bronze'],cup:'Copa del Rei',np:"La Gaseta de l'Hoquei",kit:['#c60b1e','#ffc400']},
+ pt:{n:'Portugal',eu:1,cap:'Lisboa',fl:'linear-gradient(90deg,#046a38 40%,#da291c 40%)',lg:['I Divisão','II Divisão','III Divisão'],cup:'Taça de Portugal',np:'O Jornal do Hóquei',kit:['#da291c','#046a38']},
+ it:{n:'Itàlia',eu:1,cap:'Roma',fl:'linear-gradient(90deg,#009246 33%,#fff 33% 66%,#ce2b37 66%)',lg:['Serie A1','Serie A2','Serie B'],cup:'Coppa Italia',np:"La Gazzetta dell'Hockey",kit:['#1f5fbf','#ffffff']},
+ fr:{n:'França',eu:1,cap:'Paris',fl:'linear-gradient(90deg,#0055a4 33%,#fff 33% 66%,#ef4135 66%)',lg:['N1 Elite','Nationale 2','Nationale 3'],cup:'Coupe de France',np:"L'Écho du Rink",kit:['#0055a4','#ffffff']},
+ ar:{n:'Argentina',eu:0,cap:'Buenos Aires',fl:'linear-gradient(#74acdf 33%,#fff 33% 66%,#74acdf 66%)',lg:['Superliga Argentina','Copa Nacional','Torneig provincial'],cup:'Copa Argentina',np:'El Diario del Patín',kit:['#74acdf','#ffffff']},
+ ao:{n:'Angola',eu:0,cap:'Luanda',fl:'linear-gradient(#cc092f 50%,#000 50%)',lg:['Campionat Nacional','Segona Divisió','Divisió Provincial'],cup:"Taça de Angola",np:'Jornal do Hóquei',kit:['#cc092f','#111111']},
+ ch:{n:'Suïssa',eu:1,cap:'Montreux',fl:'linear-gradient(#d52b1e,#d52b1e)',kit:['#d52b1e','#ffffff']},
+ cl:{n:'Xile',eu:0,cap:'Santiago',fl:'linear-gradient(#fff 50%,#d52b1e 50%)',kit:['#d52b1e','#0039a6']}
+};
+const PLAY=['es','pt','it','fr','ar','ao'],NATS=['es','pt','it','fr','ar','ao','ch','cl'];
+const FOR={es:['ar','pt','it','fr'],pt:['ao','ar','es','it'],it:['ar','es','pt','ch'],fr:['es','pt','ar','ch'],ar:['es','it','cl'],ao:['pt','ar']};
+const SUFX={M:'',F:' femenina',X:' mixta'};
+const lgName=(c,dv)=>CT[c].lg[dv-1]+SUFX[W?W.comp:'M'];
+const cupName=(c,dv)=>(dv===1?CT[c].cup:'Copa '+CT[c].lg[dv-1])+SUFX[W?W.comp:'M'];
+const CHN=()=>'Champions'+(W.comp==='F'?' femenina':W.comp==='X'?' mixta':'');
+const MWN=y=>'Mundial'+(W.comp==='F'?' femení':W.comp==='X'?' mixt':'')+' '+y;
+const coord=(c,city)=>(D.city[c]&&D.city[c][city])||[0,0];
+/* ---------- persones ---------- */
+const SK=['#f1d3b3','#e0b48a','#c68642','#8d5524','#5a3418'],HRC=['#141414','#3b2a1a','#6b4428','#d8b25a','#a0522d'];
+const HS={0:['short','buzz','curly'],1:['pony','braids','bun']},HSN={short:'Curt',buzz:'Rapat',curly:'Arrissat',pony:'Cua',braids:'Trena',bun:'Monyo'};
+const ABK2=['pass','hold','spr','one','off','vol','drib','steal'];
+const ABT={pass:['Passada','Passades més ràpides i precises.'],hold:['Protegir la bola','Als rivals els costa més robar-li la bola.'],spr:['Arrencada','Més velocitat a les primeres passes.'],one:['Rematada de primeres','Remata millor sense controlar la bola.'],off:['Desmarcatge','Es mou millor per rebre lliure de marca.'],vol:['Rematada aèria','Remata millor les boles altes.'],drib:['Driblatge','Supera rivals amb més facilitat.'],steal:['Robar la bola','Recupera més boles dels rivals.'],gkspd:['Porter · col·locació','Sempre ben col·locat sota pals.'],dive:['Porter · estirada','Arriba on els altres no arriben.']};
+function wpick(ws){let s=0;for(const w of ws)s+=w;let r=R()*s;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return i}return ws.length-1}
+function newPid(){W.nid=(W.nid||0)+1;return 'p'+W.nid}
+function mkPerson(nat,g,st,age,gk){const N=D.names[nat];const skW=nat==='ao'?[.02,.05,.13,.4,.4]:nat==='ar'||nat==='cl'?[.25,.35,.3,.07,.03]:[.38,.35,.2,.05,.02];
+ const sk=SK[wpick(skW)],hr=nat==='ao'?'#141414':pick(HRC),p={id:newPid(),n:pick(g?N.f:N.m)+' '+pick(N.s),g,nat,sk,hr,hs:pick(HS[g]),num:0,k:gk?pick(['gkspd','dive']):pick(ABK2),st:cl(st,1,5),age,gk:gk?1:0,pj:0,gl:0,as:0};W.P[p.id]=p;return p}
+function gOf(){return W.comp==='M'?0:W.comp==='F'?1:(R()<.5?0:1)}
+function natFor(c){return R()<.8?c:pick(FOR[c])}
+const DST={3:[1,2],2:[2,3],1:[4,4]};
+function starFor(dv){const [a,b]=DST[dv];let s=ri(a,b);if(dv===2&&R()<.12)s=4;if(dv===1&&R()<.25)s=5;return s}
+const SQN={3:[1,3],2:[1,4],1:[2,6]};
+function fillSquad(t){const [ng,nf]=SQN[t.div];
+ while(t.gk.length<ng){const p=mkPerson(natFor(t.c),gOf(),starFor(t.div),ri(19,30),1);t.gk.push(p.id)}
+ while(t.f.length<nf){const p=mkPerson(natFor(t.c),gOf(),starFor(t.div),ri(17,31),0);t.f.push(p.id)}
+ if(W.comp==='X'){/* meitat i meitat aproximat */const fs=t.f.map(i=>W.P[i]).filter(p=>!p.me);const girls=fs.filter(p=>p.g).length,want=Math.round(fs.length/2);if(Math.abs(girls-want)>1){for(const p of fs){if(Math.abs(fs.filter(q=>q.g).length-want)<=1)break;if((girls<want&&!p.g)||(girls>want&&p.g)){p.g=1-p.g;p.hs=pick(HS[p.g]);const N=D.names[p.nat];p.n=pick(p.g?N.f:N.m)+' '+p.n.split(' ').slice(1).join(' ')}}}}
+ numSquad(t)}
+function numSquad(t){const used=new Set();const ids=[...t.gk,...t.f];for(const id of ids){const p=W.P[id];if(p.me){used.add(p.num)}}for(const id of t.gk){const p=W.P[id];if(p.me)continue;let n=p.num;if(!n||used.has(n)){n=[1,13,25,30].find(x=>!used.has(x))||ri(31,99)}p.num=n;used.add(n)}
+ for(const id of t.f){const p=W.P[id];if(p.me)continue;let n=p.num;if(!n||used.has(n)||n===1){n=[2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,20,21,22,23,24].find(x=>!used.has(x))||ri(26,99)}p.num=n;used.add(n)}}
+function trimSquad(t){const [ng,nf]=SQN[t.div];const srt=a=>a.sort((x,y)=>W.P[y].st-W.P[x].st);srt(t.gk);while(t.gk.length>ng){const id=t.gk.pop();delete W.P[id]}
+ const f=t.f.filter(i=>!W.P[i].me),me=t.f.filter(i=>W.P[i].me);srt(f);while(f.length+me.length>nf){const id=f.pop();delete W.P[id]}t.f=[...me,...f]}
+/* noms de club inventats */
+const PAT={es:['CH {c}','CP {c}','HC {c}','Patí {c}','Hoquei {c}','{c} HC'],pt:['HC {c}','AD {c}','SC {c}','{c} HC','GD {c}','CD {c}'],it:['Hockey {c}','HC {c}','AS {c}','Pattinaggio {c}','Rotellistica {c}','{c} Hockey'],fr:['RH {c}','US {c}','AL {c}','Rink {c}','SCRA {c}','{c} RH'],ar:['Club {c}','Atlético {c}','Social {c}','Unión {c}','Sportivo {c}','Patín {c}'],ao:['Desportivo {c}','Atlético de {c}','Inter {c}','Progresso {c}','Académica {c}','Estrela {c}']};
+function clubName(c,city,used){const base=city.replace(/ \(.*\)$/,'');for(const p of shuf(PAT[c])){const n=p.replace('{c}',base);if(!used.has(n)){used.add(n);return n}}const n=base+' '+ri(2,9);used.add(n);return n}
+const shortN=n=>{if(n.length<=14)return n;const STOP=/^(hc|ch|cp|cd|cf|sl|sc|ud|ad|ac|as|us|gs|ca|ra|hcp|club|clube|hoquei|hockey|patí|patin|patins|hóquei|roller|associação|associação|grupo|sporting|asd|scra|ra)$/i;let w=n.split(' ');while(w.length>1&&(STOP.test(w[0])||/^(de|del|da|do|di|des|du)$/i.test(w[0])))w.shift();let out=w.join(' ');if(out.length<=14)return out;let acc=[];for(const x of w){if((acc.concat(x).join(' ')).length>14)break;acc.push(x)}while(acc.length>1&&/^(de|del|d'|la|el|da|do|di|des|du)$/i.test(acc[acc.length-1]))acc.pop();const r=acc.join(' ');return(r.length>=5?r:w.slice().sort((a,b)=>b.length-a.length)[0]).slice(0,14)};
+/* ---------- món ---------- */
+function buildWorld(){W.P={};W.T={};const used=new Set();let i=0;
+ for(const [c,dv,city,a1,a2,t1,b1,b2,t2] of D.teams){const id='t'+(i++);W.T[id]={id,c,div:dv,city,nm:clubName(c,city,used),k1:{a:a1,b:a2,ty:t1},k2:{a:b1,b:b2,ty:t2},gk:[],f:[]}}
+ /* el club propi substitueix el més fluix de la divisió 3 del seu país (o el de la mateixa ciutat) */
+ const own=Object.values(W.T).filter(t=>t.c===W.nat&&t.div===3);let rep=own.find(t=>t.city===W.club.city)||own[own.length-1];
+ const H={id:'H',c:W.nat,div:3,city:W.club.city,nm:W.club.name,k1:{a:W.club.a,b:W.club.b,ty:W.club.ty},k2:awayKit(W.club.a,W.club.b),gk:[],f:[],home:1,crest:W.club.crest};delete W.T[rep.id];W.T.H=H;
+ for(const t of Object.values(W.T)){fillSquad(t)}
+ /* jugador propi */
+ const me=W.me;me.id='me';me.me=1;me.gk=0;me.age=16;me.st=1;me.k=me.ks[0]||'drib';me.pj=0;me.gl=0;me.as=0;W.P.me=me;
+ H.f.pop();const rm=H.f.pop();if(rm)delete W.P[rm];H.f.unshift('me');fillSquad(H);
+ ensureSel();W.cur='H'}
+function awayKit(a,b){const lt=lum(a)>.6;return lt?{a:pick(['#1d1d22','#1f4fa8','#d7303b']),b:a,ty:'l'}:{a:'#f4f4f1',b:a,ty:'l'}}
+function lum(h){const v=parseInt(String(h).slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255}
+function cdist(a,b){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))}
+function str(t){const ps=[...t.gk.slice(0,1),...t.f].map(i=>W.P[i]).filter(Boolean);if(!ps.length)return 1;const s=ps.map(p=>p.st).sort((a,b)=>b-a);const top=s.slice(0,4);return top.reduce((a,b)=>a+b,0)/top.length}
+/* seleccions: sempre prou 5 estrelles per nacionalitat */
+function natPool(nat){return Object.values(W.P).filter(p=>p.nat===nat&&(W.comp!=='M'||!p.g)&&(W.comp!=='F'||p.g))}
+function ensureSel(){W.free=W.free||[];for(const n of NATS){let ps=natPool(n);const g5=ps.filter(p=>p.gk&&p.st>=5),f5=ps.filter(p=>!p.gk&&p.st>=5&&!p.me);
+ const gc=ps.filter(p=>p.gk&&p.st===4).sort((a,b)=>a.age-b.age),fc=ps.filter(p=>!p.gk&&p.st===4&&!p.me).sort((a,b)=>a.age-b.age);
+ while(g5.length<2&&gc.length){const p=gc.shift();p.st=5;g5.push(p)}while(f5.length<6&&fc.length){const p=fc.shift();p.st=5;f5.push(p)}
+ while(g5.length<2){const p=mkPerson(n,gOf(),5,ri(22,30),1);W.free.push(p.id);g5.push(p)}while(f5.length<6){const p=mkPerson(n,gOf(),5,ri(21,30),0);W.free.push(p.id);f5.push(p)}}}
+function selSquad(nat){const ps=natPool(nat).filter(p=>p.age<40);const g=ps.filter(p=>p.gk).sort((a,b)=>b.st-a.st||a.age-b.age).slice(0,2),f=ps.filter(p=>!p.gk&&!p.me).sort((a,b)=>b.st-a.st||a.age-b.age);
+ let fs=f.slice(0,6);if(nat===W.nat&&W.mwIn){fs=['me',...f.slice(0,5).map(p=>p.id)];return{gk:g.map(p=>p.id),f:fs}}return{gk:g.map(p=>p.id),f:fs.map(p=>p.id)}}
+
+/* ---------- dates ---------- */
+const MES=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'],DIA=['Diumenge','Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte'];
+function satNear(y,m,d){const t=new Date(Date.UTC(y,m-1,d));const wd=t.getUTCDay();let df=6-wd;if(df>3)df-=7;t.setUTCDate(t.getUTCDate()+df);return t}
+function ds(t){return t.toISOString().slice(0,10)}
+function dd(s){return new Date(s+'T00:00:00Z')}
+function fdate(s,long){const t=dd(s);const de=/^[aeiouàèéíòóú]/i.test(MES[t.getUTCMonth()])?"d'":'de ';return (long?DIA[t.getUTCDay()]+' ':'')+t.getUTCDate()+' '+de+MES[t.getUTCMonth()]+' de '+t.getUTCFullYear()}
+const SLOTS=[['F1',8,22,0],['F2',8,29,0],['F3',9,5,0],['L1',10,3,0],['CH1',10,17,0],['L2',10,31,0],['L3',11,14,0],['CH2',11,28,0],['L4',12,12,0],['L5',1,9,1],['CH3',1,23,1],['CQ',2,6,1],['L6',2,20,1],['L7',3,6,1],['CS',3,13,1],['L8',3,20,1],['L9',4,3,1],['CF',4,10,1],['L10',4,24,1],['F4S',5,8,1],['F4F',5,8,1,1],['PS1',5,22,1],['PS2',5,22,1,3],['PS3',5,29,1],['PF1',6,5,1],['PF2',6,5,1,3],['PF3',6,12,1],['END',6,13,1]];
+function slotDate(y,s){const [k,m,d,yo,plus]=s;const t=satNear(y+yo,m,d);if(plus)t.setUTCDate(t.getUTCDate()+plus);return ds(t)}
+const isSim=k=>/^F\d$/.test(k)||/^L[1-8]$/.test(k)||k==='MWA';
+const LBL=k=>/^F\d$/.test(k)?'Amistós de pretemporada':/^L\d+$/.test(k)?'Partit de lliga · Jornada '+k.slice(1):k==='CQ'?'Copa · quarts de final':k==='CS'?'Copa · semifinal':k==='CF'?'Final de copa':/^CH\d$/.test(k)?CHN()+' · grups · partit '+k.slice(2):k==='F4S'?CHN()+' · Final Four · semifinal':k==='F4F'?CHN()+' · final':/^PS\d$/.test(k)?'Playoff · semifinal · partit '+k.slice(2):/^PF\d$/.test(k)?'Final del playoff · partit '+k.slice(2):k==='MWA'?'Amistós previ al mundial':/^MW\d$/.test(k)?'Mundial · grups · partit '+k.slice(2):k==='MWS'?'Mundial · semifinal':k==='MWF'?'Final del mundial':'';
+/* ---------- simulació ---------- */
+function pois(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1}
+function sqStr(sq){const ps=[...sq.gk.slice(0,1),...sq.f].map(i=>W.P[i]).filter(Boolean);const s=ps.map(p=>p.me?p.st+1.3:p.st).sort((a,b)=>b-a).slice(0,4);return s.reduce((a,b)=>a+b,0)/Math.max(1,s.length)}
+function scorerOf(sq){const fs=sq.f.map(i=>W.P[i]).filter(Boolean);const ws=fs.map(p=>p.st*p.st+(p.k==='one'||p.k==='vol'?3:0));return fs[wpick(ws)]}
+function simGoals(sqA,sqB,home,noDraw){const a=sqStr(sqA),b=sqStr(sqB);const r=Math.pow(a/b,1.25);let la=1.9*r*(home===0?1.12:home===1?.9:1),lb=1.9/r*(home===1?1.12:home===0?.9:1);
+ let ga=Math.min(9,pois(la)),gb=Math.min(9,pois(lb)),gold=false;const goals=[];
+ const add=(T,sq,min)=>{const sc=scorerOf(sq),fs=sq.f.filter(i=>i!==sc.id);const as=R()<.6&&fs.length?fs[Math.floor(R()*fs.length)]:null;goals.push({T,min,sc:sc.id,as})};
+ for(let i=0;i<ga;i++)add(0,sqA,ri(1,50));for(let i=0;i<gb;i++)add(1,sqB,ri(1,50));
+ if(noDraw&&ga===gb){gold=true;const T=R()<a/(a+b)?0:1;add(T,T?sqB:sqA,ri(51,55));if(T)gb++;else ga++}
+ goals.sort((x,y)=>x.min-y.min);return{ga,gb,gold,goals}}
+const tsq=id=>{if(id&&id.startsWith('N:'))return W.mw.sq[id.slice(2)];const t=W.T[id];return t?{gk:t.gk,f:t.f}:{gk:[],f:[]}};
+function simM(a,b,home,noDraw){return simGoals(tsq(a),tsq(b),home,noDraw)}
+/* ---------- temporada ---------- */
+function rr(ids){const n=ids.length,a=ids.slice(),rounds=[];for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];m.push(r%2?[y,x]:[x,y])}rounds.push(m);a.splice(1,0,a.pop())}return[...rounds,...rounds.map(m=>m.map(([x,y])=>[y,x]))]}
+function leagueOf(c,dv){return Object.values(W.T).filter(t=>t.c===c&&t.div===dv).map(t=>t.id)}
+function newSeason(){const me=W.T[W.cur];const y=W.y,c=me.c,dv=me.div;const lg=shuf(leagueOf(c,dv));
+ const S={y,c,dv,lg,fx:rr(lg),res:{},cup:{},po:{},ch:{in:false},i:0,tl:[],mpj:0,news0:W.news.length};
+ for(const s of SLOTS){if(s[0]==='END'||/^L/.test(s[0])||/^F\d$/.test(s[0])||/^C[QSF]$/.test(s[0]))S.tl.push({k:s[0],d:slotDate(y,s)});else if(/^CH|^F4/.test(s[0])&&W.chNext)S.tl.push({k:s[0],d:slotDate(y,s)});else if(/^P[SF]/.test(s[0])&&dv===1)S.tl.push({k:s[0],d:slotDate(y,s)})}
+ S.tl.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ /* amistosos: més fluix, del mateix nivell i més fort, de la mateixa zona */
+ const near=(f)=>Object.values(W.T).filter(t=>t.c===c&&t.id!==W.cur&&f(t)).sort((a,b)=>km(coord(c,me.city),coord(c,a.city))-km(coord(c,me.city),coord(c,b.city)));
+ const s0=str(me);const weak=near(t=>t.div>dv)[0]||near(t=>t.div===dv&&str(t)<=s0)[0]||near(()=>1)[0],same=near(t=>t.div===dv&&t.id!==(weak&&weak.id))[0]||near(()=>1)[1],strong=near(t=>t.div<dv)[0]||near(t=>t.div===dv&&str(t)>=s0&&t.id!==(same&&same.id))[0]||near(()=>1)[2];
+ S.fr=[weak.id,same.id,strong.id];S.frT=['un equip més fluix','un equip del teu nivell','un equip més fort'];
+ if(W.chNext){S.ch=W.chNext;S.ch.in=true;W.chNext=null}
+ W.S=S;W.next=null;if(me.div===1&&W.me.age>=40&&W.me.st>4)W.me.st=4}
+function km(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
+function table(S,upTo){const T={};for(const id of S.lg)T[id]={id,pj:0,w:0,d:0,l:0,gf:0,gc:0,pt:0};for(let r=1;r<=(upTo||10);r++){const rs=S.res['L'+r];if(!rs)continue;for(const m of rs){const A=T[m.h],B=T[m.a];A.pj++;B.pj++;A.gf+=m.gh;A.gc+=m.ga;B.gf+=m.ga;B.gc+=m.gh;if(m.gh>m.ga){A.w++;A.pt+=3;B.l++}else if(m.gh<m.ga){B.w++;B.pt+=3;A.l++}else{A.d++;B.d++;A.pt++;B.pt++}}}
+ return Object.values(T).sort((a,b)=>b.pt-a.pt||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||(str(W.T[b.id])-str(W.T[a.id])))}
+const winOf=m=>m?(m.ga>m.gb?m.a:m.b):null;
+/* avança fins al proper partit propi o pantalla */
+function advance(){const S=W.S;for(let guard=0;guard<80;guard++){if(W.next)return;const sl=S.tl[S.i];if(!sl)return;const k=sl.k,me=W.cur;
+ if(/^F\d$/.test(k)){if(S.res[k]){S.i++;continue}const n=+k[1]-1;W.next={k,d:sl.d,a:me,b:S.fr[n],home:n!==2?0:1,note:S.frT[n],draw:1};return}
+ if(/^L\d+$/.test(k)){const r=+k.slice(1);const ms=S.fx[r-1];if(!S.res[k]){S.res[k]=[];for(const [h,a] of ms){if(h===me||a===me)continue;const x=simM(h,a,0,false);S.res[k].push({h,a,gh:x.ga,ga:x.gb})}}
+  const my=ms.find(([h,a])=>h===me||a===me);if(my&&!S.res[k].some(m=>m.h===my[0]&&m.a===my[1])){W.next={k,d:sl.d,a:me,b:my[0]===me?my[1]:my[0],home:my[0]===me?0:1,draw:1};return}
+  if(r===5)cupDraw(S);if(r===10)afterRegular(S);S.i++;continue}
+ if(k==='CQ'||k==='CS'||k==='CF'){const st=k==='CQ'?'qf':k==='CS'?'sf':'f';const pairs=S.cup[st]||[];S.cup[st+'r']=S.cup[st+'r']||[];
+  for(const p of pairs){if(S.cup[st+'r'].some(m=>m.a===p[0]&&m.b===p[1]))continue;if(p.includes(me)){W.next={k,d:sl.d,a:me,b:p[0]===me?p[1]:p[0],home:k==='CF'?2:(p[0]===me?0:1),nd:1,neutral:k==='CF'};return}
+   const x=simM(p[0],p[1],k==='CF'?2:0,true);S.cup[st+'r'].push({a:p[0],b:p[1],ga:x.ga,gb:x.gb})}
+  if(k==='CQ'){const w=S.cup.qfr.map(winOf);S.cup.sf=[[S.cup.seed[0],w[1]],[S.cup.seed[1],w[0]]]}if(k==='CS'){S.cup.f=[S.cup.sfr.map(winOf)]}if(k==='CF'){S.cup.w=winOf(S.cup.fr[0])}S.i++;continue}
+ if(/^CH\d$/.test(k)){const ch=S.ch;if(!ch.in){S.i++;continue}const n=+k[2];ch.r=ch.r||{};ch.r[k]=ch.r[k]||[];const RRp=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][n-1];
+  for(const g of ch.g){for(const [x,y] of RRp){const a=g[x],b=g[y];if(ch.r[k].some(m=>m.a===a&&m.b===b))continue;if(a===me||b===me){W.next={k,d:sl.d,a:me,b:a===me?b:a,home:a===me?0:1,draw:1};return}const r=simM(a,b,0,false);ch.r[k].push({a,b,ga:r.ga,gb:r.gb})}}
+  if(n===3){const top=ch.g.map(g=>chTable(ch,g).slice(0,2).map(x=>x.id));ch.f4=[[top[0][0],top[1][1]],[top[1][0],top[0][1]]];ch.host=pickHost(true)}S.i++;continue}
+ if(k==='F4S'||k==='F4F'){const ch=S.ch;if(!ch.in||!ch.f4){S.i++;continue}const pairs=k==='F4S'?ch.f4:[ch.f4r.map(winOf)];const key=k==='F4S'?'f4r':'ffr';ch[key]=ch[key]||[];
+  for(const p of pairs){if(ch[key].some(m=>m.a===p[0]&&m.b===p[1]))continue;if(p.includes(me)){W.next={k,d:sl.d,a:me,b:p[0]===me?p[1]:p[0],home:2,nd:1,neutral:1,venue:ch.host};return}const r=simM(p[0],p[1],2,true);ch[key].push({a:p[0],b:p[1],ga:r.ga,gb:r.gb})}
+  if(k==='F4F')ch.w=winOf(ch.ffr[0]);S.i++;continue}
+ if(/^P[SF]\d$/.test(k)){const po=S.po,fin=k[1]==='F',g=+k[2];const ser=fin?(po.f?[po.f]:[]):(po.sf||[]);po.r=po.r||{};
+  for(const s of ser){const key=s.join('-');const rs=po.r[key]=po.r[key]||[];const wa=rs.filter(m=>winOf(m)===s[0]).length,wb=rs.length-wa;if(wa>=2||wb>=2||rs.length>=g)continue;
+   const hi=g===2?s[1]:s[0],lo=g===2?s[0]:s[1];if(s.includes(me)){W.next={k,d:sl.d,a:me,b:s[0]===me?s[1]:s[0],home:hi===me?0:1,nd:1,ser:key};return}const r=simM(hi,lo,0,true);rs.push({a:hi,b:lo,ga:r.ga,gb:r.gb})}
+  if(k==='PS3'){po.f=po.sf.map(s=>serWin(po,s))}if(k==='PF3'){po.w=serWin(po,po.f)}S.i++;continue}
+ if(k==='END'){W.next={k:'END',d:sl.d,screen:'end'};return}
+ if(/^MW/.test(k)){if(mwStep(sl))return;S.i++;continue}
+ if(k==='OFF'){W.next={k:'OFF',d:sl.d,screen:'off'};return}
+ S.i++}}
+function serWin(po,s){const rs=po.r[s.join('-')]||[];const wa=rs.filter(m=>winOf(m)===s[0]).length;return wa>=2?s[0]:s[1]}
+function cupDraw(S){const t=table(S,5).map(x=>x.id);S.cup.seed=[t[0],t[1]];S.cup.qf=[[t[2],t[5]],[t[3],t[4]]];S.cup.venue=pickCity(S.c)}
+function afterRegular(S){const t=table(S).map(x=>x.id);S.reg=t;if(S.dv===1)S.po.sf=[[t[0],t[3]],[t[1],t[2]]]}
+function chTable(ch,g){const T={};for(const id of g)T[id]={id,pt:0,gd:0};for(const k in ch.r)for(const m of ch.r[k]){if(!T[m.a]||!T[m.b])continue;T[m.a].gd+=m.ga-m.gb;T[m.b].gd+=m.gb-m.ga;if(m.ga>m.gb)T[m.a].pt+=3;else if(m.ga<m.gb)T[m.b].pt+=3;else{T[m.a].pt++;T[m.b].pt++}}return Object.values(T).sort((a,b)=>b.pt-a.pt||b.gd-a.gd)}
+function pickCity(c){const cs=Object.keys(D.city[c]);return{c,city:pick(cs)}}
+function pickHost(eu){const cs=eu?['es','pt','it','fr']:NATS;const c=pick(cs);return pickCity(c)}
+
+/* ---------- resultat del partit propi ---------- */
+function teamName(id){if(id&&id.startsWith('N:'))return CT[id.slice(2)].n;return W.T[id]?W.T[id].nm:'?'}
+function teamKit(id,alt){if(id&&id.startsWith('N:')){const k=CT[id.slice(2)].kit;return alt?{a:'#f4f4f1',b:k[0],ty:'l'}:{a:k[0],b:k[1],ty:'l'}}const t=W.T[id];return alt?t.k2:t.k1}
+function cityOf(id){if(id&&id.startsWith('N:')){const c=id.slice(2);return{c,city:CT[c].cap}}const t=W.T[id];return{c:t.c,city:t.city}}
+function record(res){const S=W.S,n=W.next,k=n.k,me=n.a,rv=n.b;const ga=res.ga,gb=res.gb;
+ const hg=n.home===1?gb:ga,ag=n.home===1?ga:gb,h=n.home===1?rv:me,a=n.home===1?me:rv;
+ if(/^F\d$/.test(k))S.res[k]=[{h,a,gh:hg,ga:ag}];
+ else if(/^L\d+$/.test(k))S.res[k].push({h,a,gh:hg,ga:ag});
+ else if(/^C[QSF]$/.test(k)){const st=k==='CQ'?'qf':k==='CS'?'sf':'f';const p=S.cup[st].find(p=>p.includes(me));const mineFirst=p[0]===me;S.cup[st+'r'].push({a:p[0],b:p[1],ga:mineFirst?ga:gb,gb:mineFirst?gb:ga})}
+ else if(/^CH\d$/.test(k))S.ch.r[k].push({a:h,b:a,ga:hg,gb:ag});
+ else if(k==='F4S'||k==='F4F'){const ch=S.ch,key=k==='F4S'?'f4r':'ffr';const pairs=k==='F4S'?ch.f4:[ch.f4r.map(winOf)];const p=pairs.find(p=>p.includes(me));const mf=p[0]===me;ch[key].push({a:p[0],b:p[1],ga:mf?ga:gb,gb:mf?gb:ga})}
+ else if(/^P[SF]\d$/.test(k)){const g=+k[2],s=n.ser.split('-');const hi=g===2?s[1]:s[0],lo=g===2?s[0]:s[1];const hiMe=hi===me;S.po.r[n.ser].push({a:hi,b:lo,ga:hiMe?ga:gb,gb:hiMe?gb:ga})}
+ else if(/^MW/.test(k))mwRecord(n,res);
+ /* estadístiques */
+ const lu=n.lineup||{};for(const id of [lu.gk,...(lu.f||[])]){const p=W.P[id];if(p){p.pj++;if(p.me){S.mpj++;W.me.cpj=(W.me.cpj||0)+1}}}
+ for(const g of res.goals){if(g.T!==0)continue;const p=W.P[g.sc];if(p){p.gl++;if(p.me)W.me.cgl=(W.me.cgl||0)+1}const q=W.P[g.as];if(q){q.as++;if(q.me)W.me.cas=(W.me.cas||0)+1}}
+ const art=mkNews(n,res);W.news.unshift(art);if(W.news.length>120)W.news.length=120;
+ const cel=titleCheck(n,res);W.next=null;return{art,cel}}
+/* títols que es decideixen en aquest partit */
+function titleCheck(n,res){const k=n.k,S=W.S,me=n.a,won=res.ga>res.gb;const out=[];
+ if(k==='CF'&&won)out.push({t:'CAMPIONS DE COPA!',l:cupName(S.c,S.dv)});
+ if(k==='F4F'&&won)out.push({t:'CAMPIONS DE LA CHAMPIONS!',l:CHN()});
+ if(k==='MWF'&&won)out.push({t:'CAMPIONS DEL MÓN!',l:MWN(W.mw.y),sel:1});
+ if(/^PF\d$/.test(k)){const s=S.po.f;const rs=S.po.r[s.join('-')]||[];const wm=rs.filter(m=>winOf(m)===me).length;if(wm===2)out.push({t:'CAMPIONS DE LLIGA!',l:lgName(S.c,S.dv)})}
+ if(k==='L10'&&S.dv>1){const t=table(S);if(t[0].id===me)out.push({t:'CAMPIONS DE LLIGA!',l:lgName(S.c,S.dv)});if(t.findIndex(x=>x.id===me)<2)out.push({t:'ASCENS!',l:'Pugeu a '+lgName(S.c,S.dv-1)})}
+ return out}
+/* ---------- diari ---------- */
+const QW=["Hem cregut fins al final. Aquest equip no es rendeix mai.","Avui ho hem fet tot bé. Ara toca seguir treballant.","L'afició ens ha empès. Aquesta victòria és per a ells.","Sabíem que seria difícil, però hem estat molt seriosos.","Estic content pel gol, però sobretot per l'equip."],
+ QD=["Un punt que pot valer molt al final de la temporada.","Hem tingut ocasions per guanyar, però el rival també ha jugat bé.","No és el resultat que volíem, però l'equip ha competit."],
+ QL=["Avui no ha estat el nostre dia. Hem de pair-ho i tornar més forts.","El rival ha estat millor. Toca treballar i aixecar el cap.","Hem comès errors que en aquesta categoria es paguen."];
+function pname(id){const p=W.P[id];return p?p.n:'—'}
+function mkNews(n,res){const me=W.cur==='SEL'?'N:'+W.nat:n.a,rv=n.b,A=teamName(me),B=teamName(rv),ga=res.ga,gb=res.gb,gs=res.goals;
+ const comp=n.k.startsWith('MW')?MWN(W.mw.y):/^CH|^F4/.test(n.k)?CHN():/^C[QSF]/.test(n.k)?cupName(W.S.c,W.S.dv):/^F\d/.test(n.k)?'Amistós':lgName(W.S.c,W.S.dv);
+ /* remuntada? */let a=0,b=0,behind=false;for(const g of gs){if(g.T===0)a++;else b++;if(b-a>=2||(b>a&&g.T===1&&b-a>=1&&gs.indexOf(g)<gs.length-1))behind=behind||b>a}
+ const last=gs[gs.length-1],lateWin=ga>gb&&last&&last.T===0&&last.min>=46&&ga-gb===1;const big=Math.abs(ga-gb)>=3;
+ const sc=last&&last.T===0?pname(last.sc):'';
+ let title;const fin=/F$|MWF|PF/.test(n.k)&&ga!==gb;
+ if(fin&&ga>gb)title=`${A}, campió! Guanya la ${/^C/.test(n.k)?'copa':n.k==='F4F'?CHN():n.k==='MWF'?'final del mundial':'final'}`;
+ else if(ga>gb&&behind)title=`${A} remunta contra el ${B}`;else if(lateWin)title=`${sc} dona la victòria al ${A} a l'últim minut`;else if(ga>gb&&big)title=`Golejada del ${A} contra el ${B}`;else if(ga>gb)title=`Victòria ${ga-gb===1?'ajustada ':''}del ${A}`;else if(ga===gb)title=`Empat entre el ${A} i el ${B}`;else if(gb-ga>=3)title=`Dura derrota del ${A} contra el ${B}`;else title=`El ${A} cau contra el ${B}`;
+ if(res.gold)title+=" amb gol d'or";
+ const ent=ga>gb?`El ${A} supera el ${B} per ${ga}-${gb}${n.home===0?' davant la seva afició':n.home===1?' a domicili':' en camp neutral'}.`:ga===gb?`${A} i ${B} empaten a ${ga}${ga===0?', sense gols':''}.`:`El ${B} guanya per ${gb}-${ga} i deixa el ${A} sense premi.`;
+ const fst=gs[0];let p1='';if(!gs.length)p1='Els porters van ser els protagonistes d\'un partit sense gols, amb ocasions a les dues porteries.';else{p1=`${fst.T===0?'El '+A:'El '+B} es va avançar al minut ${fst.min} amb un gol de ${pname(fst.sc)}${fst.as?', després d\'una passada de '+pname(fst.as):''}.`;
+  if(gs.length>1){const rest=gs.slice(1).map(g=>`${pname(g.sc)} (${g.min}')`);p1+=` Després van marcar ${rest.slice(0,-1).join(', ')}${rest.length>1?' i ':''}${rest.slice(-1)}.`}}
+ const p2=ga>gb?(behind?`Tot i començar per darrere, l'equip no va abaixar els braços i va acabar girant el marcador.`:big?`El domini va ser total de principi a fi i el rival no va trobar la manera d'aturar l'atac.`:`El partit es va decidir per detalls, i l'equip va saber patir als minuts finals.`):ga===gb?`Cap dels dos equips va trobar el gol que trenqués l'empat, tot i les ocasions de la segona part.`:`L'equip ho va intentar fins al final, però el rival va ser més encertat davant de porteria.`;
+ /* jugador del partit */const pts={};for(const g of gs){const T=g.T;if(!((ga>=gb&&T===0)||(gb>ga&&T===1)))continue;pts[g.sc]=(pts[g.sc]||0)+2;if(g.as)pts[g.as]=(pts[g.as]||0)+1}
+ let mvp=Object.keys(pts).sort((x,y)=>pts[y]-pts[x])[0];if(!mvp){if(gb>ga){const q=tsq(rv);mvp=q.gk[0]}else mvp=(n.lineup&&n.lineup.gk)||tsq(me).gk[0]}
+ const mg=gs.filter(g=>g.sc===mvp).length,ma=gs.filter(g=>g.as===mvp).length;const mvpTxt=(W.P[mvp]&&W.P[mvp].gk&&!mg)?'aturades decisives':[mg?mg+(mg>1?' gols':' gol'):'',ma?ma+(ma>1?' assistències':' assistència'):''].filter(Boolean).join(', ');
+ const quote=(ga>gb?pick(QW):ga===gb?pick(QD):pick(QL)),qwho=ga<gb?"L'entrenador del "+A:pname(mvp);
+ return{id:'n'+Date.now()+ri(0,999),d:n.d,k:n.k,np:CT[(W.S&&W.S.c)||W.nat].np,comp,title,ent,p1,p2,quote,qwho,A,B,ga,gb,gold:res.gold,goals:gs.map(g=>({T:g.T,min:g.min,sc:pname(g.sc)})),mvp:pname(mvp),mvpTxt,kit:teamKit(me),mvpF:W.P[mvp]?{sk:W.P[mvp].sk,hr:W.P[mvp].hr,hs:W.P[mvp].hs,num:W.P[mvp].num,g:W.P[mvp].g}:null,mvpMine:gs.length?true:false}}
+/* ---------- fi de temporada ---------- */
+const STCAP={3:3,2:4,1:5};
+function endSeason(){const S=W.S,me=W.cur,meT=W.T[me];const reg=S.reg||table(S).map(x=>x.id);const pos=reg.indexOf(me)+1;
+ const lgW=S.dv===1?S.po.w:reg[0];const out={pos,dv:S.dv,c:S.c,titles:[],up:false,down:false,abil:false,stars0:W.me.st,y:S.y};
+ if(lgW===me){out.titles.push(lgName(S.c,S.dv));if(S.dv===1){if(!W.tro[S.c+'L'])W.tro[S.c+'L']={y:S.y+1,club:meT.nm}}else W.oth.push({t:lgName(S.c,S.dv),y:S.y+1,club:meT.nm})}
+ if(S.cup.w===me){out.titles.push(cupName(S.c,S.dv));if(S.dv===1){if(!W.tro[S.c+'C'])W.tro[S.c+'C']={y:S.y+1,club:meT.nm}}else W.oth.push({t:cupName(S.c,S.dv),y:S.y+1,club:meT.nm})}
+ if(S.ch.in&&S.ch.w===me){out.titles.push(CHN());if(!W.tro.CH)W.tro.CH={y:S.y+1,club:meT.nm};if(me==='H'&&allTwelve())W.goalDone=1}
+ if(me==='H'&&allTwelve()&&!CT[W.nat].eu&&S.dv===1&&lgW===me&&S.cup.w===me)W.goalDone=1;
+ /* estrelles del teu jugador */const M=W.me;
+ if(S.dv===3&&S.cup.w===me)M.st=Math.max(M.st,2);
+ if(S.dv===1&&(lgW===me||S.cup.w===me)&&M.age<40)M.st=Math.max(M.st,5);
+ /* ascensos i descensos (tots els països) */
+ const lastCh={};
+ for(const c of PLAY){const rank={};for(const dv of [1,2,3]){if(c===S.c&&dv===S.dv){rank[dv]=reg.slice();continue}rank[dv]=leagueOf(c,dv).sort((a,b)=>(str(W.T[b])+R()*1.2)-(str(W.T[a])+R()*1.2))}
+  lastCh[c]=c===S.c&&S.dv===1?[lgW,reg.find(x=>x!==lgW)]:[rank[1][0],rank[1][1]];
+  const up2=rank[2].slice(0,2),dn1=rank[1].slice(-2),up3=rank[3].slice(0,2),dn2=rank[2].slice(-2);
+  for(const id of dn1)W.T[id].div=2;for(const id of up2)W.T[id].div=1;for(const id of dn2)W.T[id].div=3;for(const id of up3)W.T[id].div=2;}
+ /* el club de barri no baixa més d'una divisió */
+ const H=W.T.H;if(W.cur!=='H'&&W.homeMin&&H.div>W.homeMin){const sw=leagueOf(H.c,W.homeMin).filter(i=>i!=='H').sort((a,b)=>str(W.T[a])-str(W.T[b]))[0];if(sw){W.T[sw].div=H.div}H.div=W.homeMin}
+ if(me==='H'){W.hMax=Math.min(W.hMax||3,S.dv,meT.div);if(S.dv===1&&lgW===me&&!W.ctrOK){W.ctrOK=1;out.ctr=1}}
+ const ndv=meT.div;out.up=ndv<S.dv;out.down=ndv>S.dv;out.ndv=ndv;
+ if(out.up){if(ndv===2)M.st=Math.max(M.st,3);if(ndv===1)M.st=Math.max(M.st,4);if(M.ks.length<3)out.abil=true}
+ if(M.age>=40)M.st=Math.min(M.st,4);
+ W.lastCh=lastCh;
+ /* Champions la temporada que ve */
+ W.chNext=null;if(CT[meT.c].eu&&meT.div===1&&S.dv===1&&lgW===me){const eu=['es','pt','it','fr'];let ids=[];for(const c of eu){const [a,b]=lastCh[c];ids.push(a,b)}ids=[...new Set(ids)].filter(i=>W.T[i]&&W.T[i].div===1);if(!ids.includes(me))ids[0]=me;while(ids.length<8){const x=shuf(Object.values(W.T).filter(t=>eu.includes(t.c)&&t.div===1&&!ids.includes(t.id)))[0];ids.push(x.id)}ids=shuf(ids.slice(0,8));W.chNext={g:[ids.slice(0,4),ids.slice(4,8)]}}
+ /* Champions: mínim 1 porter i 3 jugadors de 5 estrelles (retoc de pretemporada) */
+ if(W.chNext){const t=meT;const g=t.gk.map(i=>W.P[i]).sort((a,b)=>b.st-a.st);if(g[0]&&g[0].st<5){g[0].st=5;out.pre=1}const f=t.f.map(i=>W.P[i]).sort((a,b)=>b.st-a.st);let n5=f.filter(p=>p.st>=5).length;for(const p of f){if(n5>=3)break;if(p.st<5&&!p.me){p.st=5;n5++;out.pre=1}}}
+ evolve(S);
+ out.age=M.age;out.stars=M.st;out.gl=S.mpj?Object.values(W.P).length&&0:0;
+ W.hist.push({y:S.y,club:meT.nm,c:S.c,dv:S.dv,pos,titles:out.titles.slice()});
+ if(W.cur!=='H'){const Hn=W.T.H;W.news.unshift({id:'h'+S.y,d:slotDate(S.y,SLOTS[SLOTS.length-1]),k:'H',np:CT[W.nat].np,title:`Notícies del ${Hn.nm}`,ent:`El teu club de barri jugarà la temporada que ve a ${lgName(Hn.c,Hn.div)}.`,p1:'',p2:'',quote:'',goals:[],A:Hn.nm,B:'',ga:null,gb:null,comp:'Club de barri'})}
+ return out}
+function allTwelve(){return PLAY.every(c=>W.tro[c+'L']&&W.tro[c+'C'])}
+function evolve(S){const inTeam=new Set();for(const t of Object.values(W.T)){for(const i of [...t.gk,...t.f])inTeam.add(i)}
+ for(const t of Object.values(W.T)){const cap=STCAP[t.div];for(const id of [...t.gk,...t.f]){const p=W.P[id];if(!p||p.me)continue;p.age++;
+   if(p.age>=41||(p.age>=34&&R()<(p.age-33)*.12)){t.gk=t.gk.filter(i=>i!==id);t.f=t.f.filter(i=>i!==id);delete W.P[id];continue}
+   const mine=t.id===W.cur;if(mine&&p.pj>=3&&p.st<cap&&R()<.5)p.st++;else if(p.age<=23&&p.st<cap&&R()<.35)p.st++;else if(p.age>=33&&p.st>1&&R()<.25)p.st--;
+   if(p.st>cap+1)p.st=cap+1;p.pj=0;p.gl=0;p.as=0}}
+ for(const id of W.free||[]){const p=W.P[id];if(p)p.age++}
+ /* traspassos entre clubs del mateix país */
+ for(const c of PLAY){for(let i=0;i<4;i++){const ts=shuf(Object.values(W.T).filter(t=>t.c===c&&t.id!==W.cur&&t.id!=='H'));const a=ts[0],b=ts.find(t=>t!==a&&Math.abs(t.div-a.div)<=1);if(!a||!b||!a.f.length||!b.f.length)continue;const x=a.f.splice(Math.floor(R()*a.f.length),1)[0],y=b.f.splice(Math.floor(R()*b.f.length),1)[0];a.f.push(y);b.f.push(x)}}
+ for(const t of Object.values(W.T)){trimSquad(t);fillSquad(t)}
+ const M=W.me;M.age=ageAt(ds(satNear(S.y+1,8,22)));M.pj=0;M.gl=0;M.as=0;ensureSel()}
+function ageAt(dstr){const t=dd(dstr),b=W.me.born;let a=t.getUTCFullYear()-b.y;if(t.getUTCMonth()+1<b.m||(t.getUTCMonth()+1===b.m&&t.getUTCDate()<b.d))a--;return a}
+/* ---------- fitxatges ---------- */
+function moveTo(tid){const old=W.T[W.cur];if(old){old.f=old.f.filter(i=>i!=='me');fillSquad(old)}if(W.cur==='H'&&tid!=='H')W.homeMin=Math.min(3,W.T.H.div+1);
+ const t=W.T[tid];const fs=t.f.filter(i=>i!=='me').sort((a,b)=>W.P[a].st-W.P[b].st);if(fs.length+1>SQN[t.div][1]){const x=fs.shift();delete W.P[x]}t.f=['me',...fs];numSquad(t);W.cur=tid;if(tid==='H')W.homeMin=null}
+function mkOffers(){const M=W.me,cur=W.T[W.cur];const S=W.S;let lvl=M.st>=5?1:0;const last=W.hist[W.hist.length-1];if(last&&last.titles.length)lvl++;if(W.mw&&W.mw.in)lvl++;lvl=Math.min(2,lvl);
+ const cand=Object.values(W.T).filter(t=>t.div===1&&t.id!==W.cur&&t.id!=='H').sort((a,b)=>str(a)-str(b));const third=Math.ceil(cand.length/3);const pool=cand.slice(lvl*third,(lvl+1)*third).concat(lvl===2?[]:cand.slice((lvl+1)*third,(lvl+1)*third+4));
+ const miss=c=>!W.tro[c+'L']||!W.tro[c+'C'];const n=ri(1,3);let offs=shuf(pool).slice(0,n);if(!offs.some(t=>miss(t.c))){const g=shuf(pool.filter(t=>miss(t.c)))[0]||shuf(cand.filter(t=>miss(t.c)))[0];if(g){offs[offs.length-1]=g}}
+ offs=[...new Map(offs.map(t=>[t.id,t])).values()];return offs.map(t=>t.id)}
+/* ---------- mundial ---------- */
+function setupMundial(){const S=W.S,y=S.y+1,pos=(S.reg||[]).indexOf(W.cur)+1;const M=W.me;
+ const inn=M.st>=5&&M.age<40&&S.mpj>0&&pos>0&&pos<=2&&!W.retired;W.mwIn=inn;
+ const nats=shuf(NATS);const host=pickHost(false);const sq={};for(const n of NATS)sq[n]=selSquad(n);
+ W.mw={y,host,in:inn,g:[nats.slice(0,4),nats.slice(4,8)].map(g=>g.map(n=>'N:'+n)),sq,r:{}};
+ const myG=W.mw.g.find(g=>g.includes('N:'+W.nat));const others=NATS.filter(n=>!myG.includes('N:'+n));W.mw.fa='N:'+pick(others);
+ const md=(d)=>ds(new Date(Date.UTC(y,6,d)));for(const [k,d] of [['MWA',7],['MW1',10],['MW2',12],['MW3',14],['MWS',17],['MWF',19]])S.tl.push({k,d:md(d)});
+ if(!inn)W.news.unshift({id:'mw'+y,d:md(7),k:'MWN',np:CT[W.nat].np,title:`${CT[W.nat].n} presenta la llista per al ${MWN(y)}`,ent:M.st<5?'El seleccionador només convoca jugadors de 5 estrelles.':M.age>=40?'El seleccionador ja no compta amb els veterans de 40 anys o més.':`Per anar-hi cal haver quedat entre els dos primers de la lliga.`,p1:'Aquest any no ets a la llista. Hi haurà un altre mundial d\'aquí a dos anys.',p2:'',quote:'',goals:[],A:'',B:'',ga:null,gb:null,comp:MWN(y)})}
+function mwStep(sl){const mw=W.mw,k=sl.k,me='N:'+W.nat;if(!mw)return false;mw.r[k]=mw.r[k]||[];
+ if(!mw.in){if(k==='MWF'&&!mw.w){mwSimAll();}return false}
+ if(k==='MWA'){if(!mw.r.MWA.length){W.next={k,d:sl.d,a:me,b:mw.fa,home:2,draw:1,sel:1,venue:mw.host,walk:1};return true}return false}
+ if(/^MW\d$/.test(k)){const n=+k[2];const RRp=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][n-1];for(const g of mw.g)for(const [x,y] of RRp){const a=g[x],b=g[y];if(mw.r[k].some(m=>(m.a===a&&m.b===b)||(m.a===b&&m.b===a)))continue;if(a===me||b===me){W.next={k,d:sl.d,a:me,b:a===me?b:a,home:2,draw:1,sel:1,venue:mw.host,walk:1};return true}const r=simM(a,b,2,false);mw.r[k].push({a,b,ga:r.ga,gb:r.gb})}
+  if(n===3){const top=mw.g.map(g=>chTable({r:{MW1:mw.r.MW1,MW2:mw.r.MW2,MW3:mw.r.MW3}},g).slice(0,2).map(x=>x.id));mw.sf=[[top[0][0],top[1][1]],[top[1][0],top[0][1]]]}return false}
+ if(k==='MWS'||k==='MWF'){const pairs=k==='MWS'?mw.sf:[mw.r.MWS.map(winOf)];for(const p of pairs){if(mw.r[k].some(m=>(m.a===p[0]&&m.b===p[1])||(m.a===p[1]&&m.b===p[0])))continue;if(p.includes(me)){W.next={k,d:sl.d,a:me,b:p[0]===me?p[1]:p[0],home:2,nd:1,sel:1,venue:mw.host,walk:1};return true}const r=simM(p[0],p[1],2,true);mw.r[k].push({a:p[0],b:p[1],ga:r.ga,gb:r.gb})}
+  if(k==='MWF'){mw.w=winOf(mw.r.MWF[0]);if(mw.w===me&&!W.tro.MW)W.tro.MW={y:mw.y,club:CT[W.nat].n}}return false}
+ return false}
+function mwRecord(n,res){const mw=W.mw;const mine=n.a,o=n.b;mw.r[n.k].push({a:mine,b:o,ga:res.ga,gb:res.gb})}
+function mwSimAll(){const mw=W.mw;for(const k of ['MW1','MW2','MW3']){const n=+k[2];const RRp=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][n-1];mw.r[k]=mw.r[k]||[];for(const g of mw.g)for(const [x,y] of RRp){const r=simM(g[x],g[y],2,false);mw.r[k].push({a:g[x],b:g[y],ga:r.ga,gb:r.gb})}}
+ const top=mw.g.map(g=>chTable({r:mw.r},g).slice(0,2).map(x=>x.id));mw.sf=[[top[0][0],top[1][1]],[top[1][0],top[0][1]]];mw.r.MWS=mw.sf.map(p=>{const r=simM(p[0],p[1],2,true);return{a:p[0],b:p[1],ga:r.ga,gb:r.gb}});const f=mw.r.MWS.map(winOf);const r=simM(f[0],f[1],2,true);mw.r.MWF=[{a:f[0],b:f[1],ga:r.ga,gb:r.gb}];mw.w=winOf(mw.r.MWF[0])}
+
+/* ---------- dibuixos ---------- */
+function faceSvg(p,size,kit,gk){if(!p)return'';const hc=p.hr||'#3b2a1a',hs=p.hs||'short';const isGk=gk!=null?gk:p.gk;
+ const hair=isGk?'':hs==='curly'?`<g fill="${hc}"><circle cx="13" cy="9" r="4"/><circle cx="20" cy="6" r="4.5"/><circle cx="27" cy="9" r="4"/><circle cx="16" cy="12" r="3"/><circle cx="24" cy="12" r="3"/></g>`:hs==='buzz'?`<path d="M11 15 Q11 6 20 6 Q29 6 29 15 Q26 11 20 11 Q14 11 11 15Z" fill="${hc}" opacity=".55"/>`:hs==='pony'?`<path d="M28 10 Q40 15 35 30 Q33 22 29 17Z" fill="${hc}"/><path d="M10 17 Q8 4 20 4 Q32 4 30 17 Q27 10 20 10 Q13 10 10 17Z" fill="${hc}"/>`:hs==='braids'?`<g fill="${hc}"><ellipse cx="9" cy="22" rx="3" ry="4"/><ellipse cx="8.5" cy="29" rx="2.6" ry="3.6"/><ellipse cx="9" cy="35" rx="2.2" ry="3"/></g><path d="M10 19 Q8 4 20 4 Q32 4 30 18 Q27 10 20 10 Q13 10 10 19Z" fill="${hc}"/>`:hs==='bun'?`<circle cx="20" cy="2.5" r="4.5" fill="${hc}"/><path d="M10 16 Q9 4 20 5 Q31 4 30 16 Q27 10 20 10 Q13 10 10 16Z" fill="${hc}"/>`:`<path d="M10 16 Q9 4 20 4 Q31 4 30 16 Q27 10 20 10 Q13 10 10 16Z" fill="${hc}"/>`;
+ const helmet=isGk?`<path d="M9 18 Q8 3 20 3 Q32 3 31 18Z" fill="#e6e6e6" stroke="#9aa0a8"/><g stroke="#555" stroke-width="1"><line x1="12" y1="17" x2="28" y2="17"/><line x1="12" y1="21" x2="28" y2="21"/><line x1="16" y1="14" x2="16" y2="26"/><line x1="20" y1="14" x2="20" y2="27"/><line x1="24" y1="14" x2="24" y2="26"/></g>`:'';
+ const a=isGk?'#2b2f36':(kit?kit.a:'#d7303b'),b=isGk?'#555':(kit?kit.b:'#ffd23f');
+ return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#262a31"/><path d="M4 40 Q4 28 20 28 Q36 28 36 40Z" fill="${a}"/>${kit&&kit.ty==='r'&&!isGk?`<rect x="12" y="29" width="3" height="11" fill="${b}"/><rect x="25" y="29" width="3" height="11" fill="${b}"/>`:`<rect x="18" y="28" width="4" height="12" fill="${b}"/>`}<rect x="16" y="22" width="8" height="7" fill="${p.sk}"/><ellipse cx="20" cy="17" rx="9" ry="10" fill="${p.sk}"/>${hair}${helmet}<text x="32" y="38.5" font-family="Teko" font-size="9" fill="#fff" text-anchor="middle">${p.num||''}</text></svg>`}
+function crestSvg(cr,a,b,size){cr=cr||{sh:'e',sy:'c'};const sh=cr.sh==='r'?`<circle cx="13" cy="15" r="12" fill="${b}" stroke="${a}" stroke-width="2.5"/>`:cr.sh==='d'?`<path d="M13 2 L25 15 L13 28 L1 15Z" fill="${b}" stroke="${a}" stroke-width="2.5"/>`:`<path d="M2 2 H24 V15 Q24 25 13 28 Q2 25 2 15Z" fill="${b}" stroke="${a}" stroke-width="2.5"/>`;
+ const sy=cr.sy==='s'?`<path d="M13 8 L15 13 L20 13 L16 16.5 L17.5 21.5 L13 18.5 L8.5 21.5 L10 16.5 L6 13 L11 13Z" fill="${a}"/>`:cr.sy==='f'?`<rect x="10" y="5" width="6" height="21" fill="${a}"/>`:`<circle cx="13" cy="15" r="5" fill="${a}"/>`;
+ return `<svg width="${size}" height="${Math.round(size*30/26)}" viewBox="0 0 26 30" aria-hidden="true">${sh}${sy}</svg>`}
+function shirtSvg(k,size){const st=k.ty==='r'?`<rect x="22" y="12" width="6" height="44" fill="${k.b}"/><rect x="36" y="12" width="6" height="44" fill="${k.b}"/>`:k.ty==='q'?`<path d="M32 8 L50 8 L50 56 L32 56Z" fill="${k.b}"/>`:k.ty==='b'?`<path d="M14 14 L22 8 L52 48 L44 56Z" fill="${k.b}"/>`:k.ty==='h'?`<path d="M14 8 L32 8 L32 32 L14 32Z M32 32 L52 32 L52 56 L32 56Z" fill="${k.b}"/>`:`<rect x="28" y="12" width="8" height="44" fill="${k.b}" opacity=".9"/>`;
+ return `<svg width="${size}" height="${Math.round(size*58/64)}" viewBox="0 0 64 58" aria-hidden="true"><path d="M20 4 L8 10 L2 22 L12 26 L14 20 L14 56 L50 56 L50 20 L52 26 L62 22 L56 10 L44 4 Q32 12 20 4Z" fill="${k.a}" stroke="#ffffff55"/><clipPath id="sc${size}"><path d="M14 20 L14 56 L50 56 L50 20 L44 4 Q32 12 20 4Z"/></clipPath><g clip-path="url(#sc${size})">${st}</g></svg>`}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const fl=c=>`<span class="wfl" style="background:${CT[c].fl}"></span>`;
+/* ---------- contenidor ---------- */
+let box=null;
+function ui(html){if(!box){box=document.createElement('div');box.id='wm';document.body.appendChild(box)}box.hidden=false;box.innerHTML=html;box.scrollTop=0;return box}
+function hideUi(){if(box)box.hidden=true}
+function on(sel,fn){box.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>fn(el,e)))}
+function saveW(){try{localStorage.setItem(WMK,JSON.stringify(W))}catch(e){}}
+function loadW(){try{const v=JSON.parse(localStorage.getItem(WMK));return v&&v.v===1?v:null}catch(e){return null}}
+const head=(t,sub,back)=>`<div class="whd">${back!==false?`<button class="wbk" data-back aria-label="Torna">‹</button>`:''}<div><div class="wsm">${sub||''}</div><div class="wt">${t}</div></div></div>`;
+/* ---------- creació ---------- */
+let NEW=null;
+const PAL=['#d7303b','#7b1832','#f07a1a','#ffd23f','#1f8a4c','#86ccff','#1f4fa8','#8e5bd6','#1d1d22','#f4f4f1'];
+function create(step){NEW=NEW||{comp:'M',nat:'es',club:{name:'',city:'',a:'#d7303b',b:'#ffd23f',ty:'r',crest:{sh:'e',sy:'c'}},me:{n:'',num:10,g:0,born:{d:14,m:3},stick:'R',sk:SK[2],hs:'short',hr:HRC[1],ks:[]}};const N=NEW;
+ if(step===0){ui(`${head('Quina competició vols jugar?','1/4 · Competició')}<div class="wcol">${[['M','Masculí','Tots els equips de nois'],['F','Femení','Tots els equips de noies'],['X','Mixt','Nois i noies a cada equip']].map(([k,t,d])=>`<button class="wbig${N.comp===k?' on':''}" data-c="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div><div class="wft"><button class="wgo" data-next>Següent</button></div>`);
+  on('[data-c]',b=>{N.comp=b.dataset.c;if(N.comp!=='X')N.me.g=N.comp==='F'?1:0;N.me.hs=HS[N.me.g][0];create(0)});on('[data-next]',()=>create(1));on('[data-back]',()=>{NEW=null;exitWM()});return}
+ if(step===1){ui(`${head('La teva nacionalitat','2/4 · País')}<div class="wgrid2">${PLAY.map(c=>`<button class="wcard${N.nat===c?' on':''}" data-n="${c}"><span class="wflb" style="background:${CT[c].fl}"></span><b>${CT[c].n}</b><small>${CT[c].lg[2]}</small></button>`).join('')}</div><p class="wsm">Comences a ${CT[N.nat].n} i jugaràs el mundial amb ${CT[N.nat].n}.</p><div class="wft"><button class="wgo" data-next>Següent</button><button class="walt" data-prev>Enrere</button></div>`);
+  on('[data-n]',b=>{if(N.nat!==b.dataset.n){N.nat=b.dataset.n;N.club.city=''}create(1)});on('[data-next]',()=>create(2));on('[data-prev]',()=>create(0));on('[data-back]',()=>create(0));return}
+ if(step===2){const k={a:N.club.a,b:N.club.b,ty:N.club.ty};
+  ui(`${head('El teu club','3/4 · Club')}<div class="wpv">${shirtSvg(k,58)}${crestSvg(N.club.crest,N.club.a,N.club.b,26)}<div><div class="wt2" id="wcn">${esc(N.club.name||'Nom del club')}</div><div class="wsm" id="wcc">${esc(N.club.city||'Ciutat')}</div></div></div>
+  <label class="wlb">Nom del club</label><input class="win" id="wnm" maxlength="22" value="${esc(N.club.name)}" placeholder="HC Castellar" autocomplete="off">
+  <label class="wlb">Ciutat</label><input class="win" id="wci" value="${esc(N.club.city)}" placeholder="Escriu i tria la ciutat" autocomplete="off"><div id="wsug" class="wsug"></div>
+  <label class="wlb">Color 1</label><div class="wsws">${PAL.map(c=>`<button class="wsw${N.club.a===c?' on':''}" style="background:${c}" data-a="${c}" aria-label="Color"></button>`).join('')}</div>
+  <label class="wlb">Color 2</label><div class="wsws">${PAL.map(c=>`<button class="wsw${N.club.b===c?' on':''}" style="background:${c}" data-b="${c}" aria-label="Color"></button>`).join('')}</div>
+  <label class="wlb">Samarreta</label><div class="wchips">${[['l','Llisa'],['r','Ratlles'],['q','Meitats']].map(([v,t])=>`<button class="wch${N.club.ty===v?' on':''}" data-ty="${v}">${t}</button>`).join('')}<button class="wch lk" disabled>🔒 Banda</button><button class="wch lk" disabled>🔒 Arlequinat</button></div>
+  <label class="wlb">Escut</label><div class="wchips">${[['e','Escut'],['r','Rodó'],['d','Rombe']].map(([v,t])=>`<button class="wch${N.club.crest.sh===v?' on':''}" data-sh="${v}">${t}</button>`).join('')}${[['c','Cercle'],['s','Estrella'],['f','Franja']].map(([v,t])=>`<button class="wch${N.club.crest.sy===v?' on':''}" data-sy="${v}">${t}</button>`).join('')}</div>
+  <p class="wsm">La 2a equipació es fa sola. Més estils en pujar de divisió.</p><p class="wmsg" id="wmsg"></p>
+  <div class="wft"><button class="wgo" data-next>Següent</button><button class="walt" data-prev>Enrere</button></div>`);
+  const nm=box.querySelector('#wnm'),ci=box.querySelector('#wci'),sg=box.querySelector('#wsug');
+  nm.addEventListener('input',()=>{N.club.name=nm.value.trim();box.querySelector('#wcn').textContent=N.club.name||'Nom del club'});
+  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  ci.addEventListener('input',()=>{N.club.city='';const q=norm(ci.value.trim());if(!q){sg.innerHTML='';return}const all=Object.keys(D.city[N.nat]);const r=all.filter(c=>norm(c).startsWith(q)).concat(all.filter(c=>!norm(c).startsWith(q)&&norm(c).includes(q))).slice(0,6);sg.innerHTML=r.map(c=>`<button data-city="${esc(c)}">${esc(c)}</button>`).join('')||'<span class="wsm">No hi ha cap ciutat amb aquest nom.</span>';sg.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>{N.club.city=b.dataset.city;ci.value=N.club.city;sg.innerHTML='';box.querySelector('#wcc').textContent=N.club.city})});
+  on('[data-a]',b=>{N.club.a=b.dataset.a;create(2)});on('[data-b]',b=>{N.club.b=b.dataset.b;create(2)});on('[data-ty]',b=>{N.club.ty=b.dataset.ty;create(2)});on('[data-sh]',b=>{N.club.crest.sh=b.dataset.sh;create(2)});on('[data-sy]',b=>{N.club.crest.sy=b.dataset.sy;create(2)});
+  on('[data-next]',()=>{const m=box.querySelector('#wmsg');if(!N.club.name){m.textContent='Posa un nom al club.';return}if(!N.club.city){m.textContent='Tria la ciutat de la llista.';return}if(N.club.a===N.club.b){m.textContent='Tria dos colors diferents.';return}create(3)});on('[data-prev]',()=>create(1));on('[data-back]',()=>create(1));return}
+ if(step===3){const M=N.me,G=M.g,fem=G===1;const kit={a:N.club.a,b:N.club.b,ty:N.club.ty};
+  ui(`${head(fem?'La teva jugadora':'El teu jugador','4/4 · '+(N.comp==='X'?'Mixt':'Jugador'))}
+  ${N.comp==='X'?`<div class="wseg">${[[0,'Noi'],[1,'Noia']].map(([v,t])=>`<button class="${G===v?'on':''}" data-g="${v}">${t}</button>`).join('')}</div>`:''}
+  <div class="wpv">${faceSvg({sk:M.sk,hr:M.hr,hs:M.hs,num:M.num},56,kit,0)}<div><div class="wt2">${esc(M.n||'Nom')}</div><div class="wy">★☆☆☆☆</div><div class="wsm">16 anys · ${esc(N.club.name)}</div></div></div>
+  <div class="wrow"><div style="flex:1"><label class="wlb">Nom</label><input class="win" id="wpn" maxlength="18" value="${esc(M.n)}" placeholder="${fem?'Laia Serra':'Pol Serra'}" autocomplete="off"></div><div style="width:70px"><label class="wlb">Dorsal</label><input class="win" id="wpd" type="number" min="2" max="99" value="${M.num}"></div></div>
+  <label class="wlb">Aniversari</label><div class="wrow"><select class="win" id="wbd">${Array.from({length:31},(_,i)=>`<option${M.born.d===i+1?' selected':''}>${i+1}</option>`).join('')}</select><select class="win" id="wbm">${MES.map((m,i)=>`<option value="${i+1}"${M.born.m===i+1?' selected':''}>${m}</option>`).join('')}</select></div>
+  <label class="wlb">Estic</label><div class="wchips">${[['R',fem?'Dretana':'Dretà'],['L',fem?'Esquerrana':'Esquerrà']].map(([v,t])=>`<button class="wch${M.stick===v?' on':''}" data-st="${v}">${t}</button>`).join('')}</div>
+  <label class="wlb">Pell</label><div class="wsws">${SK.map(c=>`<button class="wsw${M.sk===c?' on':''}" style="background:${c}" data-sk="${c}" aria-label="Pell"></button>`).join('')}</div>
+  <label class="wlb">Pentinat</label><div class="wchips">${HS[G].map(h=>`<button class="wch${M.hs===h?' on':''}" data-hs="${h}">${HSN[h]}</button>`).join('')}</div>
+  <div class="wsws">${HRC.map(c=>`<button class="wsw${M.hr===c?' on':''}" style="background:${c}" data-hr="${c}" aria-label="Cabell"></button>`).join('')}</div>
+  <label class="wlb">La teva habilitat</label><div class="wchips">${ABK2.map(k=>`<button class="wch${M.ks[0]===k?' on':''}" data-ab="${k}">${ABT[k][0]}</button>`).join('')}</div><p class="wsm">${M.ks[0]?ABT[M.ks[0]][1]+' ':''}Guanyaràs una habilitat nova a cada ascens (màxim 3).</p>
+  <p class="wmsg" id="wmsg"></p><div class="wft"><button class="wgo" data-next>Comença</button><button class="walt" data-prev>Enrere</button></div>`);
+  const pn=box.querySelector('#wpn'),pd=box.querySelector('#wpd');pn.addEventListener('input',()=>{M.n=pn.value.trim()});pd.addEventListener('input',()=>{M.num=cl(parseInt(pd.value)||10,2,99)});
+  box.querySelector('#wbd').onchange=e=>{M.born.d=+e.target.value};box.querySelector('#wbm').onchange=e=>{M.born.m=+e.target.value};
+  on('[data-g]',b=>{M.g=+b.dataset.g;M.hs=HS[M.g][0];create(3)});on('[data-st]',b=>{M.stick=b.dataset.st;create(3)});on('[data-sk]',b=>{M.sk=b.dataset.sk;create(3)});on('[data-hs]',b=>{M.hs=b.dataset.hs;create(3)});on('[data-hr]',b=>{M.hr=b.dataset.hr;create(3)});on('[data-ab]',b=>{M.ks=[b.dataset.ab];create(3)});
+  on('[data-next]',()=>{const m=box.querySelector('#wmsg');if(!M.n){m.textContent='Posa el nom.';return}if(!M.ks.length){m.textContent='Tria una habilitat.';return}startCareer()});on('[data-prev]',()=>create(2));on('[data-back]',()=>create(2));return}}
+function startCareer(){const N=NEW;const b=N.me.born;const by=(b.m>8||(b.m===8&&b.d>22))?2009:2010;
+ W={v:1,comp:N.comp,nat:N.nat,club:N.club,me:Object.assign({},N.me,{born:{d:b.d,m:b.m,y:by}}),y:2026,tro:{},oth:[],news:[],hist:[],nid:0};
+ W.me.num=N.me.num;buildWorld();W.me.age=ageAt('2026-08-22');newSeason();W.S.age0=W.me.age;advance();saveW();NEW=null;hub()}
+/* ---------- pantalla principal ---------- */
+function curTeam(){return W.T[W.cur]}
+function isSelNow(){return W.next&&W.next.sel}
+function hub(){if(!W)return exitWM();if(!W.next)advance();saveW();const n=W.next,t=curTeam(),S=W.S;const sel=isSelNow();
+ const k=sel?{a:CT[W.nat].kit[0],b:CT[W.nat].kit[1]}:t.k1;const nm=sel?'Selecció de '+CT[W.nat].n:t.nm;const lg=sel?MWN(W.mw.y):lgName(t.c,t.div);
+ let card='';if(n&&!n.screen){const rv=n.b,home=n.home,km0=Math.round(tripKm(n));const vs=n.home===1?`${esc(teamName(rv))} – ${esc(sel?CT[W.nat].n:t.nm)}`:`${esc(sel?CT[W.nat].n:t.nm)} – ${esc(teamName(rv))}`;
+  card=`<div class="wnext"><div class="wsm wyl">${LBL(n.k)}${n.note?' · '+n.note:''}</div><div class="wsm">${fdate(n.d,true)}</div><div class="wvs">${vs}</div><div class="wsm">${n.k==='MWA'?'Viatge a la seu · '+esc(n.venue.city)+' · en avió':n.walk?'Seu del mundial · '+esc(n.venue.city)+' · a peu':home===0?'A casa · a peu':home===2?'Camp neutral · '+km0.toLocaleString('ca-ES')+' km':'Fora · '+km0.toLocaleString('ca-ES')+' km'}${km0>0?' · '+(km0<400?'en autobús':'en avió'):''}</div><div class="wbt2"><button class="wgo" data-play>Jugar</button>${isSim(n.k)?'<button class="walt" data-sim>Simular</button>':''}</div></div>`}
+ else if(n&&n.screen==='end')card=`<div class="wnext"><div class="wt2">Temporada acabada</div><button class="wgo" data-end>Veure el resum</button></div>`;
+ else if(n&&n.screen==='off')card=`<div class="wnext"><div class="wsm wyl">Estiu</div><div class="wt2">Mercat de fitxatges</div><button class="wgo" data-off>Continua</button></div>`;
+ const gs=Object.keys(W.tro).length;
+ ui(`<div class="whd"><button class="wbk" data-exit aria-label="Torna a l'inici">‹</button><div class="whc">${sel?`<span class="wflb" style="background:${CT[W.nat].fl};width:22px;height:15px"></span>`:crestSvg(t.crest||{sh:'e',sy:'c'},k.a,k.b,22)}<div><div class="wt2">${esc(nm)}</div><div class="wsm">${esc(lg)} · Temporada ${String(S.y).slice(2)}/${String(S.y+1).slice(2)}</div></div></div></div>
+ <div class="wme">${faceSvg(W.me,34,k,0)}<div style="flex:1"><b>${esc(W.me.n)}</b><div class="wsm">${W.me.age} anys · dorsal ${W.me.num}</div></div><span class="wy">${stars(W.me.st)}</span></div>
+ ${card}
+ <div class="wtiles">${[['cal','📅','Calendari'],['cla','📊','Classificació'],['sq','👥','Plantilla'],['vit','🏆','Vitrina'],['nw','📰','Notícies'],['club','👕','Club']].map(([v,i,tx])=>`<button data-t="${v}"><span>${i}</span>${tx}</button>`).join('')}</div>
+ <p class="wsm" style="text-align:center">Grand Slam ${gs}/14${W.libre?' · joc lliure':''}</p>`);
+ on('[data-exit]',exitWM);on('[data-play]',()=>goMatch(false));on('[data-sim]',()=>goMatch(true));on('[data-end]',showEnd);on('[data-off]',showOff);
+ on('[data-t]',b=>({cal:showCal,cla:showCla,sq:showSquad,vit:showVit,nw:showNews,club:showClub})[b.dataset.t]())}
+function tripKm(n){if(n.walk||n.home===0)return 0;const a=cityOf(W.next&&n.sel?'N:'+W.nat:n.a),dst=n.venue||cityOf(n.b);return km(coord(a.c,a.city),coord(dst.c,dst.city))*(1)}
+/* ---------- calendari ---------- */
+function showCal(){const S=W.S;let rows='';for(let i=S.i;i<S.tl.length;i++){const sl=S.tl[i],k=sl.k;let tx='';
+ if(/^F\d$/.test(k))tx='vs '+teamName(S.fr[+k[1]-1]);else if(/^L\d+$/.test(k)){const m=S.fx[+k.slice(1)-1].find(([h,a])=>h===W.cur||a===W.cur);if(m)tx=(m[0]===W.cur?'vs ':'a ')+teamName(m[0]===W.cur?m[1]:m[0])+(m[0]===W.cur?' (casa)':' (fora)')}
+ else if(/^C[QSF]$/.test(k))tx='Copa'+(k==='CF'?' · final':k==='CS'?' · semifinal':' · quarts')+' (si hi sou)';else if(/^CH|^F4/.test(k)){if(!S.ch.in)continue;tx=CHN()}else if(/^P/.test(k))tx='Playoff (si us classifiqueu)';else if(/^MW/.test(k)){if(!W.mw||!W.mw.in)continue;tx=MWN(W.mw.y)}else if(k==='END')tx='Fi de temporada';else if(k==='OFF')tx='Mercat de fitxatges';
+ if(!tx)continue;rows+=`<div class="wli${i===S.i?' on':''}"><span>${fdate(sl.d).replace(/ de \d+$/,'')}</span><span>${esc(tx)}</span></div>`}
+ ui(`${head('Calendari','Partits pendents')}<div class="wlist">${rows||'<p class="wsm">No queden partits.</p>'}</div>`);on('[data-back]',hub)}
+/* ---------- classificació ---------- */
+function showCla(tab){const S=W.S;tab=tab||'lg';const tabs=[['lg','Lliga'],['cup','Copa']];if(S.dv===1)tabs.push(['po','Playoff']);if(S.ch.in)tabs.push(['ch','Champions']);if(W.mw&&W.mw.in&&W.mw.y===S.y+1)tabs.push(['mw','Mundial']);
+ let body='';if(tab==='lg'){const t=table(S);body=`<div class="wsm" style="display:flex;justify-content:space-between"><span>Equip</span><span>PJ · DG · Pts</span></div>`+t.map((x,i)=>`<div class="wli${x.id===W.cur?' on':''}"><span><b class="${i<2&&S.dv>1?'wup':i>=4&&S.dv<3?'wdn':''}">${i+1}</b> ${esc(teamName(x.id))}</span><span>${x.pj} · ${x.gf-x.gc>0?'+':''}${x.gf-x.gc} · <b>${x.pt}</b></span></div>`).join('')+`<p class="wsm">${S.dv>1?'<span class="wup">■</span> ascens · ':''}${S.dv<3?'<span class="wdn">■</span> descens':''}${S.dv===1?' · els 4 primers juguen el playoff':''}</p>`}
+ const mline=(m)=>m?`<div class="wli${(m.a===W.cur||m.b===W.cur)?' on':''}"><span>${esc(teamName(m.a))} – ${esc(teamName(m.b))}</span><b>${m.ga} – ${m.gb}</b></div>`:'';
+ const pline=(p)=>`<div class="wli${p.includes(W.cur)?' on':''}"><span>${esc(teamName(p[0]))} – ${esc(teamName(p[1]))}</span><span class="wsm">pendent</span></div>`;
+ if(tab==='cup'){const c=S.cup;if(!c.qf)body='<p class="wsm">Els quarts de final es sortegen després de la jornada 5: el 1r i el 2n passen directament a semifinals.</p>';else{body='<div class="wlb">Quarts de final</div>'+(c.qfr&&c.qfr.length===2?c.qfr.map(mline).join(''):c.qf.map(pline).join(''))+'<div class="wlb">Semifinals</div>'+(c.sfr&&c.sfr.length===2?c.sfr.map(mline).join(''):c.sf?c.sf.map(pline).join(''):'<p class="wsm">Pendent</p>')+'<div class="wlb">Final (camp neutral)</div>'+(c.fr&&c.fr.length?c.fr.map(mline).join(''):c.f?c.f.map(pline).join(''):'<p class="wsm">Pendent</p>')}}
+ if(tab==='po'){const po=S.po;body=po.sf?po.sf.map(s=>{const rs=(po.r&&po.r[s.join('-')])||[];return`<div class="wlb">Semifinal</div>${rs.map(mline).join('')||pline(s)}`}).join('')+(po.f?`<div class="wlb">Final</div>${((po.r&&po.r[po.f.join('-')])||[]).map(mline).join('')||pline(po.f)}`:''):'<p class="wsm">Els 4 primers de la lliga regular juguen semifinals i final al millor de 3 partits.</p>'}
+ if(tab==='ch'){const ch=S.ch;body=ch.g.map((g,i)=>`<div class="wlb">Grup ${'AB'[i]}</div>`+chTable(ch,g).map((x,j)=>`<div class="wli${x.id===W.cur?' on':''}"><span>${j+1} ${esc(teamName(x.id))} ${fl(W.T[x.id].c)}</span><b>${x.pt}</b></div>`).join('')).join('')+(ch.f4?'<div class="wlb">Final Four</div>'+(ch.f4r&&ch.f4r.length===2?ch.f4r.map(mline).join(''):ch.f4.map(pline).join(''))+(ch.ffr?ch.ffr.map(mline).join(''):''):'')}
+ if(tab==='mw'){const mw=W.mw;body=mw.g.map((g,i)=>`<div class="wlb">Grup ${'AB'[i]}</div>`+chTable({r:mw.r},g).map((x,j)=>`<div class="wli${x.id==='N:'+W.nat?' on':''}"><span>${j+1} ${fl(x.id.slice(2))} ${CT[x.id.slice(2)].n}</span><b>${x.pt}</b></div>`).join('')).join('')}
+ ui(`${head('Classificació',lgName(S.c,S.dv))}<div class="wseg">${tabs.map(([v,t])=>`<button class="${tab===v?'on':''}" data-tab="${v}">${t}</button>`).join('')}</div><div class="wlist">${body}</div>`);on('[data-back]',hub);on('[data-tab]',b=>showCla(b.dataset.tab))}
+/* ---------- plantilla ---------- */
+function abInfo(p){const ks=p.me?W.me.ks:[p.k];return`<b>${esc(p.n)}</b> ${ks.map(k=>`<span class="wab">${ABT[k]?ABT[k][0]:k}</span>`).join('')}<br>${ks.map(k=>ABT[k]?ABT[k][1]:'').join(' ')}`}
+function cardP(p,kit,cls){return`<button class="wpc ${cls||''}" data-p="${p.id}">${faceSvg(p,34,kit)}<span class="wpn">${esc(p.n)}${p.me?' <i>TU</i>':''}</span><span class="wy">${stars(p.st)}</span></button>`}
+function showSquad(){const sel=isSelNow();const sq=sel?W.mw.sq[W.nat]:curTeam();const k=sel?{a:CT[W.nat].kit[0],b:CT[W.nat].kit[1]}:curTeam().k1;
+ const gk=sq.gk.map(i=>W.P[i]).filter(Boolean),f=sq.f.map(i=>W.P[i]).filter(Boolean);
+ ui(`${head('Plantilla',sel?'Selecció de '+CT[W.nat].n:esc(curTeam().nm))}<div class="winf" id="winf">Toca un jugador per veure la seva habilitat.</div><div class="wlb">Porters</div><div class="wgrid3">${gk.map(p=>cardP(p,k)).join('')}</div><div class="wlb">Jugadors</div><div class="wgrid3">${f.map(p=>cardP(p,k,p.me?'me':'')).join('')}</div>
+ <p class="wsm">${[...gk,...f].map(p=>`${esc(p.n.split(' ')[0])} ${p.age}a ${fl(p.nat)}`).join(' · ')}</p>`);on('[data-back]',hub);on('[data-p]',b=>{box.querySelector('#winf').innerHTML=abInfo(W.P[b.dataset.p])})}
+/* ---------- vitrina ---------- */
+function showVit(){const cell=(key,lbl,c)=>{const t=W.tro[key];return`<div class="wtr ${t?'on':''}"><div class="wtri">${t?'🏆':'?'}</div>${c?fl(c):''}${lbl}${t?`<small>${t.y} · ${esc(t.club)}</small>`:''}</div>`};
+ ui(`${head('Vitrina del Grand Slam',esc(W.me.n)+' · '+W.me.age+' anys')}<div class="wbigc">${Object.keys(W.tro).length}/14</div><div class="wgrid4">${PLAY.map(c=>cell(c+'L','Lliga',c)+cell(c+'C','Copa',c)).join('')}${cell('CH','Champions')}${cell('MW','Mundial')}</div>
+ <div class="wlb">Altres trofeus</div><p class="wsm">${W.oth.length?W.oth.map(o=>`${esc(o.t)} ${o.y} (${esc(o.club)})`).join(' · '):'Encara cap.'}</p>`);on('[data-back]',hub)}
+/* ---------- notícies ---------- */
+function showNews(){ui(`${head('Notícies','La més nova a dalt')}<div class="wlist">${W.news.map((a,i)=>`<button class="wli wnw" data-i="${i}"><span class="wsm">${a.d?fdate(a.d):''}</span><b>${esc(a.title)}</b></button>`).join('')||'<p class="wsm">Encara no hi ha notícies.</p>'}</div>`);on('[data-back]',hub);on('[data-i]',b=>paper(W.news[+b.dataset.i],showNews))}
+
+/* ---------- mapa (world-atlas 110m, desat al mòbil) ---------- */
+let TOPO=null;
+function loadMap(){if(TOPO)return Promise.resolve(TOPO);try{const c=localStorage.getItem(MAPK);if(c){TOPO=JSON.parse(c);return Promise.resolve(TOPO)}}catch(e){}
+ return fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.text()).then(t=>{TOPO=JSON.parse(t);try{localStorage.setItem(MAPK,t)}catch(e){}return TOPO}).catch(()=>null)}
+function arcsOf(tp){const tr=tp.transform;return tp.arcs.map(a=>{let x=0,y=0;return a.map(([dx,dy])=>{x+=dx;y+=dy;return[x*tr.scale[0]+tr.translate[0],y*tr.scale[1]+tr.translate[1]]})})}
+let ARCS=null;
+function landPath(tp,P){ARCS=ARCS||arcsOf(tp);const out=[];const ring=r=>{let pts=[];for(const ai of r){const a=ai<0?ARCS[~ai].slice().reverse():ARCS[ai];pts=pts.concat(pts.length?a.slice(1):a)}let s='',prev=null;for(const p of pts){const q=P(p[1],p[0]);s+=(prev===null||Math.abs(p[0]-prev)>180?'M':'L')+q[0].toFixed(1)+' '+q[1].toFixed(1);prev=p[0]}return s+'Z'};
+ for(const g of tp.objects.countries.geometries){if(g.type==='Polygon')for(const r of g.arcs)out.push(ring(r));else if(g.type==='MultiPolygon')for(const pl of g.arcs)for(const r of pl)out.push(ring(r))}return out.join('')}
+const merc=(lat,lon)=>[lon*Math.PI/180,-Math.log(Math.tan(Math.PI/4+cl(lat,-80,80)*Math.PI/360))];
+function gcPts(a,b,n){const r=Math.PI/180,toV=([la,lo])=>[Math.cos(la*r)*Math.cos(lo*r),Math.cos(la*r)*Math.sin(lo*r),Math.sin(la*r)];const A=toV(a),B=toV(b);const w=Math.acos(cl(A[0]*B[0]+A[1]*B[1]+A[2]*B[2],-1,1));const out=[];for(let i=0;i<=n;i++){const t=i/n;let v;if(w<1e-6)v=A;else{const s1=Math.sin((1-t)*w)/Math.sin(w),s2=Math.sin(t*w)/Math.sin(w);v=[A[0]*s1+B[0]*s2,A[1]*s1+B[1]*s2,A[2]*s1+B[2]*s2]}out.push([Math.atan2(v[2],Math.hypot(v[0],v[1]))/r,Math.atan2(v[1],v[0])/r])}return out}
+/* ---------- animació de viatge (vertical) ---------- */
+function banner(b){const lt=lum(b.a)>.6;return`<div class="wban" style="background:${b.a};color:${lt?'#15171b':'#fff'};border-bottom-color:${b.b}"><div class="wbt" style="color:${lt?'#15171b':b.b===b.a?'#ffd23f':b.b}">${esc(b.ty)}</div><div class="wbn">${esc(b.t)}</div><div class="wbs">${esc(b.s)}</div></div>`}
+function trip(o,done){let fin=false,raf=0;const end=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);setTimeout(done,450)};
+ ui(`<div class="wtrip"><svg id="wts" viewBox="0 0 180 320" preserveAspectRatio="xMidYMid slice"></svg>${banner(o.ban)}<div class="wkm" id="wkm"></div><button class="wskip" id="wskip">Saltar</button></div>`);
+ const svg=box.querySelector('#wts'),kmEl=box.querySelector('#wkm');box.querySelector('#wskip').onclick=()=>{skip=true};let skip=false;
+ if(o.mode==='walk'){walkScene(svg,o);const t0=performance.now();const pl=svg.querySelector('#wpl'),fans=[...svg.querySelectorAll('.wfn')];kmEl.textContent=o.walkTxt||'A peu';
+  const step=now=>{const p=skip?1:Math.min(1,(now-t0)/3600),e=1-Math.pow(1-p,2);pl.setAttribute('transform',`translate(${(-20+e*(o.door+20)).toFixed(1)},${(o.gy-Math.abs(Math.sin(now/110))*2).toFixed(1)})`);for(const f of fans)f.setAttribute('transform',`translate(${f.dataset.x},${(+f.dataset.y-Math.abs(Math.sin(now/170+ +f.dataset.p))*4).toFixed(1)})`);if(p<1)raf=requestAnimationFrame(step);else end()};raf=requestAnimationFrame(step);return}
+ const dist=km(o.from,o.to),mode=dist<400?'bus':'plane',kmT=Math.round(dist*(mode==='bus'?1.3:1));
+ const draw=(tp)=>{const pts=gcPts(o.from,o.to,60);const pr=pts.map(p=>merc(p[0],p[1]));let x0=Math.min(...pr.map(p=>p[0])),x1=Math.max(...pr.map(p=>p[0])),y0=Math.min(...pr.map(p=>p[1])),y1=Math.max(...pr.map(p=>p[1]));
+  const pad=Math.max(.012,Math.max(x1-x0,y1-y0)*.22);x0-=pad;x1+=pad;y0-=pad;y1+=pad;const fx=[10,95,170,290];const sc=Math.min((fx[2]-fx[0])/(x1-x0),(fx[3]-fx[1])/(y1-y0));const cx=(x0+x1)/2,cy=(y0+y1)/2;const P=(la,lo)=>{const m=merc(la,lo);return[90+(m[0]-cx)*sc,(fx[1]+fx[3])/2+(m[1]-cy)*sc]};
+  const route=pts.map(p=>P(p[0],p[1]));const rd=route.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  svg.innerHTML=`<rect width="180" height="320" fill="#5aa9e6"/>${tp?`<path d="${landPath(tp,P)}" fill="#9fd88a" stroke="#e9f5df" stroke-width=".6" fill-rule="evenodd"/>`:''}<path d="${rd}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".85"/><path id="wdone" fill="none" stroke="${o.ban.b}" stroke-width="2.6" stroke-linecap="round"/>
+  ${[[route[0],o.fromN,o.ban.b],[route[route.length-1],o.toN,'#e63946']].map(([q,n,c])=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}" stroke="#fff" stroke-width="1.5"/><text x="${q[0]}" y="${q[1]+14}" text-anchor="middle" font-size="10" font-weight="600" font-family="Barlow" fill="#15171b" paint-order="stroke" stroke="#ffffffcc" stroke-width="3">${esc(n)}</text>`).join('')}
+  <g id="wcl" fill="#fff" opacity=".85"><ellipse cx="40" cy="150" rx="13" ry="5"/><ellipse cx="48" cy="147" rx="8" ry="5"/><ellipse cx="130" cy="210" rx="14" ry="5"/></g><g id="wveh">${mode==='bus'?`<rect x="-11" y="-7" width="22" height="11" rx="3" fill="${o.ban.a}" stroke="#fff" stroke-width=".8"/><rect x="-9" y="-5" width="5" height="4" fill="#cfe8ff"/><rect x="-2" y="-5" width="5" height="4" fill="#cfe8ff"/><rect x="5" y="-5" width="4" height="4" fill="#cfe8ff"/><rect x="-11" y="0" width="22" height="1.5" fill="${o.ban.b}"/><circle cx="-6" cy="4.5" r="2.4" fill="#222"/><circle cx="6" cy="4.5" r="2.4" fill="#222"/>`:`<path d="M-13 0 L10 -2 L14 0 L10 2Z" fill="#fff" stroke="#6b7280" stroke-width=".6"/><path d="M-1 -1.5 L-7 -11 L-3 -11 L4 -1.5Z" fill="#fff" stroke="#6b7280" stroke-width=".6"/><path d="M-1 1.5 L-7 11 L-3 11 L4 1.5Z" fill="#fff" stroke="#6b7280" stroke-width=".6"/><path d="M-12 0 L-15 -6 L-12 -6 L-9 0Z" fill="${o.ban.a}"/>`}</g>`;
+  const dn=svg.querySelector('#wdone'),vh=svg.querySelector('#wveh'),clg=svg.querySelector('#wcl');const DUR=mode==='bus'?4000:5000,t0=performance.now();
+  const step=now=>{const p=skip?1:Math.min(1,(now-t0)/DUR),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const n=Math.max(1,Math.round(e*60));dn.setAttribute('d',route.slice(0,n+1).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''));
+   const q=route[n],q0=route[Math.max(0,n-1)];const b=Math.sin(now/90);if(mode==='bus')vh.setAttribute('transform',`translate(${q[0]},${q[1]-6+b}) scale(${q[0]<q0[0]?-1:1},1)`);else vh.setAttribute('transform',`translate(${q[0]},${q[1]+b*.8}) rotate(${Math.atan2(q[1]-q0[1],q[0]-q0[0])*180/Math.PI||0})`);
+   clg.setAttribute('transform',`translate(${((now/50)%40)-20},0)`);kmEl.textContent=Math.round(kmT*e).toLocaleString('ca-ES')+' km · '+(mode==='bus'?'en autobús':'en avió');if(p<1)raf=requestAnimationFrame(step);else end()};raf=requestAnimationFrame(step)};
+ loadMap().then(tp=>{if(!fin)draw(tp)})}
+function walkScene(svg,o){const W2=180,H2=320,gy=H2*.8,hx=30,hw=W2-38,hh=74,hy=gy-hh,door=hx+hw/2;o.door=door;o.gy=gy;
+ let s=`<rect width="${W2}" height="${H2}" fill="#8fd0ff"/><g fill="#fff" opacity=".9"><ellipse cx="40" cy="120" rx="16" ry="6"/><ellipse cx="50" cy="116" rx="10" ry="6"/><ellipse cx="130" cy="100" rx="14" ry="5"/></g><rect y="${gy}" width="${W2}" height="${H2-gy}" fill="#c9ced6"/><rect y="${gy-2}" width="${W2}" height="3" fill="#9aa0a8"/><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" fill="#f1f1ee" stroke="#9aa0a8"/><path d="M${hx-6} ${hy} L${door} ${hy-26} L${hx+hw+6} ${hy}Z" fill="${o.roof||o.ban.a}"/><rect x="${hx+8}" y="${hy+8}" width="${hw-16}" height="10" fill="${o.ban.b}"/><rect x="${door-12}" y="${gy-30}" width="24" height="30" fill="#3a3f48"/>`;
+ if(o.sign)s+=`<g transform="translate(90,${hy-48})"><line x1="-70" y1="-10" x2="-70" y2="16" stroke="#6b4f2a" stroke-width="2"/><line x1="70" y1="-10" x2="70" y2="16" stroke="#6b4f2a" stroke-width="2"/><path d="M-70 -10 Q0 -2 70 -10 L70 8 Q0 16 -70 8Z" fill="#fff" stroke="${o.ban.a}" stroke-width="2"/><text x="0" y="3" text-anchor="middle" font-family="Teko" font-weight="600" font-size="12" fill="${o.ban.a}">${esc(o.sign)}</text></g>`;
+ const n=o.fans||10,cols=o.fanCols||[o.ban.a,o.ban.b];for(let i=0;i<n;i++){const row=i%3,x=8+((i*37)%(W2-16)),y=gy+8+row*9;if(Math.abs(x-door)<15)continue;const c=cols[i%cols.length];s+=`<g class="wfn" data-x="${x}" data-y="${y}" data-p="${(i*.9)%6.28}"><circle cy="-9" r="3" fill="${SK[i%4]}"/><rect x="-3" y="-6" width="6" height="7" rx="1.5" fill="${c}"/><line x1="-3" y1="-5" x2="-6" y2="-11" stroke="${c}" stroke-width="2"/><line x1="3" y1="-5" x2="6" y2="-11" stroke="${c}" stroke-width="2"/>${i%4===0?`<rect x="5" y="-18" width="9" height="6" fill="${cols[(i+1)%cols.length]}"/>`:''}</g>`}
+ s+=`<g id="wpl">${[0,16,32,48].map(d=>`<g transform="translate(${-d},0)"><circle cx="0" cy="-24" r="4.5" fill="${d?SK[d/16%4]:W.me.sk}"/><rect x="-4.5" y="-19" width="9" height="12" rx="2" fill="${o.ban.a}"/><rect x="-1" y="-19" width="2" height="12" fill="${o.ban.b}"/><rect x="-3.5" y="-7" width="3" height="9" fill="#333"/><rect x=".5" y="-7" width="3" height="9" fill="#333"/><rect x="5" y="-16" width="4" height="8" rx="1" fill="#555"/></g>`).join('')}</g>`;svg.innerHTML=s}
+/* ---------- partit ---------- */
+function myKit(n){if(n.sel)return{a:CT[W.nat].kit[0],b:CT[W.nat].kit[1],ty:'l'};return curTeam().k1}
+function matchTrip(n,done){const sel=!!n.sel;const k=myKit(n);const ban={a:k.a,b:k.b,ty:LBL(n.k),t:(n.home===1?teamName(n.b)+' – '+(sel?CT[W.nat].n:curTeam().nm):(sel?CT[W.nat].n:curTeam().nm)+' – '+teamName(n.b)),s:fdate(n.d,true)};
+ const lvl=W.cur==='SEL'?3:(curTeam()||{}).div;const fans={3:10,2:22,1:40}[lvl]||30;
+ if(n.walk&&!(n.k==='MWA')){return trip({mode:'walk',ban,fans:40,fanCols:[k.a,k.b,...CT[n.b.slice(2)].kit],walkTxt:'A peu · '+n.venue.city},done)}
+ if(n.home===0){return trip({mode:'walk',ban,fans,walkTxt:'Partit a casa · a peu'},done)}
+ let from,fromN,to,toN;if(n.k==='MWA'){const c=W.nat;from=coord(c,CT[c].cap)[0]?coord(c,CT[c].cap):coord(c,Object.keys(D.city[c])[0]);fromN=CT[c].cap;to=coord(n.venue.c,n.venue.city);toN=n.venue.city;ban.ty=MWN(W.mw.y);ban.t='La selecció viatja a '+n.venue.city;ban.s='Concentració · '+fdate(n.d)}
+ else{const me=curTeam();from=coord(me.c,me.city);fromN=me.city;const v=n.venue||(n.neutral&&W.S.cup.venue)||cityOf(n.b);to=coord(v.c,v.city);toN=v.city}
+ trip({mode:'map',from,to,fromN,toN,ban},done)}
+function bestLineup(sq){const g=sq.gk.map(i=>W.P[i]).filter(Boolean).sort((a,b)=>b.st-a.st);const f=sq.f.map(i=>W.P[i]).filter(p=>p&&!p.me).sort((a,b)=>b.st-a.st);const hasMe=sq.f.includes('me');return{gk:g[0]&&g[0].id,f:hasMe?['me',f[0]&&f[0].id]:[f[0]&&f[0].id,f[1]&&f[1].id]}}
+function goMatch(sim){const n=W.next;if(!n||n.screen)return hub();matchTrip(n,()=>{if(sim){n.lineup=bestLineup(n.sel?W.mw.sq[W.nat]:curTeam());const r=simM(n.sel?'N:'+W.nat:W.cur,n.b,n.home,!!n.nd);afterResult(r)}else lineup(n)})}
+function lineup(n){const sq=n.sel?W.mw.sq[W.nat]:curTeam();const k=myKit(n);n.lineup=n.lineup||bestLineup(sq);const L=n.lineup;
+ const draw=(info)=>{const gk=sq.gk.map(i=>W.P[i]).filter(Boolean),fs=sq.f.map(i=>W.P[i]).filter(Boolean);const slot=(id,x,y)=>{const p=W.P[id];return p?`<div class="wsl" style="left:${x}%;top:${y}%">${faceSvg(p,28,k)}<span>${esc(p.n.split(' ')[0])}</span></div>`:''};
+  ui(`${head('Alineació',LBL(n.k)+' · '+esc(teamName(n.b)))}<div class="wpitch">${slot(L.gk,50,78)}${slot(L.f[0],28,34)}${slot(L.f[1],72,34)}</div><div class="winf" id="winf">${info||'Toca un jugador per veure la seva habilitat.'}</div>
+  <div class="wlb">Porter</div><div class="wgrid3">${gk.map(p=>cardP(p,k,p.id===L.gk?'on':'')).join('')}</div><div class="wlb">Jugadors · tu sempre surts</div><div class="wgrid3">${fs.map(p=>cardP(p,k,p.me?'me':L.f.includes(p.id)?'on':'')).join('')}</div>
+  <div class="wft"><button class="wgo" data-go>A la pista</button></div>`);
+  on('[data-back]',hub);on('[data-p]',b=>{const p=W.P[b.dataset.p];if(p.gk)L.gk=p.id;else if(!p.me){if(L.f.includes('me'))L.f=['me',p.id];else if(!L.f.includes(p.id))L.f=[L.f[1],p.id]}draw(abInfo(p))});on('[data-go]',()=>bigMatch(n)?present(n,()=>engine(n)):engine(n))};draw()}
+/* connexió amb el motor del JOK */
+let BAK=null,WMG=[];
+function chOf(p){return{n:p.n,g:p.g,num:p.num,sk:p.sk,hr:p.hr,hs:p.hs,k:p.me?W.me.ks[0]:p.k,ks:p.me?W.me.ks.slice():undefined,st:p.st,ab:p.me?W.me.ks.map(k=>ABT[k][0]).join(' · '):(ABT[p.k]||[''])[0],me:p.me?1:0,pid:p.id}}
+function engine(n){const sel=!!n.sel;const mySq=n.lineup;const rv=tsq(n.b);const rl=bestLineup(rv);
+ const myT=sel?null:curTeam();const mk=myKit(n);const rk=rivalKit(n,mk);
+ BAK={ro:ROSTER.slice(0,4),gk:GKR.slice(0,2),sq:JSON.parse(JSON.stringify(cfg.sq)),st:ST,fm:fixMine,rr:randRival,mode};
+ ROSTER[0]=chOf(W.P[mySq.f[0]]);ROSTER[1]=chOf(W.P[mySq.f[1]]);ROSTER[2]=chOf(W.P[rl.f[0]]);ROSTER[3]=chOf(W.P[rl.f[1]]);GKR[0]=chOf(W.P[mySq.gk]);GKR[0].k=W.P[mySq.gk].k;GKR[1]=chOf(W.P[rl.gk]);GKR[1].k=W.P[rl.gk].k;
+ cfg.sq[0]={gk:0,f:[0,1]};cfg.sq[1]={gk:1,f:[2,3]};
+ mkKit('wmA',sel?CT[W.nat].n:myT.nm,mk.ty==='r'?'r':'l',mk.a,mk.ty==='r'?mk.b:null);mkKit('wmB',teamName(n.b),rk.ty==='r'?'r':'l',rk.a,rk.ty==='r'?rk.b:null);
+ MTN=[{name:shortN(sel?CT[W.nat].n:myT.nm),col:'wmA'},{name:shortN(teamName(n.b)),col:'wmB'}];
+ const lvBase=n.sel||/^CH|^F4/.test(n.k)?1:{3:.1,2:.44,1:.75}[W.S.dv];const adj=(sqStr(rv)-sqStr(sel?W.mw.sq[W.nat]:{gk:myT.gk,f:myT.f}))*.06;
+ CUSTLV=lerpLV(cl(lvBase+adj,0,1.1));CHM={draw:!n.nd};STM={home:n.home!==1,e:'WM',cat:0};PAV=n.sel||/^CH|^F4|CF|PF/.test(n.k)?3:{3:0,2:1,1:2}[W.S.dv];
+ BAK.v=venueSetup(n);fixMine=()=>{};randRival=()=>{};mode='cpu';role='local';WMG=[];window.WMLIVE=n;hideUi();startMatch()}
+function restore(){if(!BAK)return;for(let i=0;i<4;i++)ROSTER[i]=BAK.ro[i];GKR[0]=BAK.gk[0];GKR[1]=BAK.gk[1];cfg.sq=BAK.sq;venueRestore(BAK.v);ST=BAK.st;fixMine=BAK.fm;randRival=BAK.rr;mode=BAK.mode||'cpu';BAK=null;MTN=null;CHM=null;STM=null;CUSTLV=null;PAV=3;window.WMLIVE=null;try{if(typeof save==='function')save()}catch(e){}}
+const elapsedMin=()=>{if(golden)return 51+Math.floor(Math.random()*4);const el=(half-1)*120+(120-clock);return cl(1+Math.floor(el/240*50),1,50)};
+/* comptem els gols amb minut i autor */
+const _goal=goal;goal=function(T){try{if(window.WMLIVE){const sc=ball.by&&ball.by.team===T?ball.by:null;let as=sc?(ball.lt===sc?ball.lt2:ball.lt):null;if(as&&(as.team!==T||as===sc))as=null;const g={T,min:elapsedMin(),sc:sc&&sc.ch?sc.ch.pid:null,as:as&&as.ch?as.ch.pid:null};WMG.push(g);if(ball.dbl)WMG.push(Object.assign({},g))}}catch(e){}return _goal.apply(this,arguments)};
+window.wmAfterMatch=function(){const n=window.WMLIVE;$('half').hidden=true;try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+ const goals=WMG.map(g=>{if(!g.sc){const sq=g.T===0?n.lineup:bestLineup(tsq(n.b));g.sc=sq.f[Math.floor(R()*2)]}return g});
+ const res={ga:score[0],gb:score[1],gold:golden,goals};restore();state='menu';afterResult(res)};
+function abortMatch(){if(!window.WMLIVE)return;restore();setTimeout(()=>{$('home').hidden=true;hub()},30)}
+function afterResult(res){const {art,cel}=record(res);saveW();const fin=()=>paper(art,()=>{advance();saveW();hub()});
+ const run=i=>{if(i>=cel.length)return fin();celebrate(cel[i],()=>run(i+1))};run(0)}
+function celebrate(c,next){let bk=null;const back=()=>{if(bk){for(let i=0;i<8;i++){PORT[i]=bk.p[i];ROSTER[i]=bk.r[i]}GKR[0]=bk.g[0];GKR[1]=bk.g[1];bk=null}next()};
+ try{const sel=!!c.sel,k=myKit({sel});mkKit('wmA',sel?CT[W.nat].n:curTeam().nm,k.ty==='r'?'r':'l',k.a,k.ty==='r'?k.b:null);
+  const sq=sel?W.mw.sq[W.nat]:curTeam();const fs=['me',...sq.f.filter(i=>i!=='me')].filter(i=>W.P[i]&&(i!=='me'||sq.f.includes('me'))).slice(0,8),gs=sq.gk.filter(i=>W.P[i]).slice(0,2);
+  bk={p:PORT.slice(0,8),r:ROSTER.slice(0,8),g:GKR.slice(0,2)};const pm=(cc,ch)=>{const cur=PORT.slice(0,8);for(let j=0;j<8;j++)PORT[j]=bk.p[j];try{return portMe(cc,ch)}finally{for(let j=0;j<8;j++)PORT[j]=cur[j]}};for(let i=0;i<8;i++){PORT[i]=pm;ROSTER[i]=chOf(W.P[fs[i%fs.length]])}GKR[0]=chOf(W.P[gs[0]]);GKR[1]=chOf(W.P[gs[1%gs.length]]);
+  hideUi();trophyGen('wmA',(sel?CT[W.nat].n:curTeam().nm)+' · '+c.l,c.t,back,[/LLIGA|ASCENS/.test(c.t)?'lliga':'copa']);
+  const ord=[[1,0],[0,1],[0,2],[0,3],[0,0],[0,4],[0,5],[0,6],[0,7],[1,1]];[...$('trRow').children].forEach((f,j)=>{const o=ord[j];if(o&&(o[0]?o[1]>=gs.length:o[1]>=fs.length))f.remove()})}
+ catch(e){console.error(e);$('tro').hidden=true;back()}}
+/* ---------- diari ---------- */
+function paper(a,back){const k=a.kit||{a:'#d7303b',b:'#ffd23f'};const fig=a.mvpF?`<g transform="translate(90,92) scale(1.9)"><circle cx="0" cy="-26" r="4.5" fill="${a.mvpF.sk}"/><rect x="-5" y="-21" width="10" height="12" rx="2" fill="${k.a}"/><rect x="-1" y="-21" width="2" height="12" fill="${k.b}"/><text x="0" y="-13" text-anchor="middle" font-family="Teko" font-size="5" fill="#fff">${a.mvpF.num||''}</text><line x1="-5" y1="-20" x2="-11" y2="-31" stroke="${a.mvpF.sk}" stroke-width="2.2" stroke-linecap="round"/><line x1="5" y1="-20" x2="12" y2="-34" stroke="#d9b38c" stroke-width="2" stroke-linecap="round"/><rect x="-4" y="-9" width="3" height="8" fill="#222"/><rect x="1" y="-9" width="3" height="8" fill="#222"/></g>`:'';
+ ui(`<div class="wnp"><div class="wnm"><span>${esc(a.np)}</span><small>${a.d?fdate(a.d,true):''}${a.comp?' · '+esc(a.comp):''}</small></div><h2>${esc(a.title)}</h2><p class="went">${esc(a.ent)}</p>
+ ${a.ga!=null?`<svg viewBox="0 0 180 96" class="wnpi" aria-hidden="true"><rect width="180" height="96" fill="#2f6fb5"/><rect width="180" height="22" fill="#1b1e24"/>${Array.from({length:18},(_,i)=>`<circle cx="${6+i*10}" cy="${8+(i%2)*6}" r="3" fill="${i%3?k.a:k.b}"/>`).join('')}<rect y="22" width="180" height="3" fill="#f1f1ee"/>${fig}</svg><div class="wfx"><b>${esc(a.A)} ${a.ga} - ${a.gb} ${esc(a.B)}${a.gold?" (gol d'or)":''}</b><br>${a.goals.map(g=>`${esc(g.sc)} ${g.min}'`).join(' · ')||'Sense gols'}</div>`:''}
+ ${a.p1?`<p>${esc(a.p1)}</p>`:''}${a.p2?`<p>${esc(a.p2)}</p>`:''}${a.quote?`<p class="wq">"${esc(a.quote)}" — ${esc(a.qwho)}</p>`:''}${a.mvp&&a.ga!=null?`<div class="wfx wyl2">Jugador del partit: ${esc(a.mvp)}${a.mvpTxt?' · '+esc(a.mvpTxt):''}</div>`:''}
+ <button class="wgo" data-c>Continuar</button></div>`);on('[data-c]',back)}
+/* ---------- fi de temporada ---------- */
+function showEnd(){if(!W.endRes){W.endRes=endSeason();saveW()}const o=W.endRes,S=W.S,t=curTeam();let pick0=null;
+ const ab=o.abil&&W.me.ks.length<3?ABK2.filter(k=>!W.me.ks.includes(k)):[];
+ ui(`${head('Temporada acabada',`Temporada ${String(S.y).slice(2)}/${String(S.y+1).slice(2)} · ${esc(lgName(S.c,S.dv))}`,false)}
+ <div class="wblk"><div class="wsm">Club</div><div class="wbigc">${o.pos}r</div><div class="wt2">${o.up?'Ascens a '+esc(lgName(S.c,o.ndv)):o.down?'Descens a '+esc(lgName(S.c,o.ndv)):'Continueu a '+esc(lgName(S.c,o.ndv))}</div>${o.titles.length?`<div class="wy">${o.titles.map(esc).join(' · ')}</div>`:''}${o.pre?'<div class="wsm">L\'equip ha fet una gran pretemporada: tindreu nivell de Champions.</div>':''}${o.ctr?'<div class="wy">Premi: ja pots posar una imatge al centre de la pista (Club).</div>':o.up&&W.cur==="H"&&o.ndv===2?'<div class="wy">Premi: nous estils de samarreta i d\'escut (Club).</div>':o.up&&W.cur==="H"&&o.ndv===1?'<div class="wy">Premi: ja pots personalitzar el pavelló (Club).</div>':''}</div>
+ <div class="wblk"><div class="wsm">${esc(W.me.n)}</div><div class="wt2">${W.me.age} anys</div><div class="wy">${stars(W.me.st)}</div><div class="wsm">${W.me.cgl||0} gols i ${W.me.cas||0} assistències a la carrera</div></div>
+ ${ab.length?`<div class="wblk"><div class="wsm">Nova habilitat · tria'n 1</div><div class="wchips">${ab.map(k=>`<button class="wch" data-ab="${k}">${ABT[k][0]}</button>`).join('')}</div><div class="wsm" id="wabd">Ja tens: ${W.me.ks.map(k=>ABT[k][0]).join(', ')}</div></div>`:''}
+ <p class="wmsg" id="wmsg"></p><div class="wft"><button class="wgo" data-c>Continuar</button></div>`);
+ on('[data-ab]',b=>{pick0=b.dataset.ab;box.querySelectorAll('[data-ab]').forEach(x=>x.classList.toggle('on',x===b));box.querySelector('#wabd').textContent=ABT[pick0][1]});
+ on('[data-c]',()=>{if(ab.length&&!pick0){box.querySelector('#wmsg').textContent='Tria la nova habilitat.';return}if(pick0)W.me.ks.push(pick0);
+  const retire=!W.libre&&(W.goalDone||S.age0>=44);W.endRes=null;if(retire){saveW();return showRetire()}contSummer()})}
+function contSummer(){const S=W.S;if((S.y+1)%2===0&&!(W.mw&&W.mw.y===S.y+1))setupMundial();S.tl.push({k:'OFF',d:ds(new Date(Date.UTC(S.y+1,6,25)))});S.i++;W.next=null;advance();saveW();hub()}
+/* ---------- fitxatges ---------- */
+function showOff(){const cur=curTeam(),M=W.me;let mode='none';if(!W.libre&&M.age>=44&&W.cur!=='H')mode='last';else if(allTwelve()&&W.cur!=='H')mode='home';else if(cur.div===1)mode='offers';
+ if(mode==='offers'&&!W.offs)W.offs=mkOffers();saveW();
+ const tcount=c=>(W.tro[c+'L']?1:0)+(W.tro[c+'C']?1:0);
+ let body='';if(mode==='last')body=`<div class="wblk"><div class="wt2">Última temporada</div><p class="wsm">Fas ${M.age} anys. És l'hora de tornar al ${esc(W.T.H.nm)} per jugar-hi la temporada de comiat.</p></div><button class="wgo" data-home>Tornar a casa</button>`;
+ else if(mode==='home')body=`<div class="wblk"><div class="wt2">Ho has guanyat tot fora!</div><p class="wsm">Tens les 12 lligues i copes. Ara toca tornar al ${esc(W.T.H.nm)} i ${CT[W.nat].eu?'guanyar-hi la Champions':'guanyar-hi la lliga i la copa la mateixa temporada'}.</p></div><button class="wgo" data-home>Tornar a casa</button>`;
+ else if(mode==='offers')body=W.offs.map(id=>{const t=W.T[id],n=tcount(t.c);return`<div class="woff" style="border-color:${n===2?'#3cbf6a':n===1?'#f0a23a':'#e63946'}"><div>${fl(t.c)}<b>${esc(t.nm)}</b></div><div class="wsm">${esc(lgName(t.c,1))} · plantilla <span class="wy">${stars(Math.round(str(t)))}</span></div><div class="wsm">${W.lastCh&&W.lastCh[t.c]&&W.lastCh[t.c][0]===id&&CT[t.c].eu?'Juga la Champions':'No juga la Champions'}</div><div class="wsm">Els teus títols aquí: Lliga ${W.tro[t.c+'L']?'✓':'✗'} · Copa ${W.tro[t.c+'C']?'✓':'✗'}</div><button class="wgo" data-acc="${id}">Acceptar</button></div>`}).join('')+`<button class="walt" data-stay>Quedar-me al ${esc(cur.nm)}</button><p class="wsm">Contracte mínim d'una temporada.</p>`;
+ else body=`<div class="wblk"><p class="wsm">A les divisions inferiors no hi ha ofertes: has de pujar a primera amb el teu club.</p></div><button class="wgo" data-stay>Continuar</button>`;
+ ui(`${head('Mercat de fitxatges',`Estiu ${W.S.y+1} · ${esc(M.n)}, ${M.age} anys ${stars(M.st)}`,false)}${body}`);
+ on('[data-stay]',()=>{W.offs=null;nextSeason()});
+ on('[data-acc]',b=>{const id=b.dataset.acc,t=W.T[id],me=curTeam();trip({mode:'map',from:coord(me.c,me.city),to:coord(t.c,t.city),fromN:me.city,toN:t.city,ban:{a:t.k1.a,b:t.k1.b,ty:'Fitxatge',t:'Nou equip: '+t.nm,s:'La propera temporada jugaràs al '+t.nm}},()=>{moveTo(id);W.offs=null;nextSeason()})});
+ on('[data-home]',()=>{const me=curTeam(),H=W.T.H;trip({mode:'map',from:coord(me.c,me.city),to:coord(H.c,H.city),fromN:me.city,toN:H.city,ban:{a:H.k1.a,b:H.k1.b,ty:'Tornada a casa',t:W.me.n+' torna al '+H.nm,s:'Estiu '+(W.S.y+1)}},()=>{trip({mode:'walk',ban:{a:H.k1.a,b:H.k1.b,ty:'Benvingut a casa',t:H.nm,s:H.city},fans:40,sign:'BENVINGUT A CASA!',walkTxt:'El poble t\'espera'},()=>{moveTo('H');W.offs=null;nextSeason()})})})}
+function nextSeason(){W.y=W.S.y+1;W.mwIn=false;newSeason();W.S.age0=W.me.age;advance();saveW();hub()}
+/* ---------- retirada ---------- */
+function showRetire(){const M=W.me,k=curTeam().k1;const clubs=[...new Set(W.hist.map(h=>h.club))];
+ ui(`${head(esc(M.n)+' es retira',esc(curTeam().nm)+' · '+M.age+' anys',false)}<svg viewBox="0 0 150 90" class="wnpi" aria-hidden="true"><rect width="150" height="90" fill="#262a31"/><line x1="0" y1="8" x2="150" y2="8" stroke="#3a3f48" stroke-width="2"/><line x1="75" y1="8" x2="75" y2="20" stroke="#9aa0a8"/><path d="M60 20 L68 20 L70 24 L80 24 L82 20 L90 20 L96 30 L90 34 L88 30 L88 56 L62 56 L62 30 L60 34 L54 30Z" fill="${k.a}" stroke="#fff" stroke-width=".8"/><rect x="72" y="24" width="2" height="32" fill="${k.b}"/><rect x="76" y="24" width="2" height="32" fill="${k.b}"/><text x="75" y="46" text-anchor="middle" font-family="Teko" font-size="14" fill="#fff">${M.num}</text><text x="75" y="72" text-anchor="middle" font-family="Teko" font-size="11" fill="#ffd23f">${esc(M.n.split(' ').slice(-1)[0].toUpperCase())}</text></svg>
+ <p class="wsm">El club penja la samarreta número ${M.num} per sempre.</p><div class="wblk wsm">${W.hist.length} temporades · ${M.cpj||0} partits · ${M.cgl||0} gols · ${M.cas||0} assistències<br>Clubs: ${clubs.map(esc).join(' · ')}<br><span class="wy">Grand Slam ${Object.keys(W.tro).length}/14${W.goalDone?' · objectiu final aconseguit':''}</span></div>
+ <div class="wblk wsm"><b>Crèdits</b><br>JOK · Mode Història Mundial. Idea i disseny: Arnau Russell.</div>
+ <div class="wft"><button class="wgo" data-free>Joc lliure</button><button class="walt" data-new>Nova carrera</button></div>`);
+ on('[data-free]',()=>{W.libre=true;contSummer()});let sure=false;on('[data-new]',b=>{if(!sure){sure=true;b.textContent='Toca de nou per esborrar la carrera';return}localStorage.removeItem(WMK);W=null;NEW=null;create(0)})}
+
+/* ---------- grada meitat i meitat en camp neutral ---------- */
+const _fanT=fanT;fanT=function(c){const n=window.WMLIVE;if(n&&n.home===2&&c.team>=0)return c.x<L/2?0:1;return _fanT(c)};
+/* ---------- partits importants ---------- */
+function bigMatch(n){const k=n.k,S=W.S;if(/^(CF|F4F|MWF|PF\d|PS3)$/.test(k))return true;if(W.me.age>=44&&W.cur==='H'&&(k==='L10'||/^P/.test(k)))return true;
+ if(k==='L10'&&!n.sel){const t=table(S),i=t.findIndex(x=>x.id===W.cur);for(const [a,b] of [[0,1],[1,2],[3,4]]){if((i===a||i===b)&&Math.abs(t[a].pt-t[b].pt)<=3)return true}}return false}
+function rivalKit(n,mk){let rk=teamKit(n.b);if(n.home===2||cdist(mk.a,rk.a)<140)rk=teamKit(n.b,true);if(cdist(mk.a,rk.a)<120)rk={a:'#1d1d22',b:'#f4f4f1',ty:'l'};return rk}
+/* ---------- presentació dels equips (sempre horitzontal) ---------- */
+function fig(p,k,gk){const hr=p.hr||'#2b1d12',sk=p.sk||SK[1],girl=p.g;
+ const hair=p.hs==='buzz'?'':p.hs==='curly'?`<circle cx="-4" cy="-37" r="4" fill="${hr}"/><circle cx="2" cy="-39" r="4.5" fill="${hr}"/><circle cx="6" cy="-35" r="3.5" fill="${hr}"/>`:p.hs==='pony'?`<path d="M-7 -36 Q0 -44 7 -36 L7 -34 L-7 -34Z" fill="${hr}"/><path d="M6 -35 Q12 -32 10 -24" stroke="${hr}" stroke-width="3" fill="none" stroke-linecap="round"/>`:p.hs==='braids'?`<path d="M-7 -36 Q0 -44 7 -36 L7 -34 L-7 -34Z" fill="${hr}"/><path d="M-7 -34 L-8 -22 M7 -34 L8 -22" stroke="${hr}" stroke-width="2.6" stroke-linecap="round"/>`:p.hs==='bun'?`<circle cy="-43" r="4" fill="${hr}"/><path d="M-7 -36 Q0 -44 7 -36 L7 -34 L-7 -34Z" fill="${hr}"/>`:`<path d="M-7 -35 Q0 -44 7 -35 L7 -33 L-7 -33Z" fill="${hr}"/>`;
+ const body=gk?`<rect x="-9" y="-28" width="18" height="16" rx="4" fill="#2b2f36"/><rect x="-9" y="-28" width="18" height="4" fill="${k.a}"/><rect x="-8" y="-12" width="7" height="12" rx="2" fill="#f1f1ee"/><rect x="1" y="-12" width="7" height="12" rx="2" fill="#f1f1ee"/>`
+  :`<rect x="-8" y="-28" width="16" height="16" rx="3" fill="${k.a}"/>${k.ty==='r'?`<rect x="-4" y="-28" width="3" height="16" fill="${k.b}"/><rect x="2" y="-28" width="3" height="16" fill="${k.b}"/>`:`<rect x="-8" y="-28" width="16" height="3" fill="${k.b}"/>`}<rect x="-7" y="-12" width="6" height="10" fill="#222"/><rect x="1" y="-12" width="6" height="10" fill="#222"/>`;
+ return `<ellipse cy="3" rx="13" ry="3" fill="#0004"/>${body}<text y="-16" text-anchor="middle" font-family="Teko" font-weight="600" font-size="9" fill="${gk?'#fff':lum(k.a)>.6?'#15171b':'#fff'}">${p.num||''}</text><circle cy="-34" r="7" fill="${sk}"/>${gk?`<path d="M-6 -36 L6 -36 M-6 -32 L6 -32 M-3 -39 L-3 -29 M3 -39 L3 -29" stroke="#9aa0a8" stroke-width="1.2"/>`:hair}<g class="wstk" style="transform-origin:8px -20px"><line x1="8" y1="-20" x2="${gk?14:12}" y2="2" stroke="#c89a5f" stroke-width="2.4" stroke-linecap="round"/><path d="M${gk?14:12} 2 q4 1 6 -2" stroke="#c89a5f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>${[-6,-2,2,6].map(x=>`<circle cx="${x}" cy="1" r="1.3" fill="#ddd"/>`).join('')}`}
+function present(n,done){const sel=!!n.sel,mk=myKit(n),rk=rivalKit(n,mk);const mySq=sel?W.mw.sq[W.nat]:curTeam(),rvSq=tsq(n.b);const L1=n.lineup,L2=bestLineup(rvSq);
+ const order=(sq,lu)=>{const g=sq.gk.filter(i=>W.P[i]);const f=sq.f.filter(i=>W.P[i]);const out=[lu.gk,...lu.f,...f.filter(i=>!lu.f.includes(i)),...g.filter(i=>i!==lu.gk)];return [...new Set(out)].filter(Boolean).slice(0,8).map(i=>W.P[i])};
+ const A=order(mySq,L1),B=order(rvSq,L2);const nmA=sel?CT[W.nat].n:curTeam().nm,nmB=teamName(n.b);
+ let fin=false,raf=0;const el=document.createElement('div');el.className='wpres';document.body.appendChild(el);
+ const end=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);removeEventListener('resize',chk);el.remove();done()};
+ const fan=(i)=>{const x=6+(i%80)*10,row=Math.floor(i/80),y=22+row*17;let left=x<400;let mine=n.home===2?left:(((i*37)%100)<75)===(n.home!==1);const c=mine?(i%3?mk.a:mk.b):(i%3?rk.a:rk.b);return`<g class="wfan" style="animation-delay:${((i*.13)%1).toFixed(2)}s"><rect x="${x-3.5}" y="${y-2}" width="7" height="9" rx="2" fill="${c}"/><circle cx="${x}" cy="${y-5}" r="3" fill="${SK[i%4]}"/></g>`};
+ const slot=(T,i)=>{const col=i%4,row=i<4?0:1;const x=T===0?72+col*88:728-col*88;return[x,row?345:255]};
+ el.innerHTML=`<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet"><rect width="800" height="400" fill="#121418"/><rect width="800" height="78" fill="#262a31"/>${Array.from({length:240},(_,i)=>fan(i)).join('')}
+ <rect x="10" y="84" width="780" height="310" rx="26" fill="#2a6cbd" stroke="#f1f1ee" stroke-width="6"/><line x1="400" y1="87" x2="400" y2="391" stroke="#ffffffcc" stroke-width="2"/><circle cx="400" cy="239" r="42" fill="none" stroke="#ffffffcc" stroke-width="2"/>
+ <rect x="330" y="72" width="44" height="16" fill="#0b0c0f"/><rect x="426" y="72" width="44" height="16" fill="#0b0c0f"/>
+ <g id="wpan"><rect x="30" y="98" width="340" height="52" rx="8" fill="#0b0c0fcc"/><rect x="430" y="98" width="340" height="52" rx="8" fill="#0b0c0fcc"/><rect x="30" y="98" width="8" height="52" fill="${mk.a}"/><rect x="762" y="98" width="8" height="52" fill="${rk.a}"/>
+ <text x="50" y="118" font-family="Barlow" font-weight="600" font-size="15" fill="#9aa0a8">${esc(nmA)}</text><text x="750" y="118" text-anchor="end" font-family="Barlow" font-weight="600" font-size="15" fill="#9aa0a8">${esc(nmB)}</text>
+ <text id="wlA" x="50" y="143" font-family="Teko" font-weight="600" font-size="26" fill="#fff"></text><text id="wlB" x="750" y="143" text-anchor="end" font-family="Teko" font-weight="600" font-size="26" fill="#fff"></text></g>
+ <g id="wpA"></g><g id="wpB"></g><text id="wgo" x="400" y="148" text-anchor="middle" font-family="Teko" font-weight="600" font-size="58" fill="#ffd23f" stroke="#15171b" stroke-width="5" paint-order="stroke" opacity="0">COMENÇA EL PARTIT</text>
+ <text x="400" y="390" text-anchor="middle" font-family="Barlow" font-size="13" fill="#ffffffaa">${esc(LBL(n.k))} · ${esc(fdate(n.d))}</text></svg><button class="wskip">Saltar</button><div class="wrot2"><b>Gira el mòbil</b><span>La presentació es veu en horitzontal.</span></div>`;
+ el.querySelector('.wskip').onclick=end;
+ const gA=el.querySelector('#wpA'),gB=el.querySelector('#wpB'),lA=el.querySelector('#wlA'),lB=el.querySelector('#wlB'),go=el.querySelector('#wgo');
+ const mkG=(T,p,i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=fig(p,T?rk:mk,!!p.gk);(T?gB:gA).appendChild(g);return{g,p,i,T}};
+ const lbl=p=>(p.num||'')+' · '+p.n.toUpperCase()+(p.me?' ★':'');
+ const STEP=Math.min(1000,7000/Math.max(A.length,B.length,1));let started=false,t0=0;const ents=[];
+ const frame=now=>{if(fin)return;const t=now-t0;const k=Math.floor(t/STEP);
+  for(let T=0;T<2;T++){const arr=T?B:A;for(let i=0;i<arr.length&&i<=k;i++){let e=ents.find(x=>x.T===T&&x.i===i);if(!e){e=mkG(T,arr[i],i);ents.push(e);(T?lB:lA).textContent=lbl(arr[i])}
+   const pr=Math.min(1,(t-i*STEP)/(STEP*.8)),q=1-Math.pow(1-pr,3);const sx=T?448:352,sy=92,[tx,ty]=slot(T,i);const x=sx+(tx-sx)*q,y=sy+(ty-sy)*q;e.g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(2)`)}}
+  const tot=Math.max(A.length,B.length)*STEP+STEP*.6;if(t>tot&&!el.classList.contains('up')){el.classList.add('up');go.setAttribute('opacity','1');el.querySelector('#wpan').setAttribute('opacity','0');lA.textContent=esc(shortN(nmA)).toUpperCase();lB.textContent=esc(shortN(nmB)).toUpperCase()}
+  if(t>tot+1600)return end();raf=requestAnimationFrame(frame)};
+ const land=()=>innerWidth>innerHeight||!document.body.classList.contains('touch');
+ function chk(){if(!started&&land()){started=true;el.classList.add('go');t0=performance.now();raf=requestAnimationFrame(frame)}}
+ addEventListener('resize',chk);chk()}
+/* ---------- personalització del club de barri ---------- */
+const BASEC=['vermell','grana','taronja','groc','verd','blaucel','blau','lila','negre','blanc'];
+function colKeys(){const ks=Object.keys(COL).filter(k=>!/[_\d]/.test(k)&&!/^wm/.test(k)&&k!=='club'&&k!=='cus'&&COL[k]&&COL[k].s);return ks.slice(0,14)}
+let CTRC=null,CTRU=null;
+function buildCtr(cb){CTRC=null;CTRU=null;if(!W||!W.ctrOK){cb&&cb();return}const H=W.T.H;let u=null;try{u=W.ctrImg?localStorage.getItem('jokWMctr'):null}catch(e){}
+ const draw=src=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#ffffff';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.save();g.beginPath();g.arc(128,128,124,0,7);g.clip();if(u)g.drawImage(im,0,0,256,256);else g.drawImage(im,38,30,180,196);g.restore();g.lineWidth=6;g.strokeStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(128,128,124,0,7);g.stroke();CTRC=c;try{CTRU=c.toDataURL('image/png')}catch(e){}cb&&cb()};im.onerror=()=>{cb&&cb()};im.src=src};
+ if(u)draw(u);else{const sv=crestSvg(H.crest||{sh:'e',sy:'c'},H.k1.a,H.k1.b,180).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');draw('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv))}}
+function venueSetup(n){const V={st:ST,esc:ESC,veno:null};
+ if(!n.sel&&W.cur==='H'&&n.home===0){ST={pv:W.pv&&W.hMax===1?W.pv:null,nacW:!!(W.ctrOK&&CTRC),max:0};ESC=W.ctrOK&&CTRC?CTRC:null}
+ else{ST=null;if(n.b==='H'&&W.ctrOK&&CTRU&&n.home===1){const key=MTN[1].name;V.veno={key,old:VENO[key]};VENO[key]={esc:CTRU};delete ESCC[key]}}
+ VENK='';return V}
+function venueRestore(V){if(!V)return;ESC=V.esc;if(V.veno){if(V.veno.old===undefined)delete VENO[V.veno.key];else VENO[V.veno.key]=V.veno.old;delete ESCC[V.veno.key]}VENK=''}
+function showClub(){const H=W.T.H,c=curTeam(),lv=W.hMax||3;const isH=true;const pv=W.pv=W.pv||{fl:0,f2:0,ln:null,rail:null,seat:null};const ck=colKeys();
+ const lock=(txt)=>`<p class="wsm">🔒 ${txt}</p>`;const kk=H.k1;
+ const sw=(key,cur)=>`<div class="wsws">${ck.map(c2=>`<button class="wsw${cur===c2?' on':''}" style="background:${COL[c2].s}" data-pv="${key}" data-v="${c2}" aria-label="${esc(COL[c2].n||c2)}"></button>`).join('')}</div>`;
+ ui(`${head('Club',esc(c.nm))}<div class="wpv">${shirtSvg(c.k1,58)}${shirtSvg(c.k2,46)}${crestSvg(c.crest||{sh:'e',sy:'c'},c.k1.a,c.k1.b,26)}<div><div class="wt2">${esc(c.nm)}</div><div class="wsm">${esc(c.city)} · ${esc(lgName(c.c,c.div))}</div></div></div>
+ <div class="wli"><span>Força de la plantilla</span><b class="wy">${stars(Math.round(str(c)))}</b></div>${W.cur!=='H'?`<div class="wli"><span>Club de barri</span><b>${esc(H.nm)} · ${esc(lgName(H.c,H.div))}</b></div>`:''}
+ <div class="wlb" style="font-size:15px;color:var(--ink)">Personalitza el ${esc(H.nm)}</div>
+ <label class="wlb">Color 1</label><div class="wsws">${PAL.map(x=>`<button class="wsw${kk.a===x?' on':''}" style="background:${x}" data-ka="${x}" aria-label="Color"></button>`).join('')}</div>
+ <label class="wlb">Color 2</label><div class="wsws">${PAL.map(x=>`<button class="wsw${kk.b===x?' on':''}" style="background:${x}" data-kb="${x}" aria-label="Color"></button>`).join('')}</div>
+ <label class="wlb">Samarreta</label><div class="wchips">${[['l','Llisa',3],['r','Ratlles',3],['q','Meitats',3],['b','Banda',2],['h','Arlequinat',2]].map(([v,t,u])=>lv<=u?`<button class="wch${kk.ty===v?' on':''}" data-kt="${v}">${t}</button>`:`<button class="wch lk" disabled>🔒 ${t}</button>`).join('')}</div>
+ <label class="wlb">Escut</label>${lv<=2?`<div class="wchips">${[['e','Escut'],['r','Rodó'],['d','Rombe']].map(([v,t])=>`<button class="wch${(H.crest||{}).sh===v?' on':''}" data-sh="${v}">${t}</button>`).join('')}${[['c','Cercle'],['s','Estrella'],['f','Franja']].map(([v,t])=>`<button class="wch${(H.crest||{}).sy===v?' on':''}" data-sy="${v}">${t}</button>`).join('')}</div>`:lock("S'obre quan el club pugi a "+esc(lgName(H.c,2))+'.')}
+ <label class="wlb">Pavelló</label>${lv<=1?`<div class="wsm">Terra</div><div class="wchips">${FLOORS.map((f,i)=>`<button class="wch${(pv.f2|0)===i?' on':''}" data-fl="${i}">${esc(f.n[0].toUpperCase()+f.n.slice(1))}</button>`).join('')}</div><div class="wsm">Línies de la pista</div>${sw('ln',pv.ln)}<div class="wsm">Baranes</div>${sw('rail',pv.rail)}<div class="wsm">Seients</div>${sw('seat',pv.seat)}`:lock("S'obre quan el club pugi a "+esc(lgName(H.c,1))+'.')}
+ <label class="wlb">Imatge al centre de la pista</label>${W.ctrOK?`<div class="wchips"><button class="wch${!W.ctrImg?' on':''}" data-ctr="0">Escut del club</button><button class="wch${W.ctrImg?' on':''}" data-ctr="1">La meva imatge</button></div><input type="file" id="wcf" accept="image/*" hidden><p class="wsm" id="wcm">Es veu als partits a casa amb el ${esc(H.nm)} i quan hi jugues en contra.</p>`:lock("S'obre quan guanyis "+esc(lgName(H.c,1))+' amb el '+esc(H.nm)+'.')}
+ <div class="wft"><button class="walt" data-back2>Fet</button></div>`);
+ const re=()=>{H.k2=awayKit(H.k1.a,H.k1.b);saveW();buildCtr();showClub()};
+ on('[data-back]',hub);on('[data-back2]',hub);
+ on('[data-ka]',b=>{H.k1.a=b.dataset.ka;re()});on('[data-kb]',b=>{H.k1.b=b.dataset.kb;re()});on('[data-kt]',b=>{H.k1.ty=b.dataset.kt;re()});
+ on('[data-sh]',b=>{H.crest=Object.assign({sh:'e',sy:'c'},H.crest,{sh:b.dataset.sh});re()});on('[data-sy]',b=>{H.crest=Object.assign({sh:'e',sy:'c'},H.crest,{sy:b.dataset.sy});re()});
+ on('[data-fl]',b=>{pv.f2=+b.dataset.fl;saveW();showClub()});on('[data-pv]',b=>{pv[b.dataset.pv]=pv[b.dataset.pv]===b.dataset.v?null:b.dataset.v;saveW();showClub()});
+ const fi=box.querySelector('#wcf');
+ on('[data-ctr]',b=>{if(b.dataset.ctr==='0'){W.ctrImg=0;saveW();buildCtr(()=>showClub())}else fi.click()});
+ if(fi)fi.onchange=()=>{const f=fi.files[0];if(!f||!/^image\//.test(f.type))return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c2=document.createElement('canvas');c2.width=c2.height=256;const g=c2.getContext('2d');const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);try{localStorage.setItem('jokWMctr',c2.toDataURL('image/jpeg',.85));W.ctrImg=1;saveW();buildCtr(()=>showClub())}catch(e){box.querySelector('#wcm').textContent="No s'ha pogut desar la imatge."}};im.src=fr.result};fr.readAsDataURL(f)}}
+
+/* ---------- entrada i sortida ---------- */
+function enterWM(){W=loadW();for(const id of ['home','menu','cup','story','ajust','palm'])if($(id))$(id).hidden=true;if(!W){NEW=null;create(0);loadMap();return}loadMap();buildCtr();hub()}
+function exitWM(){hideUi();showHome()}
+/* estils */
+const css=document.createElement('style');css.textContent=`
+#wm{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;padding:max(10px,env(safe-area-inset-top)) 12px 18px;font:15px/1.4 Barlow,system-ui,sans-serif;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#wm[hidden]{display:none}#wm *{box-sizing:border-box}#wm button{font:inherit;color:inherit;cursor:pointer}
+#wm>*{max-width:520px;margin-left:auto;margin-right:auto}
+.whd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wbk{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:24px!important;line-height:1;flex:none}
+.wt{font:600 30px/1 Teko,sans-serif;padding-top:3px}.wt2{font:600 21px/1 Teko,sans-serif;padding-top:2px}.wsm{font-size:12px;color:var(--mut)}.wy{color:#ffd23f}.wyl{color:#ffd23f;font-weight:600}.wup{color:#5fd38a}.wdn{color:#e63946}
+.whc{display:flex;align-items:center;gap:8px}
+.wcol{display:grid;gap:10px}.wbig{display:grid;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.wbig b{font:600 26px/1 Teko,sans-serif}.wbig small{color:var(--mut)}.on{border-color:#ffd23f!important;box-shadow:inset 0 0 0 1px #ffd23f}
+.wgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.wcard{display:grid;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.wcard b{font:600 20px/1 Teko,sans-serif;padding-top:2px}.wcard small{font-size:11px;color:var(--mut)}
+.wflb{display:block;height:16px;border-radius:3px}.wfl{display:inline-block;width:14px;height:9px;border-radius:2px;vertical-align:middle;margin:0 3px}
+.wft{display:grid;gap:8px;margin-top:12px}.wgo{min-height:46px;background:var(--acc);color:#fff;border:0;border-radius:10px;font:600 24px/1 Teko,sans-serif!important;padding-top:5px}.walt{width:100%;min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.wlb{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;font-weight:600}.win{width:100%;min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 10px;font:inherit}
+.wrow{display:flex;gap:8px}.wsws{display:flex;flex-wrap:wrap;gap:6px}.wsw{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff30}.wsw.on{outline:3px solid #ffd23f;outline-offset:1px}
+.wchips{display:flex;flex-wrap:wrap;gap:5px}.wch{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.wch.lk{opacity:.45}
+.wsug{display:grid;gap:3px;margin-top:3px}.wsug button{text-align:left;background:#262a31;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.wpv{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.wmsg{color:#ff9e3d;min-height:1em;margin:6px 0 0;font-size:13px}
+.wseg{display:flex;gap:3px;background:#262a31;border-radius:9px;padding:3px;margin:6px 0}.wseg button{flex:1;border:0;background:none;border-radius:7px;padding:6px 4px;color:var(--mut);font-size:13px}.wseg button.on{background:#ffd23f;color:#15171b;font-weight:600;box-shadow:none}
+.wme{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.wnext{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;margin-bottom:8px}.wvs{font:600 24px/1.05 Teko,sans-serif;text-align:center;padding:6px 0 2px}.wbt2{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:4px}
+.wtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wtiles button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font-size:12px}.wtiles span{font-size:20px}
+.wlist{display:grid;gap:4px}.wli{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;text-align:left}.wnw{display:grid;justify-content:stretch;gap:1px}
+.wpc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;display:grid;justify-items:center;gap:1px;text-align:center}.wpc.me{border-color:#e63946!important}.wpn{font-size:11px;font-weight:600;line-height:1.1}.wpn i{color:#e63946;font-style:normal}.wpc .wy{font-size:11px}
+.winf{background:#262a31;border:1px solid #ffd23f;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;margin:6px 0}.wab{display:inline-block;background:#ffd23f;color:#15171b;font-weight:600;border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;font-size:11px}
+.wpitch{position:relative;height:150px;background:#2f6fb5;border:3px solid #f1f1ee;border-radius:10px;margin:4px 0}.wpitch:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff66}.wsl{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;font-size:11px;font-weight:600;text-shadow:0 1px 2px #000}
+.wtr{border-radius:8px;padding:5px 2px;text-align:center;font-size:11px;line-height:1.15;background:var(--card);border:1px dashed #3a3f48;color:#5b6170}.wtr.on{background:#3a3218;border:1px solid #ffd23f;color:#ffd23f}.wtr small{display:block;font-size:10px}.wtri{font-size:18px}
+.wbigc{font:600 38px/1 Teko,sans-serif;color:#ffd23f;text-align:center}
+.wblk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:3px;margin:6px 0;text-align:center}
+.woff{background:var(--card);border:2px solid;border-radius:12px;padding:10px;display:grid;gap:3px;margin:6px 0}.woff b{font:600 20px/1 Teko,sans-serif}
+.wtrip{position:fixed;inset:0;background:#5aa9e6;overflow:hidden}.wtrip svg{position:absolute;inset:0;width:100%;height:100%}
+.wban{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92%,420px);border-radius:10px;padding:5px 10px 6px;text-align:center;border-bottom:3px solid}.wbt{font-size:12px;font-weight:600}.wbn{font:600 22px/1 Teko,sans-serif;padding-top:2px}.wbs{font-size:12px;opacity:.92}
+.wkm{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(21,23,27,.85);color:#ffd23f;border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap}.wskip{position:absolute;right:10px;bottom:12px;background:rgba(21,23,27,.85);color:#f1f1ee;border:0;border-radius:8px;padding:6px 12px;font-size:12px}
+.wnp{background:#f3efe4;color:#1a1a1a;border-radius:10px;padding:10px 12px;display:grid;gap:6px}.wnm{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1a1a1a;padding-bottom:3px;gap:8px}.wnm span{font:600 22px/1 Teko,sans-serif}.wnm small{font-size:11px;color:#555;text-align:right}
+.wnp h2{font:600 28px/.95 Teko,sans-serif;margin:2px 0}.wnp p{margin:0;font-size:14px;line-height:1.4}.went{font-weight:600}.wnpi{width:100%;border-radius:6px;display:block}.wfx{background:#1a1a1a;color:#f3efe4;border-radius:6px;padding:5px 8px;font-size:12px}.wyl2{color:#ffd23f}.wq{font-style:italic;border-left:3px solid #e63946;padding-left:8px}
+.wpres{position:fixed;inset:0;z-index:80;background:#121418}.wpres svg{position:absolute;inset:0;width:100%;height:100%}.wpres .wskip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;background:rgba(21,23,27,.85);color:#f1f1ee;border:0;border-radius:8px;padding:6px 12px;font:12px Barlow,sans-serif}
+.wpres .wfan{animation:wfb .55s ease-in-out infinite alternate}.wpres.up .wfan{animation-duration:.25s}@keyframes wfb{to{transform:translateY(-2.5px)}}
+.wpres .wstk{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.wpres.up .wstk{transform:rotate(-150deg)}
+.wpres .wrot2{display:none;position:absolute;inset:0;background:#15171b;color:#f1f1ee;place-content:center;text-align:center;gap:6px;font:15px Barlow,sans-serif}.wpres .wrot2 b{font:600 32px/1 Teko,sans-serif}
+@media(orientation:portrait){body.touch .wpres:not(.go) .wrot2{display:grid}}
+`;document.head.appendChild(css);
+/* accés ocult: mantenir premut 5 s «Mode història» */
+(function(){const b=document.querySelector('#bigm [data-v="hist"]');if(!b)return;let tm=null,fired=false;
+ const start=e=>{fired=false;clearTimeout(tm);tm=setTimeout(()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}enterWM()},5000)};const stop=()=>{clearTimeout(tm);tm=null};
+ b.addEventListener('pointerdown',start);for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+ b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(fired){fired=false;e.preventDefault();e.stopImmediatePropagation()}},true)})();
+/* si s'abandona el partit, tornem al mode mundial */
+for(const id of ['quit','hfQuit','goBack'])$(id)&&$(id).addEventListener('click',()=>{if(window.WMLIVE)abortMatch()},true);
+window.wmEnter=enterWM;
+})();
+
+
 }
 </script>
 </body>
