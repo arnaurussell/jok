@@ -752,7 +752,7 @@ function buildCtl(){
   if(mode==='o1')c=mkCtl(i,null);else if(mode==='o21')c=i===1?mkCtl(1,null):mkCtl(0,P.indexOf(TM[0].f[i===0?0:1]));else{const T=i%2,pi=i<2?0:1;c=mkCtl(T,P.indexOf(TM[T].f[pi]))}
   c.peer=sl[i].peer;c.slot=i;c.name=sl[i].name;CTL.push(c);if(i===0)myCtl=c}if(myCtl){myCtl.la=IN.aN;myCtl.lc=IN.cN;myCtl.lb=IN.bN;myCtl.ld=IN.dN}}
 function mkCtl(team,fixed){return{team,fixed,cur:fixed!=null?P[fixed]:TM[team].f[0],jx:0,jy:0,aN:0,cN:0,bN:0,dN:0,ld:0,bDown:false,la:0,lc:0,lb:0,charging:false,ch:0,peer:null,name:'',lastSw:0,active:true,slot:0}}
-function startMatch(){MST={};GKX.T=null;gkxSet(false,true);GKX.aiR=null;$('rdH').textContent=LT('A punt?');$('goBtn').textContent=LT('INICIA');cfg.cam=cfg.camD==='far'?'far':'near';jokCount('partit-'+(TUT?'tutorial':STM?'historia':CHM?'campionat':mode));if(mode==='cpu'){fixMine();randRival();save()}
+function startMatch(){MST={};GKX.T=null;gkxSet(false,true);GKX.aiR=null;$('rdH').textContent=LT('A punt?');$('goBtn').textContent=LT('INICIA');cfg.cam=cfg.camD==='far'?'far':'near';if(!TUT)try{localStorage.setItem('jokNP',String(jokNP()+1))}catch(e){}jokCount('partit-'+(TUT?'tutorial':STM?'historia':CHM?'campionat':mode));if(mode==='cpu'){fixMine();randRival();save()}
  audio();if(isTouch()&&document.documentElement.requestFullscreen&&!document.fullscreenElement&&!noAutoFS()){document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
  swap=0;half=1;score=[0,0];golden=false;clock=120;t=0;parts=[];flash=null;banner=null;rec=[];rep=null;teamFouls=[0,0];stats=newStats();for(const p of P)p.off=0;
  assign();buildCtl();applyTeams();if(TUT)for(const p of TM[1].f){p.off=1e9;benchPos(p)}for(const id of ['menu','lobby','half','pause'])$(id).hidden=true;updBoard();kickFirst=Math.random()<.5?0:1;if(role==='local'){place(kickFirst);state='prestart';VENK='';try{const V0=curVen();$('rdPav').innerHTML=(V0.off?'<b>'+V0.off+'</b><br>':'')+(V0.name?'🏟 '+V0.name:'')}catch(e){}$('readyOv').hidden=false}else kickoff(kickFirst)}
@@ -780,6 +780,7 @@ function ctlMove(c,dt,playing){const p=c.cur;if(p.off)return;
  else steer(p,0,0,dt,5);
  p.wind=c.charging?c.ch:0}
 const gkHold=c=>state==='play'&&ball.owner&&ball.owner.gk&&ball.owner.team===c.team;
+function jokNP(){try{return +(localStorage.getItem('jokNP')||0)}catch(e){return 0}}
 function gkPassTo(c,hi){const g=ball.owner,q=c.cur;if(!q||q.off||q.gk)return;pass(g,q,hi)}
 function doA(c){const p=c.cur;if(gkHold(c)){gkPassTo(c,false);return}if(p.off||state!=='play')return;
  if(ball.owner===p){const q=pickMate(p,c);if(!q||q.off){return}const ax=q.x-p.x,ay=q.y-p.y,al=Math.hypot(ax,ay)||1,jl=Math.hypot(c.jx,c.jy);
@@ -1157,7 +1158,7 @@ function draw(){
   else if(p.lbl){ctx.font='600 13px Barlow,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000b';ctx.strokeText(p.lbl,H[0],H[1]);ctx.fillStyle='#fff';ctx.fillText(p.lbl,H[0],H[1])}}
  for(const q of parts){ctx.save();ctx.globalAlpha=Math.min(1,q.l);ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;ctx.fillRect(-4,-2,8,4);ctx.restore()}drawFx();
  if(state==='ready')txt('Preparats…',CW/2,100,30,'#fff');
- if(state==='faceoff'){const myk=MYP&&MYP.team===kickTeam;txt(myk?'Mou el company i prem PASSA per treure':'Treu el rival',CW/2,100,myk?26:28,'#fff')}
+ if(state==='faceoff'&&jokNP()<=10){const myk=MYP&&MYP.team===kickTeam;txt(myk?'Mou el company i prem PASSA per treure':'Treu el rival',CW/2,100,myk?26:28,'#fff')}
  if(state==='replay'||(rep&&role==='guest')){txt('REPETICIÓ',CW/2,104,34,'#ff9e3d');ctx.font='13px Barlow,sans-serif';ctx.fillStyle='#ddd';if(role!=='guest')ctx.fillText('Toca per saltar-la',CW/2,124)}
  if(banner){const col=banner.team>=0?COL[TT(banner.team).col].s:'#fff';txt(banner.txt,CW/2,108,38,col==='#1d1d22'?'#fff':col,4)}
  if(flash){const a=Math.min(1,flash.t*2),sc=1+Math.max(0,flash.t-1.3)*1.5,fs=Math.min(CW*.16,CH*.34);ctx.save();ctx.globalAlpha=a;ctx.translate(CW/2,CH/2);ctx.scale(sc,sc);
@@ -1854,7 +1855,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.10.4';var JOK_DATE='05/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.10.5';var JOK_DATE='05/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -2902,6 +2903,26 @@ const _aiFieldSep=aiField;aiField=function(p,dt){const r=_aiFieldSep.apply(this,
   const ux=dx/dd,uy=dy/dd,k=(1.25-dd)*7;p.vx+=ux*k;p.vy+=uy*k;
   // treu la component que l'apropa al company (evita el gir de l'un al voltant de l'altre)
   const rv=(p.vx-m.vx)*ux+(p.vy-m.vy)*uy;if(rv<0){p.vx-=ux*rv;p.vy-=uy*rv}}
+ return r};
+/* ---------- 1.10.5: la màquina també fa «aixeca i pica» ---------- */
+const AIXP={easy:.3,normal:.45,hard:.55};
+const _aiFieldAix=aiField;aiField=function(p,dt){
+ if(TUT||p.off||state!=='play')return _aiFieldAix.apply(this,arguments);
+ const T=p.team,gx=atkX(T),d=dirOf(T);
+ // mentre la bola és enlaire, el jugador segueix cap a la porteria i la mira
+ if(ball.aix&&ball.aix.p===p){const vx=gx-p.x,vy=CYW-p.y,l=Math.hypot(vx,vy)||1;p.fx=vx/l;p.fy=vy/l;const s=Math.min(4.2,Math.hypot(p.vx,p.vy)+.5);p.vx+=(p.fx*s-p.vx)*Math.min(1,dt*6);p.vy+=(p.fy*s-p.vy)*Math.min(1,dt*6);return}
+ if(ball.owner===p&&!ctlOf(p)&&p.aixD!==ball.ownT&&t-ball.ownT>.25){const dg=Math.hypot(gx-p.x,CYW-p.y),front=(gx-p.x)*d>1.5,vg=(p.vx*(gx-p.x)+p.vy*(CYW-p.y))/(dg||1);
+  if(front&&dg>4.5&&dg<10&&Math.abs(p.y-CYW)<4&&vg>.5&&!TM[1-T].g.off){p.aixD=ball.ownT;const L=lvl(p),k=L.sp>=7.4?'hard':L.sp>=6.7?'normal':'easy';
+   if(Math.random()<AIXP[k]){const l=dg||1;p.fx=(gx-p.x)/l;p.fy=(CYW-p.y)/l;aixeca(p,null);return}}}
+ return _aiFieldAix.apply(this,arguments)};
+/* ---------- 1.10.5: cap jugador de la màquina es queda quiet massa estona ---------- */
+const _aiFieldWd=aiField;aiField=function(p,dt){const r=_aiFieldWd.apply(this,arguments);
+ if(TUT||state!=='play'||p.off||ball.owner===p){p.stillT=0;return r}
+ const g=TM[p.team].g,keepHold=ball.owner===g;
+ if(Math.hypot(p.vx,p.vy)<.25&&!keepHold&&dist(p,ball)>1.5){p.stillT=(p.stillT||0)+dt;
+  if(p.stillT>1.6){p.stillT=0;p.think=0;p.pend=0;p.wind=0;p.stun=0;p.loop=null;p.sup=null;p.supT=0;p.mkx=p.mky=null;
+   const vx=ball.x-p.x,vy=ball.y-p.y,l=Math.hypot(vx,vy)||1;p.vx+=vx/l*1.5;p.vy+=vy/l*1.5}}
+ else p.stillT=0;
  return r};
 
 /* ---------- entrada i sortida ---------- */
