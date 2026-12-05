@@ -783,7 +783,7 @@ function doA(c){const p=c.cur;if(gkHold(c)){gkPassTo(c,false);return}if(p.off||s
  if(ball.owner===p){const q=pickMate(p,c);if(!q||q.off){return}const ax=q.x-p.x,ay=q.y-p.y,al=Math.hypot(ax,ay)||1,jl=Math.hypot(c.jx,c.jy);
   pass(p,q,false)}
  else if(!teamHas(c.team)&&c.fixed==null){const fs=TM[c.team].f.filter(q=>!q.off);if(fs.length>2){c.cur=fs[(fs.indexOf(p)+1)%fs.length];c.lastSw=t}else if(!p.mate.off){c.cur=p.mate;c.lastSw=t}}}
-function doC(c){if(gkHold(c)){gkPassTo(c,true);return}if(state==='play'&&ball.owner===c.cur){c.hpT=t+.2;return}if(state==='play'&&!teamHas(c.team)){const g=TM[c.team].g;if(g&&!g.off)g.adv=t+.15}}
+function doC(c){if(gkHold(c)){gkPassTo(c,true);return}if(state==='play'&&ball.owner===c.cur){c.hpT=t+(TUT&&TUT.s==='aix'?.4:.2);return}if(state==='play'&&!teamHas(c.team)){const g=TM[c.team].g;if(g&&!g.off)g.adv=t+.15}}
 function aixeca(p,c){ball.owner=null;ball.passTo=null;ball.shot=false;ball.hiPass=false;ball.dbl=false;ball.by=p;ball.x=p.x+p.fx*.42;ball.y=p.y+p.fy*.42;ball.z=.05;ball.vx=p.vx*.92;ball.vy=p.vy*.92;ball.vz=4.4;ball.lock.set(p,t+5);p.swing=0;const gx0=atkX(p.team),d0=dirOf(p.team);p.aixT=.42;ball.aix={p,t:.42,jy:c?c.jy:0,behind:(p.x-gx0)*d0>-.1&&Math.abs(p.x-gx0)<2.6&&Math.abs(p.y-CYW)<3.6};ev('swoosh')}
 function aixHit(p,a){p.aixT=0;if(TUT&&TUT.s==='aix'){const gx=atkX(p.team),l=Math.hypot(gx-ball.x,CYW-ball.y)||1;if((p.fx*(gx-ball.x)+p.fy*(CYW-ball.y))/l>=.5)tutCount()}const T=p.team,gx=atkX(T),d=dirOf(T),bx=ball.x,by=ball.y,vx=gx-bx,vy=CYW-by,dG=Math.hypot(vx,vy)||1,face=(p.fx*vx+p.fy*vy)/dG,front=(gx-bx)*d>.1;
  const sure=ty=>{p.volley=.32;kick(p,gx-bx,ty-by,18,-1,null,true,true);ball.rem=true;ball.ng=true;const l=Math.hypot(gx-bx,ty-by)||1;ball.vx=(gx-bx)/l*18;ball.vy=(ty-by)/l*18;ev('swoosh')};
@@ -1852,7 +1852,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.8.0';var JOK_DATE='04/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.9.1';var JOK_DATE='05/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -2753,8 +2753,9 @@ body.tdm .tdemo{opacity:1!important;filter:none!important;box-shadow:0 0 0 5px #
 body.tdm #base.tdemo{transform:none!important}`;document.head.appendChild(st)})();
 const _tutHud=tutHud;tutHud=function(){const r=_tutHud.apply(this,arguments);document.body.classList.toggle('tutm',!!TUT);document.body.classList.toggle('tdm',!!(TUT&&TUT.demo));const n=$('tuN');
  if(TUT&&TUT.demo){n.className='dm';n.textContent=TUT.slow?'🐢 '+LT('A càmera lenta'):'👀 '+LT('Mira com es fa')}else n.className='';return r};
+let AIXD=6,AIXJ=.5;window.__aix=(a,b)=>{AIXD=a;AIXJ=b};
 const TDKEY={pass:'bA',xut:'bB',alta:'bC',canv:'bB',roba:'bB'};
-const tsl=()=>window.TSL||1;
+const tsl=()=>window.TSL||1;const gxOf=()=>atkX(0);
 function tdPress(id){const b=$(id);if(!b)return;b.classList.add('tdemo');try{b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true}))}catch(e){}
  setTimeout(()=>{try{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true}))}catch(e){}},90/tsl());setTimeout(()=>b.classList.remove('tdemo'),700/tsl())}
 function tdJoy(x,y){IN.jx=x;IN.jy=y;const k=$('knob'),b=$('base');if(k)k.style.transform=x||y?`translate(${x*30}px,${y*30}px)`:'';if(b)b.classList.toggle('tdemo',!!(x||y))}
@@ -2767,7 +2768,7 @@ function tdScript(k){const d=dirOf(0),gx=atkX(0),A=TM[0].f[0],B=TM[0].f[1];
  switch(k){
   case 'pass':return[W(.9),P('pass'),W(1.8)];
   case 'gol':return[G(gx-d*4.6,CYW+1.8,3),J(0,-1,.5),Aim([gx,CYW+.75],.12),P('xut'),Aim([gx,CYW+.75],.25),J(0,0,2)];
-  case 'aix':return[G(gx-d*5.5,CYW,3),J(d,0,.1),P('alta'),W(.08),P('xut'),J(d,0,.5),J(0,0,1.8)];
+  case 'aix':return[G(gx-d*AIXD,CYW,3),J(0,0,.5),J(d,0,.08),P('alta'),W(.08),P('xut'),{c:1,w:.6},J(0,0,1.8)];
   case 'fpr':return[W(.8),P('pass'),U(()=>near(B,1.4),2.5),P('xut'),W(2)];
   case 'fpa':return[W(.8),P('alta'),U(()=>near(B,1.7)&&ball.z<1.6,2.8),P('xut'),W(2)];
   case 'gk':return[W(.9),P('canv'),W(.7),P('pass'),W(1.8)];
@@ -2790,6 +2791,7 @@ const _tutTick=tutTick;tutTick=function(dt){if(!TUT||state!=='play')return _tutT
   const s=S[TUT.dI];if(!s){TUT.dRes='end';tdFail();return}TUT.dT+=dt;let next=false;
   if(s.p){tdPress(TDKEY[s.p]);if(s.f)s.f();next=true}
   else if(s.f){s.f();next=true}
+  else if(s.c){/* segueix la bola enlaire i mantén el porter quiet */const G0=TM[1].g;tdJoy(dirOf(0)*AIXJ,0);if(ball.aix){G0.vx=G0.vy=0;G0.x=gxOf()-dirOf(0)*.9}next=TUT.dT>=s.w||(!ball.aix&&TUT.dT>.1)}
   else if(s.g){next=tdSteer(s.g[0],s.g[1])||TUT.dT>s.m}
   else if(s.b){if(ball.owner===A){tdJoy(0,0);next=true}else{tdSteer(ball.x,ball.y,.05);next=TUT.dT>s.m}}
   else if(s.j){tdJoy(s.j[0],s.j[1]);next=TUT.dT>=s.w}
