@@ -790,9 +790,9 @@ function doC(c){if(gkHold(c)){gkPassTo(c,true);return}if(state==='play'&&ball.ow
 function aixeca(p,c){ball.owner=null;ball.passTo=null;ball.shot=false;ball.hiPass=false;ball.dbl=false;ball.by=p;ball.x=p.x+p.fx*.42;ball.y=p.y+p.fy*.42;ball.z=.05;ball.vx=p.vx*.92;ball.vy=p.vy*.92;ball.vz=4.4;ball.lock.set(p,t+5);p.swing=0;const gx0=atkX(p.team),d0=dirOf(p.team);p.aixT=.42;ball.aix={p,t:.42,jy:c?c.jy:0,behind:(p.x-gx0)*d0>-.1&&Math.abs(p.x-gx0)<2.6&&Math.abs(p.y-CYW)<3.6};ev('swoosh')}
 function aixHit(p,a){p.aixT=0;if(TUT&&TUT.s==='aix'){const gx=atkX(p.team),l=Math.hypot(gx-ball.x,CYW-ball.y)||1;if((p.fx*(gx-ball.x)+p.fy*(CYW-ball.y))/l>=.5)tutCount()}const T=p.team,gx=atkX(T),d=dirOf(T),bx=ball.x,by=ball.y,vx=gx-bx,vy=CYW-by,dG=Math.hypot(vx,vy)||1,face=(p.fx*vx+p.fy*vy)/dG,front=(gx-bx)*d>.1;
  const sure=ty=>{p.volley=.32;kick(p,gx-bx,ty-by,18,-1,null,true,true);ball.rem=true;ball.ng=true;const l=Math.hypot(gx-bx,ty-by)||1;ball.vx=(gx-bx)/l*18;ball.vy=(ty-by)/l*18;ev('swoosh')};
- if(a.behind){if(front&&dG<3.2&&p.vx*-d>.3&&(TUT||Math.random()<Math.min(.95,2/3*gkxB(T))))sure(by<CYW?CYW+.45:CYW-.45);else{volley(p,a.jy);ball.pw=true}}
+ if(a.behind){if(front&&dG<3.2&&p.vx*-d>.3&&(TUT||Math.random()<Math.min(.95,(ctlOf(p)?2/3:.25)*gkxB(T))))sure(by<CYW?CYW+.45:CYW-.45);else{volley(p,a.jy);ball.pw=true}}
  else if(face<.5){p.volley=.32;kick(p,p.fx,p.fy,8,-.4,null,false,true);ev('swoosh');ev('vAix',T);return}
- else if(front&&dG<=8.6){const ty=cornerY(T,Math.abs(a.jy)>.6?a.jy:0);if(TUT||Math.random()<Math.min(.95,1/3*gkxB(T)))sure(ty);else{volley(p,a.jy);ball.pw=true}}
+ else if(front&&dG<=8.6){const ty=cornerY(T,Math.abs(a.jy)>.6?a.jy:0);if(TUT||Math.random()<Math.min(.95,(ctlOf(p)?1/3:.12)*gkxB(T)))sure(ty);else{volley(p,a.jy);ball.pw=true}}
  else{volley(p,a.jy);ball.pw=true}
  ball.aixK=true;aixMark=[ball.x,ball.y,Math.max(.3,ball.z),T];ev('vAix',T)}
 function doBdown(c){const p=c.cur;if(gkHold(c)){if(c.fixed==null&&!p.mate.off){c.cur=p.mate;c.lastSw=t}return}if(p.off)return;if(c.hpT&&state==='play'&&ball.owner===p){c.hpT=0;aixeca(p,c);return}const ok=state==='play'||(state==='shot'&&p===shooter&&cd<=0);if(!ok)return;
@@ -1855,7 +1855,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.10.5';var JOK_DATE='05/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.10.6';var JOK_DATE='06/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -2905,7 +2905,7 @@ const _aiFieldSep=aiField;aiField=function(p,dt){const r=_aiFieldSep.apply(this,
   const rv=(p.vx-m.vx)*ux+(p.vy-m.vy)*uy;if(rv<0){p.vx-=ux*rv;p.vy-=uy*rv}}
  return r};
 /* ---------- 1.10.5: la màquina també fa «aixeca i pica» ---------- */
-const AIXP={easy:.3,normal:.45,hard:.55};
+const AIXP={easy:.12,normal:.16,hard:.2},AIXMAX=2;
 const _aiFieldAix=aiField;aiField=function(p,dt){
  if(TUT||p.off||state!=='play')return _aiFieldAix.apply(this,arguments);
  const T=p.team,gx=atkX(T),d=dirOf(T);
@@ -2913,7 +2913,7 @@ const _aiFieldAix=aiField;aiField=function(p,dt){
  if(ball.aix&&ball.aix.p===p){const vx=gx-p.x,vy=CYW-p.y,l=Math.hypot(vx,vy)||1;p.fx=vx/l;p.fy=vy/l;const s=Math.min(4.2,Math.hypot(p.vx,p.vy)+.5);p.vx+=(p.fx*s-p.vx)*Math.min(1,dt*6);p.vy+=(p.fy*s-p.vy)*Math.min(1,dt*6);return}
  if(ball.owner===p&&!ctlOf(p)&&p.aixD!==ball.ownT&&t-ball.ownT>.25){const dg=Math.hypot(gx-p.x,CYW-p.y),front=(gx-p.x)*d>1.5,vg=(p.vx*(gx-p.x)+p.vy*(CYW-p.y))/(dg||1);
   if(front&&dg>4.5&&dg<10&&Math.abs(p.y-CYW)<4&&vg>.5&&!TM[1-T].g.off){p.aixD=ball.ownT;const L=lvl(p),k=L.sp>=7.4?'hard':L.sp>=6.7?'normal':'easy';
-   if(Math.random()<AIXP[k]){const l=dg||1;p.fx=(gx-p.x)/l;p.fy=(CYW-p.y)/l;aixeca(p,null);return}}}
+   if((MST.aixAI||0)<AIXMAX&&Math.random()<AIXP[k]){MST.aixAI=(MST.aixAI||0)+1;const l=dg||1;p.fx=(gx-p.x)/l;p.fy=(CYW-p.y)/l;aixeca(p,null);return}}}
  return _aiFieldAix.apply(this,arguments)};
 /* ---------- 1.10.5: cap jugador de la màquina es queda quiet massa estona ---------- */
 const _aiFieldWd=aiField;aiField=function(p,dt){const r=_aiFieldWd.apply(this,arguments);
