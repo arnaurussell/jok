@@ -1297,7 +1297,7 @@ async function guestJoin(code){if(!NET.room)return;audio();cfg.me=myName();save(
  $('onMsg').textContent='Connectant…';try{NET.gr=await NET.room.join('hp-'+code,{host:false})}catch(e){$('onMsg').textContent=NET.p2p?p2pErr(e,true):"No s'ha pogut entrar a la partida.";return}$('onMsg').textContent='';
  NET.keep=JSON.parse(JSON.stringify({t:cfg.t,sq:cfg.sq}));lbInitMine();role='guest';NET.code=code;NET.lob=null;NET.lastSnap=null;NET.buf=[];NET.off=null;NET.evSeen=0;NET.lostT=0;NET.gr.presence({w:1,v:JOK_V,nm:cfg.me,ch:NET.mine,i:[0,0,0,0,0,0]}).catch(()=>{});
  $('menu').hidden=true;$('lobby').hidden=false;$('lbCode').textContent=code.toUpperCase();$('lbStart').hidden=true;$('lbMsg').textContent="Connectant amb qui ha creat la partida…";$('slots').textContent=''}
-function guestFrame(dt){if(!NET.gr)return;t+=dt;const ps=NET.gr.peers(),me=ps.find(p=>p.isMe&&p.sameTab);if(me)NET.myPeer=me.peer;
+function guestFrame(dt){if(!NET.gr)return;t+=dt;shake=Math.max(0,shake-dt*2.5);const ps=NET.gr.peers(),me=ps.find(p=>p.isMe&&p.sameTab);if(me)NET.myPeer=me.peer;
  const h=ps.find(p=>!p.sameTab&&p.presence&&p.presence.host===1);
  if(!h){NET.lostT+=dt;if(NET.lostT>4){$('lbMsg').textContent="No es troba qui ha creat la partida. Pot ser que l'hagi tancada.";$('half').hidden=true;$('lobby').hidden=false;$('lbStart').hidden=true}}else NET.lostT=0;
  const lb=h&&h.presence.lob;
@@ -1855,7 +1855,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.10.6';var JOK_DATE='06/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.10.7';var JOK_DATE='06/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
