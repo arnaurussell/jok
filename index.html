@@ -207,6 +207,36 @@ ol.fin{margin:0;padding-left:26px;font-size:16px;display:grid;gap:3px}ol.fin .me
 #bC.adv{border-color:#ffd23f!important}
 #ajLang{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#ajLang button{font-size:14px;padding:0 3px;min-height:44px;border:2px solid #ffffff30!important;color:#fff!important}#ajLang button[data-v="ca"]{background:repeating-linear-gradient(180deg,#fcdd09 0 11.11%,#da121a 11.11% 22.22%)!important}#ajLang button[data-v="es"]{background:linear-gradient(#c60b1e 25%,#ffc400 25% 75%,#c60b1e 75%)!important}#ajLang button[data-v="en"]{background:linear-gradient(90deg,transparent 45%,#c8102e 45% 55%,transparent 55%),linear-gradient(transparent 38%,#c8102e 38% 62%,transparent 62%),linear-gradient(90deg,transparent 41%,#fff 41% 59%,transparent 59%),linear-gradient(transparent 30%,#fff 30% 70%,transparent 70%),#012169!important}#ajLang button[data-v="pt"]{background:linear-gradient(90deg,#046a38 40%,#da291c 40%)!important}#ajLang button[data-v="it"]{background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)!important}#ajLang button[data-v="fr"]{background:linear-gradient(90deg,#0055a4 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)!important}#ajLang button span{background:rgba(15,17,21,.72);border-radius:6px;padding:3px 7px;font-weight:600;white-space:nowrap}#ajLang button[aria-pressed=true]{border-color:#ffd23f!important;box-shadow:0 0 0 2px #ffd23f}
 </style>
+<style id="themeHM">
+/* Tema Hockey-Mania (model A · blanc): fons clars, lletra negra, taronja #ff5a1f */
+/* elements amb colors fixos -> variables del tema */
+input,.modes button,.pc,.seg button,.game,.slots li,.sea,.sumg div,.abg button,.bigm button,.back,select.eqs,.swb.kitb,.bx,.cpb,.team,#lbMine{background:var(--btn)!important;color:var(--ink)}
+.alt{border-color:var(--line)!important;color:var(--ink)}
+.bigm button:hover,.bigm button:focus-visible{border-color:var(--acc)!important}
+.pc[aria-pressed=true]{background:var(--sel)!important}
+.seg button[aria-pressed=true],.modes button[aria-pressed=true],.abg button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onacc)!important}
+.go,.wgo,.game button{background:var(--acc)!important;color:var(--onacc)!important}
+.on{border-color:var(--hi)!important;box-shadow:inset 0 0 0 1px var(--hi)!important}
+.bigm button.pulse{border-color:var(--hi)!important}
+.wy,.wyl,.mst,.mbig,.sq small,table.gt tr.me td,.rs .me,.bx .me,ol.fin .me{color:var(--hi)!important}
+.msg{color:var(--warn)!important}
+.lb,.how,.wsm,.wlb,.lb2,.cpuNote,.modes small,.bigm small,.wbig small,.wcard small{color:var(--mut)!important}
+.win{background:var(--btn)!important}
+.wbk{background:var(--btn)!important}
+:root{color-scheme:light;--bg:#f4f4f2;--ink:#141414;--mut:#6b6b6b;--acc:#ff5a1f;--onacc:#fff;--line:#e0e0dc;--card:#ffffff;--btn:#f4f4f2;--sel:#fff1ea;--hi:#ff5a1f;--warn:#d9480f}
+.ov{background:rgba(244,244,242,.94)!important;backdrop-filter:blur(6px)}
+.card{border:0!important;border-top:5px solid #ff5a1f!important;box-shadow:0 10px 34px rgba(0,0,0,.10)}
+.bigm button{border:1.5px solid #e6e6e2!important}
+.card h1,.card .t,#home .card>div:first-child b{color:#141414}
+#wm{background:#f4f4f2!important}
+.wbig,.wcard,.walt{background:#fff!important;border-color:#e3e3df!important}
+.pc.lock small{color:#c2410c!important}
+#rot,.wmrot{background:var(--bg)!important;}
+.nwb{background:#ff5a1f!important;color:#fff!important}
+#rot,.wmrot{background:var(--bg)!important;color:var(--ink)!important}
+#rot i,.wmrot i{border-color:var(--ink)!important}
+#rot i::after,.wmrot i::after{background:var(--ink)!important}
+</style>
 </head>
 <body>
 <style>
@@ -1876,7 +1906,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.11.1';var JOK_DATE='06/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.12.0';var JOK_DATE='06/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
