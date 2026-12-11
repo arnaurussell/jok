@@ -1876,7 +1876,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.4';var JOK_BUILD='1.11.0';var JOK_DATE='06/12/2026';
+var JOK_V='1.4';var JOK_BUILD='1.11.1';var JOK_DATE='06/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -3006,7 +3006,7 @@ window.wmEnter=enterWM;
 
 /* ---------- Hockey-Mania: pantalla del logo (2 s) i registre ---------- */
 /* Adreça del full de Google (Apps Script, «Implementa com a aplicació web»). Buida = registre desactivat. */
-const JOK_REG_URL='';
+const JOK_REG_URL='https://script.google.com/macros/s/AKfycbwtgjxq7xixl3lmHjpAQLxhxdERz5cvSGKNv6HFvyepoc411dtxZ5Cjfsvd0GIlPec/exec';
 /* Fase de proves: el registre només surt si l'adreça del joc acaba amb #prova (o porta ?prova).
    Quan el full sigui de Hockey-Mania, es posa a false i surt a tothom. */
 const JOK_REG_PROVA=true;
