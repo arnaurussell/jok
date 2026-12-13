@@ -661,9 +661,21 @@ function tackle(p){if(p.tkcd>0||p.stun>0||p.off)return;const dd=dist(p,ball);
 function steer(p,tx,ty,dt,a){const k=Math.min(1,dt*a);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k}
 function turn(p,x,y,dt){const k=Math.min(1,dt*12);let fx=p.fx+(x-p.fx)*k,fy=p.fy+(y-p.fy)*k;const l=Math.hypot(fx,fy)||1;p.fx=fx/l;p.fy=fy/l}
 function route(p,tx,ty){for(const [xg,d] of [[XL,-1],[XR,1]]){const bp=(p.x-xg)*d>0,bt=(tx-xg)*d>0;
-  if(bp!==bt&&tx!==p.x){const yc=p.y+(ty-p.y)*((xg-p.x)/(tx-p.x));if(yc>gy1-p.r-.3&&yc<gy2+p.r+.3){const s=(ty+p.y)/2<CYW?-1:1;return[xg,CYW+s*(GWH+p.r+.45)]}}}return[tx,ty]}
+  if(bp&&!bt){const xb=xg+d*GDB,ay=Math.abs(p.y-CYW),side=(ty+p.y)/2<CYW?-1:1;
+   if(ay<GWH&&(p.x-xb)*d<0)return[xg-d*1.1,clamp(p.y,gy1+.3,gy2-.3)];
+   if(ay<GWH+p.r+.25&&(p.x-xb)*d>=-.05){const s2=Math.abs(p.y-CYW)>.05?Math.sign(p.y-CYW):side;return[p.x,CYW+s2*(GWH+p.r+.6)]}}
+  if(bp&&bt){const m=p.r+.3,xb=xg+d*GDB,xk=xb+d*(m+.15),x0=Math.min(xg,xb+d*m),x1=Math.max(xg,xb+d*m),y0=gy1-m,y1=gy2+m;
+   if(segBox(p.x,p.y,tx,ty,x0,y0,x1,y1)){const ps=p.y<CYW?-1:1,ts=ty<CYW?-1:1,cy=s=>CYW+s*(GWH+m+.2);
+    if(tx>=x0&&tx<=x1&&ty>=y0&&ty<=y1){const back=(tx-xb)*d>0;if(back&&(p.x-xb)*d>.05)return[tx,ty];if(!back&&(p.y-CYW)*ts>GWH+.05)return[tx,ty]}
+    if((p.x-xk)*d>=-.1)return[xk,cy(ts)];return[xk,cy(ps)]}}
+  if(bp!==bt&&tx!==p.x){const yc=p.y+(ty-p.y)*((xg-p.x)/(tx-p.x));if(yc>gy1-p.r-.3&&yc<gy2+p.r+.3){const s=bp?(p.y<CYW?-1:1):(ty<CYW?-1:1);return[xg-(bp?0:d*.15),CYW+s*(GWH+p.r+.45)]}}}return[tx,ty]}
 function moveTo(p,tx,ty,sp,dt){[tx,ty]=route(p,clamp(tx,.5,L-.5),clamp(ty,.5,WD-.5));const dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy);
  if(l<.12){steer(p,0,0,dt,5);return}const s=Math.min(1,l/1.2)*sp;steer(p,dx/l*s,dy/l*s,dt,p.spr>0?12:5);if(l>.25)turn(p,dx/l,dy/l,dt)}
+function segBox(ax,ay,bx,by,x0,y0,x1,y1){let u0=0,u1=1;const dx=bx-ax,dy=by-ay;for(const [pp,q] of [[-dx,ax-x0],[dx,x1-ax],[-dy,ay-y0],[dy,y1-ay]]){if(Math.abs(pp)<1e-9){if(q<0)return false}else{const r=q/pp;if(pp<0){if(r>u1)return false;if(r>u0)u0=r}else{if(r<u0)return false;if(r<u1)u1=r}}}return u0<u1}
+function looseCh(T){const c=closestF(T,ball.x,ball.y);if(!c||!(c.noCh>t))return c;let b=null,bd=1e9;for(const p of TM[T].f){if(p.off||p.noCh>t)continue;const d=Math.hypot(p.x-ball.x,p.y-ball.y);if(d<bd){bd=d;b=p}}return b||c}
+function chProg(p,dt){const d=Math.hypot(p.x-ball.x,p.y-ball.y);if(p.chT==null||p.chB!==ball.ownT){p.chT=0;p.chD=d;p.chB=ball.ownT}p.chT+=dt;
+ if(p.chT>=.9){if(d>p.chD-.35&&d>1.1&&Math.hypot(ball.vx,ball.vy)<4){p.noCh=t+1.6;STUCKN++}p.chT=0;p.chD=d}}
+let STUCKN=0;
 function closestF(T,x,y){let b=null,bd=1e9;for(const p of TM[T].f){if(p.off)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=p}}return b}
 function gkZone(g){const e=g.gkT>.55?(.75-g.gkT)/.2:g.gkT>.2?1:g.gkT/.2;
  if(g.gkA===1)return[g.x,g.y+g.gkS*.42*e*ab(g,'dive'),.48+.12*e,.95];if(g.gkA===2)return[g.x,g.y,.5+.3*e,.62];return[g.x,g.y,.5,1.15]}
@@ -757,8 +769,8 @@ function aiField(p,dt){
    if(state==='play'&&dist(p,ball)<(kp?1.4:1.25)&&p.tkcd<=0&&Math.random()<1-Math.exp(-Lv.tk*(kp?1.8:1)*dt))tackle(p)}
   else{const m=o.mate.off?o:o.mate;[tx,ty]=markLag(p,m.x+(defX(T)-m.x)*.3,m.y+(CYW-m.y)*.3,dt,Lv.mk)}}
  else if(o&&o.gk){const m=opp[p.i]||opp[0];if(m){[tx,ty]=markLag(p,m.x+(defX(T)-m.x)*.3,m.y+(CYW-m.y)*.3,dt,Lv.mk)}else{tx=CXW;ty=CYW}}
- else{const recv=ball.passTo&&ball.passTo.team===T&&!ball.passTo.gk?ball.passTo:null,ch=recv||closestF(T,ball.x,ball.y);
-  if(ch===p){if(recv===p){[tx,ty]=intercept(p)}else{const lt=ball.z>.3?Math.max(.1,ball.vz/G):.2;tx=ball.x+ball.vx*lt;ty=ball.y+ball.vy*lt}}else{tx=(ball.x+defX(T))/2;ty=ball.y+(CYW-ball.y)*.5}}
+ else{const recv=ball.passTo&&ball.passTo.team===T&&!ball.passTo.gk?ball.passTo:null,ch=recv||looseCh(T);
+  if(ch===p){if(state==='play')chProg(p,dt);if(recv===p){[tx,ty]=intercept(p)}else{const lt=ball.z>.3?Math.max(.1,ball.vz/G):.2;tx=ball.x+ball.vx*lt;ty=ball.y+ball.vy*lt}}else{tx=(ball.x+defX(T))/2;ty=ball.y+(CYW-ball.y)*.5}}
  moveTo(p,tx,ty,sp*(p.spr>0?1.35*ab(p,'spr'):1)*(o===p?ab(p,'drib'):ab(p,'off')),dt)}
 function gkAI(g,dt){g.glv=Math.max(0,(g.glv||0)-dt);const T=g.team,d=dirOf(T),line=defX(T)+d*(.55+((g.adv||0)>t&&ball.owner!==g?1.6:0)),Lg=lvl(g);g.smCd=Math.max(0,(g.smCd||0)-dt);
  {const o=ball.owner;if(o&&!o.gk&&o.team!==T&&state==='play'&&!TUT&&g.smCd<=0&&dist(ball,g)<1.05&&(ball.x-g.x)*d>-.15){g.smCd=.6;const moved=Math.abs(g.vy)>2.2||Math.abs(o.vy)>3.2;if(Math.random()<(moved?.35:.92)){o.stun=.35;ball.lock.set(o,t+.8);take(g);ev('stick');ev('ooh')}}}g.fx=d;g.fy=0;g.gkT=Math.max(0,g.gkT-dt);if(g.gkT<=0)g.gkA=0;
@@ -2313,7 +2325,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.6';var JOK_BUILD='1.16.0';var JOK_DATE='13/12/2026';
+var JOK_V='1.6';var JOK_BUILD='1.16.1';var JOK_DATE='13/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
