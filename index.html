@@ -614,6 +614,10 @@ function rosterFix(force){if(role==='guest'||TUT||window.__SO)return;const X=GKX
   for(const p of tm.f){if(!P.includes(p)){P.push(p);FIXN=(FIXN||0)+1}if(!F.includes(p))F.push(p)}
   const mine=X&&X.team===T;if(tm.g.off>0&&!(mine&&GKX.out)&&state!=='gkswap'&&(force||SIM.includes(state))){tm.g.off=0;if(!force){tm.g.x=defX(T)+dirOf(T)*.55;tm.g.y=CYW;tm.g.vx=tm.g.vy=0}FIXN=(FIXN||0)+1}}
  if(X&&!GKX.out&&!GKX.want&&state!=='gkswap'&&!GKX.sw){gkxSet(false,true);GKX.T=null;FIXN=(FIXN||0)+1}
+ /* porter tret: el porter no pot tornar a la pista mentre el jugador de més hi és */
+ if(GKX.X&&GKX.out&&!GKX.sw&&state!=='gkswap'){const g=TM[GKX.X.team]&&TM[GKX.X.team].g;if(g&&!(g.off>0)){g.off=1e9;benchPos(g);if(ball.owner===g)ball.owner=null;FIXN=(FIXN||0)+1}}
+ /* ningú que no sigui dels dos equips (restes d'un altre partit o d'un canvi) */
+ {const ok=new Set();for(const T of [0,1]){const tm=TM[T];if(!tm)continue;for(const p of tm.f)ok.add(p);if(tm.g)ok.add(tm.g)}if(ok.size)for(const A of [P,F])for(let i=A.length-1;i>=0;i--)if(!ok.has(A[i])){if(ball.owner===A[i])ball.owner=null;A.splice(i,1);FIXN=(FIXN||0)+1}}
  for(const A of [P,F]){for(let i=A.length-1;i>=0;i--)if(A.indexOf(A[i])!==i)A.splice(i,1)}}
 let FIXN=0;
 function gxSync(s){if(role!=='guest'||!s||!('gx' in s))return;NET.gs=Array.isArray(s.gs)?s.gs.map(v=>num(v)|0):[-1,0,0];const gx=s.gx;
@@ -868,8 +872,8 @@ function goal(T){REB={team:-1,n:0,max:0};if(GKX.out&&T===GT()&&GT()===HT)GKX.res
  if(CHM&&T===0){const sc=ball.by&&ball.by.team===0?ball.by:null;if(sc&&sc.ch){const k=sc.ch.n;(MST[k]=MST[k]||{g:0,a:0,s:0}).g+=v;const as=ball.lt===sc?ball.lt2:ball.lt;if(as&&as!==sc&&as.team===0&&as.ch){(MST[as.ch.n]=MST[as.ch.n]||{g:0,a:0,s:0}).a++}}}score[T]+=v;stats[T].g+=v;updBoard();state='goal';goalT=1.7;lastAgainst=1-T;flash={t:1.7,team:T,x2:v===2};CELTM=T;celStart(T);if(v===2)setBanner('REMAT AERI · VAL PER 2',T,1.7);shake=1;excite=1;ev('goal');for(const c of CTL)c.charging=false;IN.charging=false;
  const q=pr(dirOf(T)>0?XR:XL,CYW,.5);for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,s=80+Math.random()*260;parts.push({x:q[0],y:q[1],vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:1.4,c:Math.random()<.55?COL[TT(T).col].s:'#fff',r:Math.random()*6})}
  try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}}
-function startReplay(){const sp=goalSpec,end=Math.min(rec.length,goalIdx+(sp?60:45));let acc=0,i=Math.min(goalIdx,rec.length)-1;while(i>0&&acc<(sp?4.6:2.8)){acc+=rec[i].dt;i--}rep={fr:rec.slice(Math.max(0,i),end),i:0,acc:0,k:sp?.38:.55};state='replay';banner=null;if(!rep.fr.length)endReplay()}
-function endReplay(){rep=null;rec=[];if(golden)return endGame();kickoff(lastAgainst)}
+function startReplay(){const sp=goalSpec,end=Math.min(rec.length,goalIdx+(sp?60:45));let acc=0,i=Math.min(goalIdx,rec.length)-1;while(i>0&&acc<(sp?4.6:2.8)){acc+=rec[i].dt;i--}rep={fr:rec.slice(Math.max(0,i),end),i:0,acc:0,k:sp?.38:.55,off:P.map(p=>[p,p.off])};state='replay';banner=null;if(!rep.fr.length)endReplay()}
+function endReplay(){if(rep&&rep.off)for(const [p,o] of rep.off)p.off=o;rep=null;rec=[];rosterFix();if(golden)return endGame();kickoff(lastAgainst)}
 function halfTime(){state='half';ev('w3');ev('vHalf');showHalf()}
 function secondHalf(){$('half').hidden=true;half=2;swap=1;clock=120;teamFouls=[0,0];kickoff(1-kickFirst)}
 function endGame(){state='end';ev('w3');ev('vEnd');for(const c of CTL)c.charging=false;showHalf()}
@@ -935,11 +939,11 @@ function frame(dt){
  if(banner&&state!=='replay'){banner.t-=dt;if(banner.t<=0)banner=null}
  if(flash){flash.t-=dt;if(flash.t<=0)flash=null}
  if(state==='replay'){if(!rep||!rep.fr.length){endReplay();return}rep.acc+=dt*(rep.k||.55);while(rep.i<rep.fr.length-1&&rep.acc>=rep.fr[rep.i].dt){rep.acc-=rep.fr[rep.i].dt;rep.i++}
-  applyBody(rep.sm?repLerp():rep.fr[rep.i].s,1);{const f=rep.fr[rep.i];if(f.fx&&!f.fxd){f.fxd=1;spawnFx(f.fx[0],f.fx[1],f.fx[2],f.fx[3])}}if(rep.i>=rep.fr.length-1){if(!cineAgain())endReplay()}return}
+  applyBody(rep.sm?repLerp():rep.fr[rep.i].s,1);{const nP=((rep.fr[rep.i].s||{}).p||[]).length;for(let k=nP;k<P.length;k++)P[k].off=1}{const f=rep.fr[rep.i];if(f.fx&&!f.fxd){f.fxd=1;spawnFx(f.fx[0],f.fx[1],f.fx[2],f.fx[3])}}if(rep.i>=rep.fr.length-1){if(!cineAgain())endReplay()}return}
  if(state==='goal'){goalT-=dt;if(CEL)celTick(dt)}
  if(state==='goal'&&goalT<=0){CEL=null;for(const p of P){p.cel=null;p.jz=0;p.kn=0}if(TUT){tutReset();return}startReplay();return}
  tutTick(dt);
- if(state==='faceoff'){updBoard();return faceoff(dt)}
+ if(state==='faceoff'){rosterFix();updBoard();return faceoff(dt)}
  if(state==='ready'||state==='set'){cd-=dt;if(cd<=0){state='play';if(possTeam<0)ev('w1')}return}
  if(state==='shot'&&cd>0){cd-=dt;if(cd<=0)ev('w1');return}
  if(state==='gkswap'){gkxAnim(dt);return}
@@ -1621,7 +1625,8 @@ const G3=(()=>{
   HI.set(HELM,new T3.SphereGeometry(1,34,24,Math.PI/2+.95,Math.PI*2-1.9,0,Math.PI*.78));HI.set(BALL,new T3.SphereGeometry(1,32,24));return HI}
  const hq=g=>shOn&&HI?(HI.get(g)||g):g;
  /* canvia totes les figures del pavelló al model detallat (on) o al lleuger (off) */
- function hqSwap(F,on){const H=hiGeos();for(const o of F.all){if(on){const h=H.get(o.userData.lo||o.geometry);if(h){if(!o.userData.lo)o.userData.lo=o.geometry;o.geometry=h}}else if(o.userData.lo){o.geometry=o.userData.lo;o.userData.lo=null}}}
+ function hqSwap(F,on,p){const H=hiGeos();for(const o of F.all){if(on){const gr=p?gearFor(o,p):null;if(gr){if(!o.userData.lo)o.userData.lo=o.geometry;o.geometry=gr.g;if(gr.m){if(!o.userData.loM)o.userData.loM=o.material;o.material=gr.m}continue}
+  const h=H.get(o.userData.lo||o.geometry);if(h){if(!o.userData.lo)o.userData.lo=o.geometry;o.geometry=h}}else{if(o.userData.lo){o.geometry=o.userData.lo;o.userData.lo=null}if(o.userData.loM){o.material=o.userData.loM;o.userData.loM=null}}}}
  const TORSO=lathe([[.001,0],[.8,0],[.82,.1],[.78,.3],[.8,.45],[.92,.64],[1,.8],[.97,.9],[.82,.97],[.5,1],[.001,1.005]],24),
   SHORTS=lathe([[.001,0],[.9,0],[.97,.25],[1,.6],[.96,.85],[.9,1],[.001,1]],18),
   COLLAR=new T3.TorusGeometry(1,.22,6,18),
@@ -1685,6 +1690,80 @@ const G3=(()=>{
  /* pala de l'estic, corbada */
  const BLADE=(()=>{const s=new T3.Shape();s.moveTo(0,0);s.quadraticCurveTo(.11,-.012,.16,.03);s.lineTo(.155,.07);s.quadraticCurveTo(.1,.035,0,.065);s.lineTo(0,0);
   const g=new T3.ExtrudeGeometry(s,{depth:.022,bevelEnabled:false,curveSegments:6});g.translate(0,0,-.011);return g})();
+
+ /* ================= 1.21.0: material d'hoquei detallat (només repeticions) ================= */
+ function mergeParts(build){const parts=[],cc=new T3.Color(),M=new T3.Matrix4();
+  const put=(g,col,mat)=>{g=g.index?g.toNonIndexed():g;if(mat)g.applyMatrix4(mat);if(!g.attributes.normal)g.computeVertexNormals();const n=g.attributes.position.count,c=new Float32Array(n*3);cc.set(col);for(let i=0;i<n;i++){c[i*3]=cc.r;c[i*3+1]=cc.g;c[i*3+2]=cc.b}g.setAttribute('color',new T3.BufferAttribute(c,3));g.deleteAttribute('uv');parts.push(g)};
+  build(put,M,new T3.Matrix4(),new T3.Matrix4());let n=0;for(const g of parts)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
+  for(const g of parts){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);col.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
+  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('normal',new T3.BufferAttribute(nor,3));g.setAttribute('color',new T3.BufferAttribute(col,3));return g}
+ const TRS=(M,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>M.compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),new T3.Vector3(sx,sy,sz));
+ const GEARM=new T3.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x2a2a2a}),METM=new T3.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0xbbbbbb});
+ const GLVC={};const GLVM=col=>GLVC[col]||(GLVC[col]=new T3.MeshPhongMaterial({vertexColors:true,color:new T3.Color(col),shininess:30,specular:0x202020}));
+ let GEAR=null;function gearGeos(){if(GEAR)return GEAR;GEAR={};const BK='#17191c',BK2='#22252a',W='#ffffff';
+  /* patí: bota alta de pell negra amb cordons, placa d'alumini, 4 rodes blanques amb el centre blau i fre de goma */
+  GEAR.skate=mergeParts((put,M)=>{
+   put(new T3.BoxGeometry(.054,.012,.212),'#b9bfc7',TRS(M,0,.062,.015));
+   for(const z of [-.065,.1]){put(new T3.BoxGeometry(.04,.028,.036),'#9aa1aa',TRS(M,0,.045,z));const a=new T3.CylinderGeometry(.006,.006,.158,10);put(a,'#7b8189',TRS(M,0,.034,z,0,0,Math.PI/2));
+    for(const x of [-.06,.06]){const w=new T3.LatheGeometry([[.0,-.016],[.029,-.016],[.034,-.012],[.0355,0],[.034,.012],[.029,.016],[0,.016]].map(([r,y])=>new T3.Vector2(r,y)),28);put(w,'#eef0f2',TRS(M,x,.034,z,0,0,Math.PI/2));
+     put(new T3.CylinderGeometry(.019,.019,.034,20),'#2f7fd8',TRS(M,x,.034,z,0,0,Math.PI/2));put(new T3.CylinderGeometry(.007,.007,.036,10),'#c9ced4',TRS(M,x,.034,z,0,0,Math.PI/2))}}
+   put(new T3.CylinderGeometry(.021,.025,.042,20),'#e6dccb',TRS(M,0,.03,.17,.5));put(new T3.BoxGeometry(.026,.022,.03),'#9aa1aa',TRS(M,0,.052,.15));
+   put(new T3.BoxGeometry(.09,.016,.246),'#141518',TRS(M,0,.077,.015));put(new T3.BoxGeometry(.093,.004,.249),'#d9dbde',TRS(M,0,.086,.015));
+   put(new T3.SphereGeometry(.5,24,16),BK,TRS(M,0,.108,.03,0,0,0,.092,.074,.25));put(new T3.SphereGeometry(.5,20,14),BK2,TRS(M,0,.1,.112,0,0,0,.09,.058,.1));
+   put(new T3.BoxGeometry(.074,.05,.028),'#101113',TRS(M,0,.118,-.094));
+   put(new T3.CylinderGeometry(.047,.053,.125,24),BK,TRS(M,0,.168,-.05));put(new T3.TorusGeometry(.047,.011,10,24),'#2c2f35',TRS(M,0,.232,-.05,Math.PI/2));
+   put(new T3.BoxGeometry(.05,.07,.016),'#26282c',TRS(M,0,.235,-.012,-.15));
+   {const a=.55,ca=Math.cos(a),sa=Math.sin(a);put(new T3.BoxGeometry(.084,.032,.175),BK,TRS(M,0,.158,.035,a));
+    for(let k=0;k<6;k++){const zl=-.065+k*.026,y=.158+.018*ca-zl*sa,z=.035+.018*sa+zl*ca;put(new T3.BoxGeometry(.05,.004,.007),'#f2f2f2',TRS(M,0,y,z,a));for(const x of [-.029,.029])put(new T3.SphereGeometry(.0045,6,4),'#c9ced4',TRS(M,x,y,z))}}});
+  /* genollera: closca rígida arrodonida amb ventilació i franja taronja, i funda tova al voltant del genoll (x costat, y davant, z amunt) */
+  GEAR.knee=mergeParts((put,M)=>{
+   put(new T3.CylinderGeometry(1,1,2.3,28,1,true),'#26282c',TRS(M,0,-.05,-.1,Math.PI/2,0,0,.95,1,.92));
+   for(const z of [1.02,-1.15])put(new T3.TorusGeometry(.96,.07,8,28),'#3a3c41',TRS(M,0,-.05,z,0,0,0,1,.95,1));
+   put(new T3.SphereGeometry(1,32,22),'#1b1d21',TRS(M,0,.32,.02,0,0,0,1.02,.78,1.13));
+   for(const sd of [-1,1])for(const z of [-.4,0,.4])put(new T3.BoxGeometry(.07,.32,.2),'#0b0c0e',TRS(M,sd*.86,.42,z,0,0,-sd*.5));
+   put(new T3.BoxGeometry(.62,.06,.08),'#ff5a1f',TRS(M,0,1.06,.48,-.35));put(new T3.BoxGeometry(.4,.06,.06),'#ff5a1f',TRS(M,0,1.08,.3,-.25))});
+  /* guant de jugador: puny, dors encoixinat per segments (color de l'equip), dits i polze; centrat a la mà, z = cap als dits */
+  GEAR.glove=mergeParts((put,M)=>{
+   put(new T3.CylinderGeometry(1.0,1.1,1.15,26,1,true),BK,TRS(M,0,0,-1.1,Math.PI/2));put(new T3.TorusGeometry(1.06,.09,8,26),W,TRS(M,0,0,-1.66));
+   put(new T3.SphereGeometry(1,28,20),W,TRS(M,0,.05,-.05,0,0,0,.98,.82,.98));
+   for(const [z,w] of [[-.45,1.55],[.05,1.6],[.52,1.5]])put(new T3.BoxGeometry(w,.34,.42),W,TRS(M,0,.62,z,0,0,0));
+   for(const [z,w] of [[-.2,1.62],[.29,1.6]])put(new T3.BoxGeometry(w,.36,.05),BK,TRS(M,0,.6,z));
+   put(new T3.SphereGeometry(1,22,16),'#121316',TRS(M,0,-.42,.05,0,0,0,.92,.5,.88));
+   for(const x of [-.6,-.2,.2,.6]){put(new T3.CylinderGeometry(.19,.2,.85,14),BK2,TRS(M,x,-.05,1.0,Math.PI/2+.45));put(new T3.SphereGeometry(.19,12,8),W,TRS(M,x,-.22,1.36))}
+   put(new T3.CylinderGeometry(.22,.24,.75,14),BK2,TRS(M,1.0,-.1,.25,Math.PI/2+.2,0,-.5));put(new T3.SphereGeometry(.22,12,8),W,TRS(M,1.14,-.2,.56))});
+  /* porter, guant de l'estic: blocs encoixinats articulats amb costures vermelles */
+  GEAR.gkStick=mergeParts((put,M)=>{
+   put(new T3.CylinderGeometry(.82,.9,1.1,24,1,true),BK,TRS(M,0,0,-1.05,Math.PI/2));
+   [[-.35,1.7,1.25],[.12,1.75,1.2],[.56,1.68,1.12],[.98,1.55,1.0]].forEach(([z,w,h],k)=>{put(new T3.BoxGeometry(w,h,.4),k%2?BK2:BK,TRS(M,0,0,z,.08*k));put(new T3.BoxGeometry(w*.92,.03,.03),'#8a1d1d',TRS(M,0,h/2+.005,z,.08*k))});
+   put(new T3.BoxGeometry(.5,.9,.8),BK2,TRS(M,.98,-.1,.1,0,0,.3))});
+  /* porter, guant pla (boles altes): planxa rectangular gran i plana */
+  GEAR.gkBlock=mergeParts((put,M)=>{
+   put(new T3.CylinderGeometry(.8,.88,1.0,24,1,true),BK,TRS(M,0,0,-1.1,Math.PI/2));
+   {const sh=new T3.Shape(),w=.95,h=1.25,r=.22;sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);
+    const g=new T3.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:3,curveSegments:8});g.translate(0,0,-.15);put(g,BK,TRS(M,0,.42,.3,Math.PI/2))}
+   for(const z of [-.45,.25,.95])put(new T3.BoxGeometry(1.86,.03,.025),'#8a1d1d',TRS(M,0,.66,z));put(new T3.SphereGeometry(.7,16,12),BK2,TRS(M,0,-.2,-.1,0,0,0,1,.7,1.1))});
+  /* estic: fusta, tap negre a dalt i adhesiu de color (inventat); y=-0,5 és el puny, +0,5 la pala */
+  GEAR.shaft=mergeParts((put,M)=>{put(new T3.CylinderGeometry(1,1,.94,28,1),'#d2a86a',TRS(M,0,.03,0));put(new T3.CylinderGeometry(1.08,1.08,.04,28,1),'#111214',TRS(M,0,-.48,0));
+   put(new T3.CylinderGeometry(1.02,1.02,.16,28,1,true),'#ff5a1f',TRS(M,0,.18,0));put(new T3.CylinderGeometry(1.025,1.025,.02,28,1,true),'#111214',TRS(M,0,.1,0));put(new T3.CylinderGeometry(1.025,1.025,.02,28,1,true),'#111214',TRS(M,0,.27,0))});
+  {const pr=[];for(let k=0;k<=24;k++){const y=-.5+k/24;pr.push(new T3.Vector2(k%2?1:.9,y))}GEAR.grip=new T3.LatheGeometry(pr,24)}
+  {const sh=new T3.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.11,-.012,.16,.03);sh.lineTo(.155,.07);sh.quadraticCurveTo(.1,.035,0,.065);sh.lineTo(0,0);
+   const g=new T3.ExtrudeGeometry(sh,{depth:.016,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2,curveSegments:18});g.translate(0,0,-.008);GEAR.blade=g}
+  /* guarda del porter: planxa alta amb cantonades arrodonides i dues canals (x amplada, y llargada, z gruix, de -0,5 a 0,5) */
+  {const sh=new T3.Shape(),w=.5,h=.5,rx=.16,ry=.07;sh.moveTo(-w+rx,-h);sh.lineTo(w-rx,-h);sh.quadraticCurveTo(w,-h,w,-h+ry);sh.lineTo(w,h-ry);sh.quadraticCurveTo(w,h,w-rx,h);sh.lineTo(-w+rx,h);sh.quadraticCurveTo(-w,h,-w,h-ry);sh.lineTo(-w,-h+ry);sh.quadraticCurveTo(-w,-h,-w+rx,-h);
+   const g=new T3.ExtrudeGeometry(sh,{depth:.7,bevelEnabled:true,bevelThickness:.15,bevelSize:.06,bevelSegments:4,curveSegments:10});g.translate(0,0,-.35);
+   const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+.5,uv.getY(i)+.5);g.computeVertexNormals();GEAR.pad=g}
+  /* màscara del porter: reixa de barres metàl·liques (mateix marc que la reixa senzilla) */
+  GEAR.cage=mergeParts((put)=>{const sp=(ph,th)=>new T3.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th));
+   const P0=Math.PI*.14,P1=Math.PI*.86,T0=Math.PI*.3,T1=Math.PI*.76;
+   for(const th of [.34,.43,.52,.61,.7].map(v=>v*Math.PI)){const pts=[];for(let k=0;k<=16;k++)pts.push(sp(P0+(P1-P0)*k/16,th));put(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),32,.022,6),'#d9dde3')}
+   for(const ph of [.3,.4,.5,.6,.7].map(v=>v*Math.PI)){const pts=[];for(let k=0;k<=12;k++)pts.push(sp(ph,T0+(T1-T0)*k/12));put(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),24,.022,6),'#d9dde3')}
+   const rim=[];for(let k=0;k<=24;k++){const a=k/24;rim.push(sp(P0+(P1-P0)*a,T0))}put(new T3.TubeGeometry(new T3.CatmullRomCurve3(rim),40,.03,6),'#b9bfc7')});
+  return GEAR}
+ /* peça detallada per a una peça senzilla (o null) */
+ function gearFor(o,p){const k=o.userData.hk;if(!k)return null;const G=gearGeos(),c=colOf(p);
+  if(k==='glove0'||k==='glove1'){if(p.gk)return{g:k==='glove0'?G.gkStick:G.gkBlock,m:GEARM};return{g:G.glove,m:GLVM(colStr(c.s))}}
+  if(k==='knee')return{g:G.knee,m:GEARM};if(k==='skate')return{g:G.skate,m:GEARM};if(k==='shaft')return{g:G.shaft,m:GEARM};
+  if(k==='grip')return{g:G.grip};if(k==='blade'||k==='tape')return{g:G.blade};if(k==='pad')return{g:G.pad};if(k==='cage')return{g:G.cage,m:METM};return null}
  function segM(o,A,B2,r0,r1){_a.set(A[0],A[1],A[2]);_b.set(B2[0],B2[1],B2[2]);_d.subVectors(_b,_a);const len=_d.length()||1e-4;_d.divideScalar(len);
   _q.setFromUnitVectors(UPY,_d);const rr=r1==null?r0:(r0+r1)/2;o.matrix.compose(_s.addVectors(_a,_b).multiplyScalar(.5),_q,_b.set(rr,len,rr));o.matrixWorldNeedsUpdate=true;o.visible=true}
  function basisM(o,C,X,Y,Z,sx,sy,sz){o.matrix.set(X[0]*sx,Y[0]*sy,Z[0]*sz,C[0],X[1]*sx,Y[1]*sy,Z[1]*sz,C[1],X[2]*sx,Y[2]*sy,Z[2]*sz,C[2],0,0,0,1);o.matrixWorldNeedsUpdate=true;o.visible=true}
@@ -1727,7 +1806,9 @@ const G3=(()=>{
   F.cup=mkMesh(CUPGEO,GOLD,F.par);F.plate=mkMesh(PLATEGEO,SILV,F.par);F.shaft=m(LIMB,'#c99a5c');F.grip=m(LIMB,'#1e1f23');F.blade=mkMesh(BLADE,MAT('#d9b27a'),F.par);F.tape=mkMesh(BLADE,MAT('#1e1f23'),F.par);
   F.shadow=mkMesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,opacity:.8}),F.par);F.shadow.renderOrder=1;if(shOn&&F.par===root){F.shadow.visible=false;F._hq=1}
   for(const k of ['torso','shorts','th','sh','pad','skate','ua','fa','gl','head','hair','tail','helm','shaft','blade'])for(const o of [].concat(F[k]))if(o&&o.isMesh)o.castShadow=true;
-  F.all=[];for(const k in F){const v=F[k];if(Array.isArray(v))F.all.push(...v.filter(x=>x&&x.isMesh));else if(v&&v.isMesh)F.all.push(v)}F.key='';if(F._hq)hqSwap(F,true);return F}
+  F.gl.forEach((o,i)=>o.userData.hk='glove'+i);for(const o of F.kn)o.userData.hk='knee';for(const o of F.skate)o.userData.hk='skate';for(const o of F.pad)o.userData.hk='pad';
+  F.shaft.userData.hk='shaft';F.grip.userData.hk='grip';F.blade.userData.hk='blade';F.tape.userData.hk='tape';F.cage.userData.hk='cage';
+  F.all=[];for(const k in F){const v=F[k];if(Array.isArray(v))F.all.push(...v.filter(x=>x&&x.isMesh));else if(v&&v.isMesh)F.all.push(v)}F.key='';if(F._hq)hqSwap(F,true,p);return F}
  let BLOB=null;function blobTex(){if(BLOB)return BLOB;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.45,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return BLOB=new T3.CanvasTexture(c)}
  function skinFig(F,p,c,C){const key=[c.s,c.s2,c.pat,c.t,c.num,c.sh,c.so,c.d,p.num,p.gk,C.sk,C.hr,C.hs,p.team].join('|');if(F.key===key)return;F.key=key;
   const jm=F.torso.material;if(jm.map)jm.map.dispose();const jt=new T3.CanvasTexture(jerseyCanvas(c,p.num,p.gk));jt.anisotropy=R?Math.min(4,R.capabilities.getMaxAnisotropy()):1;jm.map=jt;jm.color.set('#ffffff');jm.needsUpdate=true;
@@ -1738,7 +1819,7 @@ const G3=(()=>{
   if(p.gk){if(F.padm.map)F.padm.map.dispose();F.padm.map=new T3.CanvasTexture(padCanvas(c));F.padm.needsUpdate=true}
   if(C.band)F.band.material=MAT(colStr(C.band));F.neck.material=SKN(colStr(skin));F.head.material=faceTex(skin,colStr(shade(hair,-.15)),!!p.girl);F.ear[0].material=F.ear[1].material=F.nose.material=SKN(colStr(shade(skin,-.06)));F.helm.material=MAT(S);F.collar.material=MAT(colStr(c.t===c.s?shade(c.s,-.35):c.t));for(const i of [0,1])F.sleg[i].material=SAT(colStr(c.sh));F.hair.material=F.tail.material=F.bun.material=MAT(hair)}
  function poseFig(F,p,cOver){const C=p.ch||{},FG=FIG*(C.big?1.06:1),c=cOver||colOf(p),fx=p.fx,fy=p.fy,rx=-fy,ry=fx,JZ=p.jz||0,L3=(a,b,z)=>[p.x+(fx*a+rx*b)*FG,p.y+(fy*a+ry*b)*FG,z*FG+JZ];
-  skinFig(F,p,c,C);for(const o of F.all)o.visible=false;if(p.off)return;
+  skinFig(F,p,c,C);if(shOn&&F.par===root)for(const o of F.gl)if(o.userData.lo){const gr=gearFor(o,p);if(gr&&gr.m&&o.material!==gr.m){o.userData.loM=o.material;o.material=gr.m}}for(const o of F.all)o.visible=false;if(p.off)return;
   const spd=Math.min(1,Math.hypot(p.vx,p.vy)/7.5),ph=p.anim*1.3,hst=C.hs||(p.girl?'pony':'short');
   let hz,sa,sz,sw2=0,fL,fR,kL,kR,hipW=.12,shW=C.big?.25:p.girl?.19:.22,dep=C.big?.14:p.girl?.11:.12;
   if(p.gk){const e=gkE(p),sb=p.gkS*ry||0;shW=.28;hipW=.16;dep=.16;hz=.62;sa=.14;sz=hz+.5;
@@ -1762,7 +1843,7 @@ const G3=(()=>{
   /* tronc (X girat perquè la samarreta no surti en mirall) i pantalons */
   const tw=p.gk||p.cel?0:.16*Math.sin(ph)*spd,FWDt=[fx*Math.cos(tw)-fy*Math.sin(tw),fx*Math.sin(tw)+fy*Math.cos(tw),0],Lt=(a,b,z)=>[p.x+(FWDt[0]*a-FWDt[1]*b)*FG,p.y+(FWDt[1]*a+FWDt[0]*b)*FG,z*FG+JZ];
   const hipC=L3(0,sw2*.5,hz-.05),shC=L3(sa,sw2,sz+.04),tv=[shC[0]-hipC[0],shC[1]-hipC[1],shC[2]-hipC[2]],tl=Math.hypot(...tv),up=nrm(tv),X=nrm(cross(up,FWDt)),Z=cross(X,up);
-  basisM(F.torso,hipC,neg(X),up,Z,shW*FG*1.02,tl,dep*FG*1.3);
+  {const pk=p.gk&&shOn&&F.par===root;basisM(F.torso,hipC,neg(X),up,Z,shW*FG*(pk?1.08:1.02),tl,dep*FG*(pk?1.5:1.3))}
   const s0=L3(0,sw2*.5,hz-.15);basisM(F.shorts,s0,SIDE,UPZ,FWD,(hipW+.05)*FG,.21*FG,(dep+.03)*FG);
   {const nc=L3(sa+.008,sw2,sz+.035),cz=up,cx=X,cy=Z;basisM(F.collar,nc,cx,cy,cz,.068*FG,.068*FG*.9,.05*FG)}
   /* braços i estic */
@@ -1781,7 +1862,7 @@ const G3=(()=>{
    const Ew=[(Sw[0]+Hw[0])/2+side*rx*.07*FIG,(Sw[1]+Hw[1])/2+side*ry*.07*FIG,(Sw[2]+Hw[2])/2-(p.cel==='up'||p.cel==='cup'?-.02:.06)*FIG];
    if(i===0)F.hR=Hw;else F.hL=Hw;
    ballM3(F.shd[i],Sw,(p.gk?.095:.066)*FG);segM(F.ua[i],Sw,Ew,.057*FG);ballM3(F.el[i],Ew,.051*FG);segM(F.fa[i],Ew,Hw,.051*FG);segM(F.cuff[i],lerp3(Ew,Hw,.72),lerp3(Ew,Hw,.93),.046*FG);
-   if(p.gk)ballM3(F.gl[i],Hw,(side>0?.11:.1)*FG);else{const dh=nrm([Hw[0]-Ew[0],Hw[1]-Ew[1],Hw[2]-Ew[2]]),gx=nrm(cross(dh,UPZ[2]>0?[0,0,1]:[0,0,1]));basisM(F.gl[i],Hw,gx[0]||gx[1]?gx:SIDE,cross(dh,gx[0]||gx[1]?gx:SIDE),dh,.068*FG,.06*FG,.085*FG)}
+   if(p.gk){const r=(side>0?.11:.1)*FG,dh=nrm([Hw[0]-Ew[0],Hw[1]-Ew[1],Hw[2]-Ew[2]]),g0=cross(dh,[0,0,1]),gl=Math.hypot(...g0),gx=gl>.05?[g0[0]/gl,g0[1]/gl,g0[2]/gl]:SIDE;basisM(F.gl[i],Hw,gx,cross(dh,gx),dh,r,r,r)}else{const dh=nrm([Hw[0]-Ew[0],Hw[1]-Ew[1],Hw[2]-Ew[2]]),gx=nrm(cross(dh,UPZ[2]>0?[0,0,1]:[0,0,1]));basisM(F.gl[i],Hw,gx[0]||gx[1]?gx:SIDE,cross(dh,gx[0]||gx[1]?gx:SIDE),dh,.068*FG,.06*FG,.085*FG)}
    if(i===1&&C.arm&&!p.noArm)segM(F.arm,lerp3(Sw,Ew,.2),lerp3(Sw,Ew,.62),.068*FG)});
   if(p.cel){for(const o of [F.blade,F.tape,F.shaft,F.grip])o.visible=false;
    if(p.cel==='up'&&!p.noStick&&!p.gk){const H=F.hR,dv=nrm([rx*.35,ry*.35,1]),E=[H[0]+dv[0]*.9*FIG,H[1]+dv[1]*.9*FIG,H[2]+dv[2]*.9*FIG],B0=[H[0]-dv[0]*.12*FIG,H[1]-dv[1]*.12*FIG,H[2]-dv[2]*.12*FIG];segM(F.shaft,B0,E,.02*FG);segM(F.grip,B0,lerp3(B0,E,.15),.026*FG)}
@@ -1800,11 +1881,11 @@ const G3=(()=>{
    basisM(F.nose,Lh(.098,0,sz+.193),HS,UPZ,HF,.013*FG,.021*FG,.017*FG);
    if(C.band)basisM(F.band,Lh(-.005,0,sz+.25),HS,UPZ,HF,hr*.99,.032*FG,hr*1.04);if(C.glasses)basisM(F.gls,Lh(.106,0,sz+.218),HS,UPZ,HF,.105*FG,.028*FG,.012*FG)}
   if(shOn&&F.par===root&&!p.gk&&!p.cel){const v=Math.hypot(p.vx,p.vy);let tl=0;
-   if(F.lx!=null){const ds=Math.hypot(p.x-F.lx,p.y-F.ly);if(ds>.004&&v>1.5){const h=Math.atan2(p.vy,p.vx);let dh=h-(F.lh??h);while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;const kap=dh/ds;tl=clamp(Math.atan(kap*v*v/9.8)*.9,-.38,.38)}else tl=F.lean||0}
-   F.lx=p.x;F.ly=p.y;F.lh=Math.atan2(p.vy,p.vx);F.lean=(F.lean||0)+(tl-(F.lean||0))*.12;
+   if(F.lx!=null){const ds=Math.hypot(p.x-F.lx,p.y-F.ly);if(ds>.004&&v>1.5){const h=Math.atan2(p.vy,p.vx);let dh=h-(F.lh??h);while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;const kap=dh/ds;F.kap=(F.kap||0)+(kap-(F.kap||0))*.05;tl=Math.atan(F.kap*v*v/9.8)*.45;if(Math.abs(tl)<.03)tl=0;tl=clamp(tl,-.087,.087)}else tl=F.lean||0}
+   F.lx=p.x;F.ly=p.y;F.lh=Math.atan2(p.vy,p.vx);F.lean=(F.lean||0)+(tl-(F.lean||0))*.04;
    if(Math.abs(F.lean)>.005){const ux=v>.3?p.vx/v:fx,uy=v>.3?p.vy/v:fy;_q3.setFromAxisAngle(_a.set(ux,uy,0),-F.lean);_mL.makeRotationFromQuaternion(_q3);_mT.makeTranslation(p.x,p.y,JZ);_mL.premultiply(_mT);_mT.makeTranslation(-p.x,-p.y,-JZ);_mL.multiply(_mT);
     for(const o of F.all)if(o.visible&&o!==F.shadow){o.matrix.premultiply(_mL);o.matrixWorldNeedsUpdate=true}}}
-  else{F.lx=null;F.lean=0}
+  else{F.lx=null;F.lean=0;F.kap=0}
   /* ombra */
   basisM(F.shadow,[p.x+.08*FIG,p.y+.06*FIG,.012],[1,0,0],[0,1,0],[0,0,1],1.2*FIG,1.2*FIG,1)}
  /* ---------- anelles del jugador controlat ---------- */
@@ -1882,7 +1963,7 @@ const G3=(()=>{
   const sk=shake>0?shake*6:0;setCamera(sk?(Math.random()-.5)*sk:0,sk?(Math.random()-.5)*sk:0);
   const cc=cineCam();nearOn=!!(cc&&cc.near);if(nearMesh)nearMesh.visible=nearOn;
   {const on=!!cc;if(on&&!CATCH){CATCH=new T3.Mesh(shapeGeo(OUT0,true),new T3.ShadowMaterial({opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));CATCH.receiveShadow=true;CATCH.matrixAutoUpdate=false;CATCH.position.z=.004;CATCH.updateMatrix();CATCH.renderOrder=1;root.add(CATCH)}
-   if(on!==shOn){shOn=on;if(CATCH)CATCH.visible=on;for(const F of figs.values()){F.shadow.visible=!on;hqSwap(F,on)}{const H=hiGeos();ballM.geometry=on?H.get(BALL):BALL}ballSh.visible=!on;HEMI.intensity=on?.44:.55;KEYL.intensity=on?.86:.62}
+   if(on!==shOn){shOn=on;if(CATCH)CATCH.visible=on;for(const [pp,F] of figs){F.shadow.visible=!on;hqSwap(F,on,pp)}{const H=hiGeos();ballM.geometry=on?H.get(BALL):BALL}ballSh.visible=!on;HEMI.intensity=on?.44:.55;KEYL.intensity=on?.86:.62}
    if(on){for(const [pp,F] of figs){if(pp&&Math.hypot(pp.x-cc.e[0],pp.y-cc.e[1])<2.1)for(const o of F.all)o.visible=false}const a=cc.a;KEYL.target.position.set(a[0],a[1],0);KEYL.position.set(a[0]-14,a[1]+18,26);R.shadowMap.needsUpdate=true}
    else if(KEYL.target.position.x!==CXW){KEYL.target.position.set(CXW,CYW,0);KEYL.position.set(CXW-14,CYW+18,26)}}
   if(cc){setCamera(0,0);_a.set(cc.e[0],cc.e[2],cc.e[1]);_b.set(cc.a[0],cc.a[2],cc.a[1]);cam.matrix.lookAt(_a,_b,UPY);cam.matrix.setPosition(_a);cam.matrixWorld.copy(cam.matrix);cam.matrixWorldInverse.copy(cam.matrix).invert();
@@ -2627,7 +2708,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.6';var JOK_BUILD='1.20.0';var JOK_DATE='14/12/2026';
+var JOK_V='1.6';var JOK_BUILD='1.21.0';var JOK_DATE='14/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
