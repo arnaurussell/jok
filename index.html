@@ -2710,7 +2710,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.6';var JOK_BUILD='1.23.0';var JOK_DATE='14/12/2026';
+var JOK_V='1.6';var JOK_BUILD='1.23.1';var JOK_DATE='14/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
@@ -2721,28 +2721,28 @@ function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(w
  const android=/Android/i.test(navigator.userAgent);
  try{if(JOK_GC&&location.protocol==='https:'){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+JOK_GC+'.goatcounter.com/count';s.dataset.goatcounterSettings=JSON.stringify({path:standalone()?'/app':'/web'});document.head.appendChild(s)}}catch(e){}
  let deferred=null;const b=$('instB');
- const showB=()=>{b.hidden=standalone()||(typeof known!=='undefined'&&known&&!ios)||!(deferred||ios||android)};
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showB()});
+ const showB=()=>{b.hidden=standalone()||(typeof known!=='undefined'&&known&&settled&&!ios)||!(deferred||ios||android)};
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;known=false;try{localStorage.removeItem(INSTK)}catch(x){}showB();note()});
  const INSTK='jokInstal·lat';
  const markInst=()=>{try{localStorage.setItem(INSTK,'1')}catch(e){}};
  const wasInst=()=>{try{return localStorage.getItem(INSTK)==='1'}catch(e){return false}};
- let known=false;
+ let known=false,settled=false;
  const NOTE_AND="Ja tens el Championship instal·lat. Obre'l des de la icona per jugar a pantalla completa.";
  const NOTE_IOS="Si ja tens el Championship a la pantalla d'inici, obre'l des de la icona. A l'iPhone, el progrés del navegador i el de l'app són diferents.";
  const note=()=>{const n=$('appNote');if(!n)return;let t='';
-  try{if(!standalone()&&sessionStorage.getItem('jokNoteX')!=='1'){if(ios)t=NOTE_IOS;else if(known)t=NOTE_AND}}catch(e){}
+  try{if(!standalone()&&sessionStorage.getItem('jokNoteX')!=='1'){if(ios)t=NOTE_IOS;else if(known&&settled)t=NOTE_AND}}catch(e){}
   if(t){$('appNoteTx').textContent=t;n.hidden=false}else n.hidden=true;
-  if(known&&!ios)b.hidden=true};
+  if(known&&settled&&!ios)b.hidden=true};
  window.addEventListener('appinstalled',()=>{deferred=null;b.hidden=true;markInst();jokCount('instal-lat')});
  if(standalone())markInst();
  known=!standalone()&&!ios&&wasInst();
- if(!standalone()&&!ios&&navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length){known=true;markInst();note()}}).catch(()=>{})}
+ if(!standalone()&&!ios&&navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length){known=true;settled=true;markInst();showB();note()}}).catch(()=>{})}
  $('appNoteX').addEventListener('click',()=>{try{sessionStorage.setItem('jokNoteX','1')}catch(e){}$('appNote').hidden=true});
  window.__appNote=note;
  b.addEventListener('click',async()=>{if(deferred){const d=deferred;deferred=null;try{await d.prompt();await d.userChoice}catch(e){}showB();return}
   $('instTxt').textContent=ios?"A l'iPhone, obre el Championship amb Safari, toca el botó Compartir (el quadrat amb la fletxa amunt) i tria «Afegir a la pantalla d'inici».":"Obre el menú del navegador (els tres punts ⋮) i tria «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».";$('instOv').hidden=false});
  $('instOk').addEventListener('click',()=>{$('instOv').hidden=true});
- showB();note();
+ showB();note();setTimeout(()=>{settled=true;showB();note()},2500);
  if(!('serviceWorker' in navigator)||!window.isSecureContext)return;
  let reloading=false,pending=false;
  const doReload=()=>{if(reloading)return;reloading=true;location.reload()};
