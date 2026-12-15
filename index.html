@@ -288,13 +288,13 @@ input,.modes button,.pc,.seg button,.game,.slots li,.sea,.sumg div,.abg button,.
 
   <div class="ov" id="home"><div class="card home">
     <h1 style="margin:0;text-align:center;line-height:1"><img id="homeLogo" alt="Hockey-Mania" style="display:block;width:min(72%,280px);height:auto;margin:0 auto 6px"><small style="display:block;font:600 22px/1 Teko,sans-serif;letter-spacing:.18em;color:#111">CHAMPIONSHIP</small></h1>
+    <div id="appNote" hidden style="position:relative;margin:6px 0 10px;padding:10px 34px 10px 12px;border-radius:10px;background:#fff4e8;border:1px solid #f2b27a;color:#5a3412;font-size:13.5px;line-height:1.35;text-align:left"><span id="appNoteTx"></span><button id="appNoteX" aria-label="Tanca" style="position:absolute;right:4px;top:4px;width:28px;height:28px;min-height:0;padding:0;border:0;background:transparent;color:#a0612e;font-size:16px;line-height:28px">✕</button></div>
     <div class="bigm" id="bigm">
       <button data-v="cpu"><b>1 vs màquina</b><small>Partit amistós o campionat</small></button>
       <button data-v="online"><b>Online</b><small>1 vs 1 amb amics</small></button>
       <button data-v="hist"><b>Mode història</b><small>Conquereix el món des del teu barri</small></button>
       <div class="row2"><button data-v="tut" class="sm"><b>Tutorial</b></button><button data-v="ajust" class="sm"><b>Ajustos</b></button></div>
     </div>
-    <div id="appNote" hidden style="position:relative;margin:2px 0 4px;padding:10px 34px 10px 12px;border-radius:10px;background:#fff4e8;border:1px solid #f2b27a;color:#5a3412;font-size:13.5px;line-height:1.35;text-align:left"><span id="appNoteTx"></span><button id="appNoteX" aria-label="Tanca" style="position:absolute;right:4px;top:4px;width:28px;height:28px;min-height:0;padding:0;border:0;background:transparent;color:#a0612e;font-size:16px;line-height:28px">✕</button></div>
     <button class="alt" id="instB" hidden style="min-height:38px;font-size:15px">📲 Instal·la el Championship al mòbil</button>
     <button class="alt" id="contCh" hidden>Continua el campionat</button>
   </div></div>
@@ -2710,7 +2710,7 @@ $('quit').addEventListener('click',toMenu);$('hfQuit').addEventListener('click',
 $('hfGo').addEventListener('click',()=>{if(state==='end'&&window.WMLIVE&&role==='local'){window.wmAfterMatch();return}if(state==='end'&&STM&&role==='local'){stAfterMatch();return}if(state==='end'&&CHM&&role==='local'){chAfterMatch();return}if(state==='end'){if(role==='host'){NET.run=true;mode=cfg.mode;startMatch()}else if(role==='local')startMatch()}else if(state==='half')secondHalf()});
 /* ================= PWA: versió, actualitzacions, instal·lar i comptador ================= */
 /* Quan pengis canvis, puja aquest número (p. ex. '1.1' -> '1.2'). L'online només deixa jugar junts mòbils amb la mateixa versió. */
-var JOK_V='1.6';var JOK_BUILD='1.23.1';var JOK_DATE='14/12/2026';
+var JOK_V='1.6';var JOK_BUILD='1.23.2';var JOK_DATE='14/12/2026';
 /* Comptador GoatCounter (gratuït, sense galetes). Les dades es veuen a https://jokhoquei.goatcounter.com */
 var JOK_GC='jokhoquei';
 function jokCount(path){try{if(!JOK_GC||location.protocol!=='https:')return;if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,event:true});return}const u='https://'+JOK_GC+'.goatcounter.com/count?p=/'+encodeURIComponent(path)+'&e=true&rnd='+Math.random().toString(36).slice(2);if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
